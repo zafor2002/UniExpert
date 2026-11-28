@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-26T21:00:00.000Z" agent="UniExpert" version="24.0.0" type="device">
+  <diagram id="fsm_08" name="08. Advisory Request FSM">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+        <mxCell id="t_bg" value="" style="rounded=0;fillColor=#f3f4f6;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="20" y="20" width="1560" height="54" as="geometry"/></mxCell>
+        <mxCell id="t_txt" value="&lt;b&gt;&lt;font style=&quot;font-size:17px&quot; color=&quot;#000000&quot;&gt;Figure 8 (ID: 08) — Advisory Request Finite State Machine (FSM)&lt;/font&gt;&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="20" y="20" width="1560" height="36" as="geometry"/></mxCell>
+        <mxCell id="t_sub" value="&lt;font style=&quot;font-size:11px&quot; color=&quot;#333333&quot;&gt;UML 2.x State Machine Diagram: 6 states implemented in proposals.py + Target 7-day SLA Expired transition (FR17)&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="20" y="50" width="1560" height="22" as="geometry"/></mxCell>
+
+        <mxCell id="s0" value="" style="ellipse;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="70" y="425" width="32" height="32" as="geometry"/></mxCell>
+        <mxCell id="st_draft" value="&lt;b&gt;draft&lt;/b&gt;&lt;hr/&gt;entry / saveDraft()" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;strokeWidth=2;fontSize=12;" vertex="1" parent="1"><mxGeometry x="170" y="400" width="170" height="82" as="geometry"/></mxCell>
+        <mxCell id="st_sub" value="&lt;b&gt;submitted&lt;/b&gt;&lt;hr/&gt;entry / setSLADeadline(+7d)&lt;br/&gt;recordAuditBlock()" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2.5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="450" y="395" width="210" height="92" as="geometry"/></mxCell>
+        <mxCell id="st_rev" value="&lt;b&gt;under_review&lt;/b&gt;&lt;hr/&gt;entry / notifyStudent()&lt;br/&gt;recordAuditBlock()" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2.5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="395" width="200" height="92" as="geometry"/></mxCell>
+        <mxCell id="st_neg" value="&lt;b&gt;negotiation&lt;/b&gt;&lt;hr/&gt;entry / requestScopeEdit()&lt;br/&gt;recordAuditBlock()" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2.5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="640" width="200" height="92" as="geometry"/></mxCell>
+        <mxCell id="st_acc" value="&lt;b&gt;accepted&lt;/b&gt;&lt;hr/&gt;entry / slots_used += 1&lt;br/&gt;updateQuotaStatus()&lt;br/&gt;recordAuditBlock()" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2.5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1150" y="390" width="220" height="102" as="geometry"/></mxCell>
+        <mxCell id="st_dec" value="&lt;b&gt;declined&lt;/b&gt;&lt;hr/&gt;entry / releasePending()&lt;br/&gt;recordAuditBlock()" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2.5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="1150" y="160" width="220" height="92" as="geometry"/></mxCell>
+        <mxCell id="st_exp" value="&lt;b&gt;expired (Target FR17)&lt;/b&gt;&lt;hr/&gt;entry / notifySLATimeout()" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;dashed=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="450" y="160" width="210" height="82" as="geometry"/></mxCell>
+        <mxCell id="f_ok" value="" style="ellipse;shape=doubleEllipse;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="1470" y="425" width="34" height="34" as="geometry"/></mxCell>
+        <mxCell id="f_no" value="" style="ellipse;shape=doubleEllipse;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="1470" y="189" width="34" height="34" as="geometry"/></mxCell>
+
+        <!-- Transitions -->
+        <mxCell id="tr0" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=1.8;" edge="1" parent="1" source="s0" target="st_draft"/>
+        <mxCell id="tr1" value="submit [slots_used &amp;lt; slots_total]" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=1.8;" edge="1" parent="1" source="st_draft" target="st_sub"/>
+        <mxCell id="tr2" value="openRequest" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=1.8;" edge="1" parent="1" source="st_sub" target="st_rev"/>
+        <mxCell id="tr3" value="sla_deadline elapsed (Target)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=1.8;dashed=1;strokeColor=#000000;" edge="1" parent="1" source="st_sub" target="st_exp"/>
+        <mxCell id="tr4" value="requestRevision" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=1.8;" edge="1" parent="1" source="st_rev" target="st_neg"/>
+        <mxCell id="tr5" value="resubmitRevised" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=1.8;" edge="1" parent="1" source="st_neg" target="st_sub"/>
+        <mxCell id="tr6" value="accept [slots_used &amp;lt; slots_total]" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=1.8;strokeColor=#000000;" edge="1" parent="1" source="st_rev" target="st_acc"/>
+        <mxCell id="tr7" value="decline" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=1.8;strokeColor=#000000;" edge="1" parent="1" source="st_rev" target="st_dec"/>
+        <mxCell id="tr8" value="reopen / withdraw [slots_used -= 1]" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=1.8;strokeColor=#000000;" edge="1" parent="1" source="st_acc" target="st_neg"/>
+        <mxCell id="tr9" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=1.8;strokeColor=#000000;" edge="1" parent="1" source="st_acc" target="f_ok"/>
+        <mxCell id="tr10" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=1.8;strokeColor=#000000;" edge="1" parent="1" source="st_dec" target="f_no"/>
+        <mxCell id="tr11" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=1.8;dashed=1;strokeColor=#000000;" edge="1" parent="1" source="st_exp" target="f_no"/>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

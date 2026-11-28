@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-26T21:00:00.000Z" agent="UniExpert" version="24.0.0" type="device">
+  <diagram id="act_06b" name="06B. Activity - Advisory FSM">
+    <mxGraphModel dx="1600" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+        <mxCell id="t_bg" value="" style="rounded=0;fillColor=#f3f4f6;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="20" y="20" width="1560" height="54" as="geometry"/></mxCell>
+        <mxCell id="t_txt" value="&lt;b&gt;&lt;font style=&quot;font-size:17px&quot; color=&quot;#000000&quot;&gt;Figure 6B (ID: 06B) — Activity Diagram: Advisory Proposal FSM, Quota Guard &amp;amp; Endorsement&lt;/font&gt;&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="20" y="20" width="1560" height="36" as="geometry"/></mxCell>
+        <mxCell id="t_sub" value="&lt;font style=&quot;font-size:11px&quot; color=&quot;#333333&quot;&gt;UML 2.x Swimlane Activity Diagram (aligned with /api/proposals, FacultyProfile quotas, WebSocket workspace, and AuditBlock)&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="20" y="50" width="1560" height="22" as="geometry"/></mxCell>
+
+        <mxCell id="sw1" value="&lt;b&gt;Student Project Lead&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1"><mxGeometry x="30" y="95" width="380" height="960" as="geometry"/></mxCell>
+        <mxCell id="sw2" value="&lt;b&gt;Proposals &amp;amp; Quota Service&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1"><mxGeometry x="410" y="95" width="400" height="960" as="geometry"/></mxCell>
+        <mxCell id="sw3" value="&lt;b&gt;Faculty Advisor / Mentor&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1"><mxGeometry x="810" y="95" width="390" height="960" as="geometry"/></mxCell>
+        <mxCell id="sw4" value="&lt;b&gt;SHA-256 Merkle Audit Ledger&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1"><mxGeometry x="1200" y="95" width="370" height="960" as="geometry"/></mxCell>
+
+        <mxCell id="s_init" value="" style="ellipse;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="sw1"><mxGeometry x="175" y="55" width="28" height="28" as="geometry"/></mxCell>
+        <mxCell id="b1" value="Submit Advisory Proposal" style="rounded=1;arcSize=20;fillColor=#ffffff;fontColor=#000000;fontSize=11;" vertex="1" parent="sw1"><mxGeometry x="90" y="110" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="b2" value="Check Quota (slots_used &amp;lt; slots_total)" style="rounded=1;arcSize=20;fillColor=#ffffff;fontColor=#000000;fontSize=11;" vertex="1" parent="sw2"><mxGeometry x="90" y="110" width="220" height="50" as="geometry"/></mxCell>
+        <mxCell id="d_q" value="Quota OK?" style="rhombus;fillColor=#ffffff;strokeColor=#000000;fontSize=10;" vertex="1" parent="sw2"><mxGeometry x="145" y="190" width="110" height="62" as="geometry"/></mxCell>
+        <mxCell id="b_rej" value="Return HTTP 400 Quota Full" style="rounded=1;arcSize=20;fillColor=#ffffff;fontColor=#000000;fontSize=11;" vertex="1" parent="sw1"><mxGeometry x="90" y="196" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="b3" value="Persist Status=submitted + 7-Day SLA" style="rounded=1;arcSize=20;fillColor=#ffffff;fontColor=#000000;fontSize=11;" vertex="1" parent="sw2"><mxGeometry x="85" y="290" width="230" height="50" as="geometry"/></mxCell>
+        <mxCell id="b_aud1" value="Append PROPOSAL_SUBMITTED Block" style="rounded=1;arcSize=20;fillColor=#ffffff;fontColor=#000000;fontSize=11;" vertex="1" parent="sw4"><mxGeometry x="75" y="290" width="220" height="50" as="geometry"/></mxCell>
+        <mxCell id="b4" value="Review Proposal (under_review)" style="rounded=1;arcSize=20;fillColor=#ffffff;fontColor=#000000;fontSize=11;" vertex="1" parent="sw3"><mxGeometry x="90" y="380" width="210" height="50" as="geometry"/></mxCell>
+        <mxCell id="d_dec" value="Decision?" style="rhombus;fillColor=#ffffff;strokeColor=#000000;fontSize=10;" vertex="1" parent="sw3"><mxGeometry x="140" y="465" width="110" height="62" as="geometry"/></mxCell>
+        <mxCell id="b_neg" value="Revise Scope (negotiation)" style="rounded=1;arcSize=20;fillColor=#ffffff;fontColor=#000000;fontSize=11;" vertex="1" parent="sw1"><mxGeometry x="90" y="471" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="b_acc" value="Accept &amp;amp; Increment slots_used" style="rounded=1;arcSize=20;fillColor=#ffffff;fontColor=#000000;fontSize=11;" vertex="1" parent="sw2"><mxGeometry x="90" y="575" width="220" height="50" as="geometry"/></mxCell>
+        <mxCell id="b_aud2" value="Append PROPOSAL_ACCEPTED Block" style="rounded=1;arcSize=20;fillColor=#ffffff;fontColor=#000000;fontSize=11;" vertex="1" parent="sw4"><mxGeometry x="75" y="575" width="220" height="50" as="geometry"/></mxCell>
+        <mxCell id="b_ws" value="Collaborate in Chat &amp;amp; Meetings" style="rounded=1;arcSize=20;fillColor=#ffffff;fontColor=#000000;fontSize=11;" vertex="1" parent="sw1"><mxGeometry x="90" y="675" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="b_end" value="Endorse Milestone Contributions" style="rounded=1;arcSize=20;fillColor=#ffffff;fontColor=#000000;fontSize=11;" vertex="1" parent="sw3"><mxGeometry x="90" y="765" width="210" height="50" as="geometry"/></mxCell>
+        <mxCell id="b_aud3" value="Append ENDORSED Merkle Block" style="rounded=1;arcSize=20;fillColor=#ffffff;fontColor=#000000;fontSize=11;" vertex="1" parent="sw4"><mxGeometry x="75" y="765" width="220" height="50" as="geometry"/></mxCell>
+        <mxCell id="s_fin" value="" style="ellipse;shape=doubleEllipse;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="sw4"><mxGeometry x="170" y="870" width="30" height="30" as="geometry"/></mxCell>
+
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="sw1" source="s_init" target="b1"/>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="b1" target="b2"/>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="sw2" source="b2" target="d_q"/>
+        <mxCell id="e4" value="[Full]" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="d_q" target="b_rej"/>
+        <mxCell id="e5" value="[Available]" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="sw2" source="d_q" target="b3"/>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="b3" target="b_aud1"/>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="b3" target="b4"/>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="sw3" source="b4" target="d_dec"/>
+        <mxCell id="e9" value="[Negotiate]" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="d_dec" target="b_neg"/>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="b_neg" target="b4"/>
+        <mxCell id="e11" value="[Accepted]" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="d_dec" target="b_acc"/>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="b_acc" target="b_aud2"/>
+        <mxCell id="e13" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="b_acc" target="b_ws"/>
+        <mxCell id="e14" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="b_ws" target="b_end"/>
+        <mxCell id="e15" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="b_end" target="b_aud3"/>
+        <mxCell id="e16" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="sw4" source="b_aud3" target="s_fin"/>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

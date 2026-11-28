@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-26T21:45:00.000Z" agent="UniExpert" version="24.0.0" type="device">
+  <diagram id="arc_13" name="13. High-Level System Architecture">
+    <mxGraphModel dx="2200" dy="1060" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1060" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+        <mxCell id="t_bg" value="" style="rounded=0;fillColor=#f3f4f6;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="20" y="20" width="2160" height="56" as="geometry"/></mxCell>
+        <mxCell id="t_txt" value="&lt;b&gt;&lt;font style=&quot;font-size:18px&quot; color=&quot;#000000&quot;&gt;Figure 13 (ID: 13) — UniExpert High-Level System Architecture Diagram&lt;/font&gt;&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="20" y="20" width="2160" height="36" as="geometry"/></mxCell>
+        <mxCell id="t_sub" value="&lt;font style=&quot;font-size:11px&quot; color=&quot;#333333&quot;&gt;4-Tier Architecture separating Client Presentation, API/WebSocket Gateway, AI/Domain Engines &amp;amp; Persistence/Cloud Tiers&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="20" y="50" width="2160" height="22" as="geometry"/></mxCell>
+
+        <!-- Tier Bands -->
+        <mxCell id="tier1" value="&lt;b&gt;TIER 1: CLIENT &amp;amp; PRESENTATION LAYER&lt;/b&gt;" style="rounded=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;" vertex="1" parent="1"><mxGeometry x="40" y="105" width="2120" height="175" as="geometry"/></mxCell>
+        <mxCell id="tier2" value="&lt;b&gt;TIER 2: API GATEWAY, AUTH &amp;amp; REAL-TIME MESSAGING&lt;/b&gt;" style="rounded=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;" vertex="1" parent="1"><mxGeometry x="40" y="310" width="2120" height="185" as="geometry"/></mxCell>
+        <mxCell id="tier3" value="&lt;b&gt;TIER 3: DOMAIN SERVICES &amp;amp; LOCAL AI ENGINE&lt;/b&gt;" style="rounded=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;" vertex="1" parent="1"><mxGeometry x="40" y="525" width="2120" height="230" as="geometry"/></mxCell>
+        <mxCell id="tier4" value="&lt;b&gt;TIER 4: PERSISTENCE &amp;amp; EXTERNAL INTEGRATIONS&lt;/b&gt;" style="rounded=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;" vertex="1" parent="1"><mxGeometry x="40" y="785" width="2120" height="220" as="geometry"/></mxCell>
+
+        <!-- Tier 1 Components & Actor -->
+        <mxCell id="act_all" value="&lt;b&gt;6 Institutional&lt;br/&gt;User Roles&lt;/b&gt;" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="95" y="140" width="42" height="75" as="geometry"/></mxCell>
+        <mxCell id="t1_spa" value="&lt;&lt;component&gt;&gt;&lt;br/&gt;&lt;b&gt;React 19 + TypeScript SPA&lt;/b&gt;&lt;br/&gt;Role-Scoped Dashboards &amp;amp; Wizards" style="shape=component;spacingLeft=12;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="280" y="150" width="520" height="95" as="geometry"/></mxCell>
+        <mxCell id="t1_viz" value="&lt;&lt;component&gt;&gt;&lt;br/&gt;&lt;b&gt;Tailwind UI, Radix &amp;amp; Recharts&lt;/b&gt;&lt;br/&gt;5-Axis XAI Radar, Heatmaps, Matrix" style="shape=component;spacingLeft=12;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="900" y="150" width="520" height="95" as="geometry"/></mxCell>
+        <mxCell id="t1_ws" value="&lt;&lt;component&gt;&gt;&lt;br/&gt;&lt;b&gt;Real-Time Client Hub&lt;/b&gt;&lt;br/&gt;WebSocket Chat &amp;amp; Live Meeting UI" style="shape=component;spacingLeft=12;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="1520" y="150" width="560" height="95" as="geometry"/></mxCell>
+
+        <!-- Tier 2 Components -->
+        <mxCell id="t2_sec" value="&lt;&lt;component&gt;&gt;&lt;br/&gt;&lt;b&gt;JWT &amp;amp; RBAC Security&lt;/b&gt;&lt;br/&gt;auth.py, security.py, TOTP" style="shape=component;spacingLeft=12;fillColor=#ffffff;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="110" y="365" width="440" height="95" as="geometry"/></mxCell>
+        <mxCell id="t2_rest" value="&lt;&lt;component&gt;&gt;&lt;br/&gt;&lt;b&gt;FastAPI REST Gateway (/api)&lt;/b&gt;&lt;br/&gt;matching, proposals, audit, reports" style="shape=component;spacingLeft=12;fillColor=#ffffff;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="660" y="365" width="660" height="95" as="geometry"/></mxCell>
+        <mxCell id="t2_ws" value="&lt;&lt;component&gt;&gt;&lt;br/&gt;&lt;b&gt;WebSocket ConnectionManager&lt;/b&gt;&lt;br/&gt;chat.py &amp;amp; meeting.py (/ws/*)" style="shape=component;spacingLeft=12;fillColor=#ffffff;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1440" y="365" width="640" height="95" as="geometry"/></mxCell>
+
+        <!-- Tier 3 Components -->
+        <mxCell id="t3_nlp" value="&lt;&lt;component&gt;&gt;&lt;br/&gt;&lt;b&gt;NLP &amp;amp; TF-IDF Engine&lt;/b&gt;&lt;br/&gt;Ontology NER, (1,3)-Gram Cosine" style="shape=component;spacingLeft=12;fillColor=#ffffff;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="110" y="585" width="440" height="120" as="geometry"/></mxCell>
+        <mxCell id="t3_xai" value="&lt;&lt;component&gt;&gt;&lt;br/&gt;&lt;b&gt;Hybrid Ranker &amp;amp; Set-Cover&lt;/b&gt;&lt;br/&gt;5-Factor Score, XAI Radar, ΔK Solver" style="shape=component;spacingLeft=12;fillColor=#ffffff;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="610" y="585" width="470" height="120" as="geometry"/></mxCell>
+        <mxCell id="t3_fsm" value="&lt;&lt;component&gt;&gt;&lt;br/&gt;&lt;b&gt;Advisory FSM &amp;amp; Quota Guard&lt;/b&gt;&lt;br/&gt;6-State Lifecycle, 7d SLA, Slots" style="shape=component;spacingLeft=12;fillColor=#ffffff;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1140" y="585" width="440" height="120" as="geometry"/></mxCell>
+        <mxCell id="t3_aud" value="&lt;&lt;component&gt;&gt;&lt;br/&gt;&lt;b&gt;Merkle Audit &amp;amp; BAETE PDF&lt;/b&gt;&lt;br/&gt;SHA-256 Chain, ReportLab Dossier" style="shape=component;spacingLeft=12;fillColor=#ffffff;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1640" y="585" width="440" height="120" as="geometry"/></mxCell>
+
+        <!-- Tier 4 Cylinders & Clouds -->
+        <mxCell id="t4_sql" value="&lt;b&gt;PostgreSQL 15 / SQLite&lt;/b&gt;&lt;br/&gt;9 Relational Tables + AuditBlocks" style="shape=cylinder3;size=14;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="160" y="845" width="380" height="120" as="geometry"/></mxCell>
+        <mxCell id="t4_qd" value="&lt;b&gt;Qdrant Vector DB (Target)&lt;/b&gt;&lt;br/&gt;384-D HNSW Semantic Index" style="shape=cylinder3;size=14;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;dashed=1;" vertex="1" parent="1"><mxGeometry x="660" y="845" width="380" height="120" as="geometry"/></mxCell>
+        <mxCell id="t4_orc" value="&lt;b&gt;ORCID / Scholar API&lt;/b&gt;&lt;br/&gt;(Target Publication Sync)" style="ellipse;shape=cloud;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;dashed=1;" vertex="1" parent="1"><mxGeometry x="1180" y="840" width="380" height="125" as="geometry"/></mxCell>
+        <mxCell id="t4_ext" value="&lt;b&gt;SMTP &amp;amp; STUN/TURN&lt;/b&gt;&lt;br/&gt;(Target Mail &amp;amp; WebRTC Relay)" style="ellipse;shape=cloud;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;dashed=1;" vertex="1" parent="1"><mxGeometry x="1680" y="840" width="380" height="125" as="geometry"/></mxCell>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
