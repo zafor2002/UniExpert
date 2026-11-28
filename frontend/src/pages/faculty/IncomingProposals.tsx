@@ -88,7 +88,7 @@ export const IncomingProposals: React.FC = () => {
     toast.success(`Proposal accepted. Supervisory quota decremented: ${faculty.slotsUsed + 1}/${faculty.slotsTotal} slots assigned.`);
     
     setTimeout(() => {
-      navigate('/student/workspace');
+      navigate('/faculty/workspace');
     }, 1500);
   };
 
@@ -164,19 +164,20 @@ export const IncomingProposals: React.FC = () => {
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-24">
+    <div className="max-w-5xl mx-auto space-y-6 pb-16">
       {/* Back button and Queue Summary */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <button
+          type="button"
           onClick={() => navigate('/faculty')}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+          className="btn-secondary text-xs px-3.5 py-1.5 w-fit"
         >
-          <ArrowLeft size={16} /> Back to Faculty Dashboard
+          <ArrowLeft size={15} /> Back to Faculty Dashboard
         </button>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-[#64748B]">Review Queue:</span>
-          <span className="text-xs font-bold text-[#1E293B] bg-[#EAF2FF] px-2.5 py-0.5 rounded-full border border-[#8AB4F8]/40">
+          <span className="text-xs font-medium text-[#64748B]">Review Queue:</span>
+          <span className="status-badge-primary">
             {proposals.length} Solicitations
           </span>
         </div>
@@ -190,16 +191,17 @@ export const IncomingProposals: React.FC = () => {
             return (
               <button
                 key={p.id}
+                type="button"
                 onClick={() => setSelectedProposalId(p.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-semibold transition-all shrink-0 border ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors shrink-0 border ${
                   isSelected
-                    ? 'bg-[#1E293B] text-white border-[#1E293B] shadow-sm'
-                    : 'bg-white text-[#334155] border-[#E2E8F0] hover:bg-[#F4F8FF]'
+                    ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]'
+                    : 'bg-white text-[#334155] border-[#E2E8F0] hover:bg-[#F8FAFC]'
                 }`}
               >
-                <Inbox size={14} className={isSelected ? 'text-[#8AB4F8]' : 'text-[#64748B]'} />
+                <Inbox size={14} className={isSelected ? 'text-[#2563EB]' : 'text-[#64748B]'} />
                 <span className="max-w-[200px] truncate">{p.projectTitle}</span>
-                <span className="ml-1 opacity-75">({p.state})</span>
+                <span className="text-[11px] opacity-75">({p.state})</span>
               </button>
             );
           })}
@@ -207,90 +209,90 @@ export const IncomingProposals: React.FC = () => {
       )}
 
       {/* Main Review Card */}
-      <div className="card p-6 md:p-8 space-y-6 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
+      <div className="card p-5 sm:p-6 space-y-6 bg-white border border-[#E2E8F0] rounded-2xl">
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-[#F1F5F9]">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-xs font-mono font-bold text-[#1E293B] bg-[#EAF2FF] px-2.5 py-0.5 rounded-full border border-[#8AB4F8]/40">
-                Solicitation #{proposal.id.toUpperCase()}
+            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+              <span className="status-badge-primary font-mono">
+                #{proposal.id.toUpperCase()}
               </span>
               <StatusBadge status={proposal.state} />
-              <span className="text-xs text-[#64748B]">· Fall 2026 Batch 41</span>
+              <span className="text-xs text-[#64748B]">Fall 2026 Batch 41</span>
             </div>
-            <h1 className="text-xl font-bold text-[#1E293B]">
+            <h1 className="text-xl font-semibold text-[#0F172A]">
               {proposal.projectTitle}
             </h1>
             <p className="text-xs text-[#64748B] mt-1">
-              Student Lead: <strong className="text-[#1E293B]">Abu Zafor</strong> (ID: 232-35-331) & <strong className="text-[#1E293B]">Anamul Haque</strong> · Department of Software Engineering
+              Student Lead: <strong className="text-[#0F172A]">Abu Zafor</strong> (ID: 232-35-331) & <strong className="text-[#0F172A]">Anamul Haque</strong> · Software Engineering
             </p>
           </div>
 
-          <div className="bg-[#F4F8FF] p-3.5 rounded-2xl border border-[#E2E8F0] text-right shrink-0">
-            <span className="text-[10px] text-[#64748B] uppercase font-bold block">AI Fit Alignment</span>
-            <span className="text-xl font-extrabold text-[#1E293B]">
+          <div className="bg-[#F8FAFC] px-4 py-2.5 rounded-xl border border-[#E2E8F0] text-left sm:text-right shrink-0">
+            <span className="text-[11px] text-[#64748B] font-medium block">AI Fit Alignment</span>
+            <span className="text-lg font-bold text-[#0F172A]">
               {proposal.aiAlignmentScore}% Match
             </span>
           </div>
         </div>
 
         {/* XAI Hybrid Decomposition Preview */}
-        <div className="p-5 rounded-2xl bg-[#F4F8FF] border border-[#E2E8F0] space-y-3">
-          <div className="flex items-center justify-between text-xs font-bold text-[#1E293B]">
+        <div className="p-4 sm:p-5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#0F172A] flex-wrap gap-2">
             <span className="flex items-center gap-1.5">
-              <Layers size={14} className="text-[#8AB4F8]" />
-              Explainable AI Alignment Breakdown (Normalized to 100%)
+              <Layers size={14} className="text-[#2563EB]" />
+              Explainable AI Alignment Breakdown
             </span>
-            <span className="text-[11px] font-mono text-[#64748B]">FastEmbed Qdrant Engine</span>
+            <span className="text-[11px] font-mono text-[#64748B] font-normal">FastEmbed Qdrant Engine</span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-            <div className="p-3 rounded-xl bg-white border border-[#8AB4F8]/40 shadow-2xs">
-              <span className="text-[10px] text-[#64748B] block">45% Vector Sim</span>
-              <span className="font-bold text-[#1E293B]">0.941 Cosine</span>
+            <div className="p-3 rounded-xl bg-white border border-[#BFDBFE]">
+              <span className="text-[11px] text-[#64748B] block">45% Vector Sim</span>
+              <span className="font-semibold text-[#0F172A]">0.941 Cosine</span>
             </div>
-            <div className="p-3 rounded-xl bg-white border border-[#A7E8D0] shadow-2xs">
-              <span className="text-[10px] text-[#64748B] block">30% Skill Overlap</span>
-              <span className="font-bold text-[#1E293B]">6 / 8 Matched</span>
+            <div className="p-3 rounded-xl bg-white border border-[#A7F3D0]">
+              <span className="text-[11px] text-[#64748B] block">30% Skill Overlap</span>
+              <span className="font-semibold text-[#0F172A]">6 / 8 Matched</span>
             </div>
-            <div className="p-3 rounded-xl bg-white border border-[#A5B4FC]/40 shadow-2xs">
-              <span className="text-[10px] text-[#64748B] block">15% Credential Tier</span>
-              <span className="font-bold text-[#1E293B]">Tier 2 Verified</span>
+            <div className="p-3 rounded-xl bg-white border border-[#C7D2FE]">
+              <span className="text-[11px] text-[#64748B] block">15% Credential Tier</span>
+              <span className="font-semibold text-[#0F172A]">Tier 2 Verified</span>
             </div>
-            <div className="p-3 rounded-xl bg-white border border-amber-200 shadow-2xs">
-              <span className="text-[10px] text-[#64748B] block">10% Bandwidth</span>
-              <span className="font-bold text-[#1E293B]">2 / 5 Slots Used</span>
+            <div className="p-3 rounded-xl bg-white border border-[#FDE68A]">
+              <span className="text-[11px] text-[#64748B] block">10% Bandwidth</span>
+              <span className="font-semibold text-[#0F172A]">2 / 5 Slots Used</span>
             </div>
           </div>
         </div>
 
         {/* Project Synopsis */}
         <div className="space-y-2">
-          <h3 className="text-xs font-bold text-[#1E293B] uppercase tracking-wider">
+          <h3 className="text-xs font-semibold text-[#0F172A]">
             Project Statement Synopsis
           </h3>
-          <p className="text-xs text-[#334155] leading-relaxed bg-[#F4F8FF] p-4 rounded-2xl border border-[#E2E8F0]">
+          <p className="text-xs text-[#334155] leading-relaxed bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
             {proposal.synopsis}
           </p>
         </div>
 
         {/* Proposed Milestones */}
-        <div className="space-y-3">
-          <h3 className="text-xs font-bold text-[#1E293B] uppercase tracking-wider">
+        <div className="space-y-2.5">
+          <h3 className="text-xs font-semibold text-[#0F172A]">
             Student Proposed Milestones
           </h3>
           <div className="space-y-2">
             {proposal.milestones.map((m, idx) => (
               <div
                 key={m.id}
-                className="p-3.5 rounded-2xl border border-[#E2E8F0] bg-[#F4F8FF] flex items-center justify-between text-xs"
+                className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between gap-3 text-xs"
               >
                 <div className="flex items-center gap-3">
-                  <span className="w-6 h-6 rounded-full bg-[#EAF2FF] text-[#1E293B] border border-[#8AB4F8]/40 text-[11px] font-bold flex items-center justify-center">
+                  <span className="w-6 h-6 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] text-[11px] font-semibold flex items-center justify-center shrink-0">
                     {idx + 1}
                   </span>
                   <div>
-                    <span className="font-bold text-[#1E293B] block">{m.title}</span>
+                    <span className="font-semibold text-[#0F172A] block">{m.title}</span>
                     <span className="text-[11px] text-[#64748B]">{m.description}</span>
                   </div>
                 </div>
@@ -302,11 +304,11 @@ export const IncomingProposals: React.FC = () => {
 
         {/* Negotiation Form Box (Conditional) */}
         {showNegotiationForm && (
-          <form onSubmit={handleSendNegotiation} className="p-5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+          <form onSubmit={handleSendNegotiation} className="p-4 sm:p-5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] space-y-3">
             <div className="flex items-center gap-2">
-              <MessageSquare className="text-amber-700" size={16} />
-              <span className="text-xs font-bold text-amber-950">
-                Specify Scope Negotiation Condition:
+              <MessageSquare className="text-[#D97706]" size={16} />
+              <span className="text-xs font-semibold text-[#92400E]">
+                Specify Scope Negotiation Condition
               </span>
             </div>
             <textarea
@@ -320,11 +322,11 @@ export const IncomingProposals: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowNegotiationForm(false)}
-                className="btn-secondary text-xs px-3.5 py-1.5 rounded-xl"
+                className="btn-secondary text-xs px-3.5 py-1.5"
               >
                 Cancel
               </button>
-              <button type="submit" className="btn-primary text-xs px-4 py-2 rounded-xl font-semibold shadow-sm">
+              <button type="submit" className="btn-primary text-xs px-4 py-2">
                 Dispatch Condition to Team
               </button>
             </div>
@@ -333,11 +335,11 @@ export const IncomingProposals: React.FC = () => {
 
         {/* Decline Form Box (Conditional) */}
         {showDeclineForm && (
-          <form onSubmit={handleDeclineProposal} className="p-5 rounded-2xl bg-red-50 border border-red-200 space-y-3">
+          <form onSubmit={handleDeclineProposal} className="p-4 sm:p-5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] space-y-3">
             <div className="flex items-center gap-2">
-              <XCircle className="text-red-600" size={16} />
-              <span className="text-xs font-bold text-red-950">
-                Provide Institutional Decline Rationale:
+              <XCircle className="text-[#DC2626]" size={16} />
+              <span className="text-xs font-semibold text-[#991B1B]">
+                Provide Institutional Decline Rationale
               </span>
             </div>
             <select
@@ -354,11 +356,11 @@ export const IncomingProposals: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowDeclineForm(false)}
-                className="btn-secondary text-xs px-3.5 py-1.5 rounded-xl"
+                className="btn-secondary text-xs px-3.5 py-1.5"
               >
                 Cancel
               </button>
-              <button type="submit" className="btn-danger text-xs px-4 py-2 rounded-xl">
+              <button type="submit" className="btn-danger text-xs px-4 py-2">
                 Confirm Decline Decision
               </button>
             </div>
@@ -366,20 +368,20 @@ export const IncomingProposals: React.FC = () => {
         )}
 
         {/* Action Decision Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#E2E8F0]">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#F1F5F9]">
           <div className="text-xs text-[#64748B] flex items-center gap-1.5">
-            <Clock size={14} className="text-[#8AB4F8]" />
-            <span>Auto-decrement: Accepting binds 1 of your remaining {Math.max(0, faculty.slotsTotal - faculty.slotsUsed)} supervisory slots.</span>
+            <Clock size={14} className="text-[#2563EB]" />
+            <span>Accepting assigns 1 of your remaining {Math.max(0, faculty.slotsTotal - faculty.slotsUsed)} slots.</span>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
             <button
               type="button"
               onClick={() => {
                 setShowDeclineForm(true);
                 setShowNegotiationForm(false);
               }}
-              className="btn-secondary text-xs text-red-600 hover:text-red-700 border border-red-200 hover:bg-red-50 flex-1 sm:flex-none justify-center px-4 py-2 rounded-xl"
+              className="btn-secondary text-xs text-[#DC2626] hover:bg-[#FEF2F2] border-[#FECACA] flex-1 sm:flex-none justify-center px-3.5 py-2"
             >
               <XCircle size={14} /> Decline
             </button>
@@ -390,7 +392,7 @@ export const IncomingProposals: React.FC = () => {
                 setShowNegotiationForm(true);
                 setShowDeclineForm(false);
               }}
-              className="btn-secondary text-xs flex-1 sm:flex-none justify-center px-4 py-2 rounded-xl"
+              className="btn-secondary text-xs flex-1 sm:flex-none justify-center px-3.5 py-2"
             >
               <MessageSquare size={14} /> Request Negotiation
             </button>
@@ -398,7 +400,7 @@ export const IncomingProposals: React.FC = () => {
             <button
               type="button"
               onClick={() => setConfirmAcceptOpen(true)}
-              className="btn-primary text-xs px-5 py-2.5 font-bold flex-1 sm:flex-none justify-center rounded-xl shadow-sm"
+              className="btn-primary text-xs px-4 py-2 flex-1 sm:flex-none justify-center"
             >
               <CheckCircle2 size={14} /> Accept Proposal
             </button>

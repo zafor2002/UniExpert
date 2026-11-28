@@ -21,17 +21,17 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 }) => {
   return (
     <div
-      className={`card p-10 md:p-14 text-center bg-white border border-[#E2E8F0] rounded-3xl shadow-sm flex flex-col items-center justify-center space-y-3 ${className}`}
+      className={`card p-10 sm:p-12 text-center bg-white border border-[#E2E8F0] rounded-2xl flex flex-col items-center justify-center space-y-3 ${className}`}
     >
-      <div className="w-14 h-14 rounded-2xl bg-[#F4F8FF] border border-[#E2E8F0] flex items-center justify-center text-[#8AB4F8]">
-        <Icon size={26} strokeWidth={1.75} />
+      <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#2563EB]">
+        <Icon size={24} strokeWidth={1.75} />
       </div>
 
       <div className="max-w-md space-y-1">
-        <h3 className="text-base font-bold text-[#1E293B]">
+        <h3 className="text-base font-semibold text-[#0F172A]">
           {title}
         </h3>
-        <p className="text-xs text-[#64748B] leading-relaxed">
+        <p className="text-sm text-[#64748B] leading-relaxed">
           {description}
         </p>
       </div>
@@ -39,8 +39,9 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       {action && (
         <div className="pt-2">
           <button
+            type="button"
             onClick={action.onClick}
-            className="btn-primary text-xs px-5 py-2.5 font-semibold"
+            className="btn-primary text-xs px-4 py-2"
           >
             {action.label}
           </button>

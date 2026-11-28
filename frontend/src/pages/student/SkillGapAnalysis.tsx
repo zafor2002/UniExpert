@@ -38,11 +38,11 @@ export default function SkillGapAnalysis() {
   const isBio = scenario === 'bioshield';
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-20">
+    <div className="max-w-4xl mx-auto space-y-6 pb-12">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#1E293B]">Skill Gap Analysis</h1>
+          <h1 className="text-2xl font-semibold text-[#0F172A]">Skill Gap Analysis</h1>
           <p className="text-sm text-[#64748B] mt-0.5">
             Team readiness evaluation (ΔK = K<sub>req</sub> \ K<sub>team</sub>) for your capstone project
           </p>
@@ -50,21 +50,23 @@ export default function SkillGapAnalysis() {
         {/* Toggle buttons */}
         <div className="flex gap-2">
           <button
+            type="button"
             onClick={() => setScenario('bioshield')}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-medium transition-colors ${
               isBio
-                ? 'bg-[#8AB4F8] text-[#1E293B] shadow-sm'
-                : 'bg-white text-[#64748B] border border-[#E2E8F0] hover:bg-[#F4F8FF]'
+                ? 'bg-[#2563EB] text-white shadow-sm'
+                : 'bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]'
             }`}
           >
             BioShield AI Project
           </button>
           <button
+            type="button"
             onClick={() => setScenario('ecg')}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-medium transition-colors ${
               !isBio
-                ? 'bg-[#8AB4F8] text-[#1E293B] shadow-sm'
-                : 'bg-white text-[#64748B] border border-[#E2E8F0] hover:bg-[#F4F8FF]'
+                ? 'bg-[#2563EB] text-white shadow-sm'
+                : 'bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]'
             }`}
           >
             ECG Healthcare Project
@@ -74,45 +76,45 @@ export default function SkillGapAnalysis() {
 
       {/* Scenario banner */}
       {isBio ? (
-        <div className="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-2xl">
-          <AlertTriangle className="text-red-600 mt-0.5 flex-shrink-0" size={20} />
+        <div className="flex items-start gap-3 p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-2xl">
+          <AlertTriangle className="text-[#DC2626] mt-0.5 flex-shrink-0" size={18} />
           <div>
-            <p className="font-semibold text-red-700 text-sm">{bioShieldScenario.criticalBanner}</p>
-            <p className="text-xs text-red-600 mt-1">
+            <p className="font-semibold text-[#991B1B] text-sm">{bioShieldScenario.criticalBanner}</p>
+            <p className="text-xs text-[#991B1B] mt-0.5">
               Your team lacks specialized bioinformatics expertise required for this project. Consider finding a co-advisor.
             </p>
           </div>
         </div>
       ) : (
-        <div className="flex items-start gap-3 p-4 bg-[#A7E8D0]/30 border border-[#A7E8D0] rounded-2xl">
-          <CheckCircle className="text-emerald-700 mt-0.5 flex-shrink-0" size={20} />
-          <p className="font-semibold text-[#1E293B] text-sm">{ecgScenario.successBanner}</p>
+        <div className="flex items-start gap-3 p-4 bg-[#ECFDF5] border border-[#A7F3D0] rounded-2xl">
+          <CheckCircle className="text-[#059669] mt-0.5 flex-shrink-0" size={18} />
+          <p className="font-semibold text-[#065F46] text-sm">{ecgScenario.successBanner}</p>
         </div>
       )}
 
       {/* Team Readiness Score */}
-      <div className="card p-6 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
-        <h2 className="text-lg font-bold text-[#1E293B] mb-4">Team Readiness Score (R<sub>team</sub>)</h2>
-        <div className="flex items-center gap-8 flex-wrap">
-          <div className="bg-[#F4F8FF] p-3 rounded-2xl border border-[#E2E8F0]">
+      <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl">
+        <h2 className="text-base font-semibold text-[#0F172A] mb-4">Team Readiness Score (R<sub>team</sub>)</h2>
+        <div className="flex items-center gap-6 sm:gap-8 flex-wrap">
+          <div className="bg-[#F8FAFC] p-3 rounded-2xl border border-[#E2E8F0]">
             <ScoreRing
               score={data.teamReadiness}
-              size={130}
+              size={120}
               strokeWidth={10}
               label="Readiness"
             />
           </div>
           <div className="flex-1 min-w-48 space-y-3">
             <div>
-              <div className="flex justify-between text-sm mb-1.5">
+              <div className="flex justify-between text-xs mb-1.5">
                 <span className="text-[#64748B]">Competency Coverage</span>
-                <span className="font-bold text-[#1E293B]">{data.coveragePct}%</span>
+                <span className="font-semibold text-[#0F172A]">{data.coveragePct}%</span>
               </div>
-              <div className="h-3 bg-[#F4F8FF] border border-[#E2E8F0] rounded-full overflow-hidden">
+              <div className="h-2.5 bg-[#F1F5F9] rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-1000 ${
-                    data.coveragePct >= 80 ? 'bg-[#A7E8D0]' :
-                    data.coveragePct >= 50 ? 'bg-[#8AB4F8]' : 'bg-red-400'
+                    data.coveragePct >= 80 ? 'bg-[#059669]' :
+                    data.coveragePct >= 50 ? 'bg-[#2563EB]' : 'bg-[#EF4444]'
                   }`}
                   style={{ width: `${data.coveragePct}%` }}
                 />
@@ -122,7 +124,7 @@ export default function SkillGapAnalysis() {
             {isBio && (
               <div className="text-xs text-[#64748B] space-y-0.5">
                 <p>Formula: R<sub>team</sub> = |K<sub>team</sub> ∩ K<sub>req</sub>| / |K<sub>req</sub>| × 100</p>
-                <p>= 2 ∩ 7 / 7 × 100 = <strong className="text-[#1E293B]">28.6%</strong></p>
+                <p>= 2 ∩ 7 / 7 × 100 = <strong className="text-[#0F172A]">28.6%</strong></p>
               </div>
             )}
           </div>
@@ -130,8 +132,8 @@ export default function SkillGapAnalysis() {
       </div>
 
       {/* Required Skills */}
-      <div className="card p-6 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
-        <h2 className="text-base font-bold text-[#1E293B] mb-3">
+      <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl">
+        <h2 className="text-sm font-semibold text-[#0F172A] mb-3">
           Required Skills (K<sub>req</sub>)
         </h2>
         <div className="flex flex-wrap gap-2">
@@ -144,14 +146,14 @@ export default function SkillGapAnalysis() {
           ))}
         </div>
         <p className="text-xs text-[#64748B] mt-3">
-          Green = covered by team · Red = deficit gap
+          Green badges are covered by team; red badges are deficit gaps.
         </p>
       </div>
 
       {/* Team Skills */}
-      <div className="card p-6 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
-        <h2 className="text-base font-bold text-[#1E293B] mb-3">
-          Team Skills (K<sub>team</sub>) — Abu Zafor + Anamul Haque
+      <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl">
+        <h2 className="text-sm font-semibold text-[#0F172A] mb-3">
+          Team Skills (K<sub>team</sub>) — Abu Zafor & Anamul Haque
         </h2>
         <div className="flex flex-wrap gap-2">
           {data.teamSkills.map(skill => (
@@ -162,8 +164,8 @@ export default function SkillGapAnalysis() {
 
       {/* Deficits */}
       {isBio && (
-        <div className="card p-6 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
-          <h2 className="text-base font-bold text-[#1E293B] mb-3">
+        <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl">
+          <h2 className="text-sm font-semibold text-[#0F172A] mb-3">
             Skill Deficits (ΔK = K<sub>req</sub> \ K<sub>team</sub>)
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -171,7 +173,7 @@ export default function SkillGapAnalysis() {
               <SkillChip key={skill} skill={skill} variant="missing" />
             ))}
           </div>
-          <p className="text-xs text-red-600 mt-3 font-medium">
+          <p className="text-xs text-[#DC2626] mt-3 font-medium">
             {bioShieldScenario.deficits.length} critical gaps — a co-advisor with bioinformatics expertise is strongly recommended.
           </p>
         </div>
@@ -181,8 +183,9 @@ export default function SkillGapAnalysis() {
       {isBio && (
         <div className="flex justify-end">
           <button
+            type="button"
             onClick={() => navigate('/student/co-advisor')}
-            className="btn-primary flex items-center gap-2 px-6 py-3 rounded-xl text-sm"
+            className="btn-primary px-5 py-2.5 text-sm"
           >
             Find Co-Advisor
             <ChevronRight size={16} />
@@ -191,18 +194,21 @@ export default function SkillGapAnalysis() {
       )}
 
       {!isBio && (
-        <div className="card p-6 bg-[#A7E8D0]/20 border border-[#A7E8D0] rounded-3xl">
-          <div className="flex items-center gap-3">
-            <CheckCircle className="text-emerald-700 flex-shrink-0" size={24} />
-            <div>
-              <p className="font-bold text-[#1E293B]">Your team is fully equipped!</p>
-              <p className="text-sm text-[#334155] mt-0.5">
-                All 7 required skills for EdgeShield ECG are covered. You can proceed to send proposals directly.
-              </p>
+        <div className="card p-5 bg-[#ECFDF5] border border-[#A7F3D0] rounded-2xl">
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <div className="flex items-center gap-3">
+              <CheckCircle className="text-[#059669] flex-shrink-0" size={22} />
+              <div>
+                <p className="font-semibold text-[#0F172A] text-sm">Your team is fully equipped!</p>
+                <p className="text-xs text-[#065F46] mt-0.5">
+                  All 7 required skills for EdgeShield ECG are covered. You can proceed to send proposals directly.
+                </p>
+              </div>
             </div>
             <button
+              type="button"
               onClick={() => navigate('/student/discovery')}
-              className="ml-auto flex items-center gap-1.5 text-sm text-[#1E293B] bg-white px-4 py-2 rounded-xl border border-[#A7E8D0] hover:bg-[#F4F8FF] font-semibold flex-shrink-0 transition-colors"
+              className="btn-secondary text-xs px-4 py-2 shrink-0"
             >
               Find Advisor <ArrowRight size={14} />
             </button>

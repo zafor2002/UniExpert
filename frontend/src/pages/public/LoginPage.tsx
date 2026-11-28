@@ -1,10 +1,22 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock, Mail, Shield, Sparkles } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  Shield,
+  GraduationCap,
+  BookOpen,
+  LayoutDashboard,
+  Briefcase,
+  UserCheck,
+} from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../api/client';
 import type { UserRole } from '../../types';
 import toast from 'react-hot-toast';
+import AuthShell from '../../components/shared/AuthShell';
 
 const roleDashboards: Record<string, string> = {
   student: '/student/dashboard',
@@ -136,169 +148,139 @@ export default function LoginPage() {
     }
   }
 
+  const demoAccounts = [
+    { label: 'Student Lead', email: 'abu.zafor@diu.edu.bd', icon: <GraduationCap size={14} className="text-[#2563EB]" /> },
+    { label: 'Faculty Advisor', email: 'shohel.arman@diu.edu.bd', icon: <BookOpen size={14} className="text-[#4F46E5]" /> },
+    { label: 'Coordinator', email: 'coord@diu.edu.bd', icon: <LayoutDashboard size={14} className="text-[#D97706]" /> },
+    { label: 'Administrator', email: 'admin@diu.edu.bd', icon: <Shield size={14} className="text-[#DC2626]" /> },
+    { label: 'Industry Mentor', email: 'sakib@techbridge.io', icon: <Briefcase size={14} className="text-[#059669]" /> },
+    { label: 'Auditor', email: 'qa@diu.edu.bd', icon: <UserCheck size={14} className="text-[#475569]" /> },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#F4F8FF] text-[#334155] flex flex-col items-center justify-center px-4 py-12">
-      {/* Brand header */}
-      <div className="text-center mb-8">
-        <div 
-          onClick={() => navigate(isAuthenticated ? (roleDashboards[currentRole] ?? '/student/dashboard') : '/')} 
-          className="inline-flex items-center gap-2.5 cursor-pointer mb-2 hover:opacity-90 transition-opacity"
-          title="UniExpert Home"
-        >
-          <div className="w-10 h-10 rounded-2xl bg-[#EAF2FF] border border-[#D5E5FD] flex items-center justify-center text-[#3B75DE] shadow-sm">
-            <Sparkles size={20} />
-          </div>
-          <span className="text-2xl font-bold text-[#1E293B] tracking-tight">
-            Uni<span className="text-[#3B75DE]">Expert</span>
-          </span>
+    <AuthShell
+      subtitle="Daffodil International University — Academic Collaboration"
+      footer={
+        <div className="flex items-center gap-2 text-xs text-[#64748B]">
+          <Shield size={14} className="text-[#059669]" />
+          <span>AES-256 Encrypted · TLS 1.3 Transport Security</span>
         </div>
-        <p className="text-xs text-[#64748B]">Daffodil International University · Academic Collaboration</p>
+      }
+    >
+      <div className="mb-6">
+        <h1 className="text-xl font-semibold text-[#0F172A]">Institutional Sign In</h1>
+        <p className="text-xs text-[#64748B] mt-1">Access your research workspace with your DIU account.</p>
       </div>
 
-      {/* Card: Clean white with subtle border */}
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-card border border-[#E2E8F0] p-8">
-        <div className="mb-6">
-          <h1 className="text-xl font-bold text-[#1E293B]">Institutional Sign In</h1>
-          <p className="text-xs text-[#64748B] mt-1">Access your research workspace with your DIU account.</p>
-        </div>
-
-        {/* Lockout banner */}
-        {isLocked && countdown > 0 && (
-          <div className="mb-6 p-4 bg-[#FEE2E2] border border-[#FECACA] rounded-2xl flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <Shield className="w-5 h-5 text-[#991B1B] mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="text-xs font-bold text-[#991B1B]">Account temporarily locked.</p>
-                <p className="text-xs text-[#991B1B] mt-0.5">
-                  Try again in <span className="font-mono font-bold">{formatCountdown(countdown)}</span> minutes.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => resetLockout()}
-              className="text-xs font-bold text-[#991B1B] underline hover:text-black shrink-0"
-            >
-              Reset Lock
-            </button>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Email */}
-          <div>
-            <label className="label">Institutional Email</label>
-            <div className="relative">
-              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
-              <input
-                type="email"
-                className="input pl-10"
-                placeholder="e.g. abu.zafor@diu.edu.bd"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                required
-              />
+      {/* Lockout banner */}
+      {isLocked && countdown > 0 && (
+        <div className="mb-6 p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-xl flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <Shield className="w-5 h-5 text-[#991B1B] mt-0.5 flex-shrink-0" />
+            <div>
+              <p className="text-xs font-semibold text-[#991B1B]">Account temporarily locked.</p>
+              <p className="text-xs text-[#991B1B] mt-0.5">
+                Try again in <span className="font-mono font-semibold">{formatCountdown(countdown)}</span> minutes.
+              </p>
             </div>
           </div>
-
-          {/* Password */}
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="label mb-0">Password</label>
-              <a href="#forgot" className="text-xs text-[#3B75DE] hover:underline font-medium">Forgot?</a>
-            </div>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                className="input pl-10 pr-10"
-                placeholder="••••••••••••"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(p => !p)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#334155]"
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-          </div>
-
-          {/* Submit: Soft blue with dark readable text */}
           <button
-            type="submit"
-            disabled={loading}
-            className="btn-primary w-full py-3 text-xs font-bold uppercase tracking-wider mt-2"
+            type="button"
+            onClick={() => resetLockout()}
+            className="text-xs font-semibold text-[#991B1B] underline hover:text-[#7F1D1D] shrink-0"
           >
-            {loading ? 'Authenticating...' : 'Sign In'}
+            Reset Lock
           </button>
-        </form>
+        </div>
+      )}
 
-        {/* Demo Fast-fill in light pastel */}
-        <div className="mt-6 pt-5 border-t border-[#E2E8F0]">
-          <p className="text-[11px] font-semibold text-[#64748B] mb-2 uppercase tracking-wide">1-Click Demo Accounts:</p>
-          <div className="grid grid-cols-2 gap-2 text-xs">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Email */}
+        <div>
+          <label className="label">Institutional Email</label>
+          <div className="relative">
+            <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+            <input
+              type="email"
+              className="input pl-10"
+              placeholder="e.g. abu.zafor@diu.edu.bd"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+        </div>
+
+        {/* Password */}
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="label mb-0">Password</label>
             <button
               type="button"
-              onClick={() => { resetLockout(); setEmail('abu.zafor@diu.edu.bd'); setPassword('password123'); }}
-              className="p-2.5 rounded-xl bg-[#F4F8FF] border border-[#E2E8F0] hover:bg-[#EAF2FF] text-[#1E3A8A] text-left text-[11px] font-semibold transition-colors"
+              onClick={() => toast('Contact DIU IT Helpdesk or use your .edu.bd account recovery portal.')}
+              className="text-xs text-[#2563EB] hover:underline font-medium"
             >
-              🎓 Student Lead
+              Forgot?
             </button>
+          </div>
+          <div className="relative">
+            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+            <input
+              type={showPassword ? 'text' : 'password'}
+              className="input pl-10 pr-10"
+              placeholder="••••••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
             <button
               type="button"
-              onClick={() => { resetLockout(); setEmail('shohel.arman@diu.edu.bd'); setPassword('password123'); }}
-              className="p-2.5 rounded-xl bg-[#F4F8FF] border border-[#E2E8F0] hover:bg-[#EAF2FF] text-[#1E3A8A] text-left text-[11px] font-semibold transition-colors"
+              onClick={() => setShowPassword((p) => !p)}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#334155]"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              👨‍🏫 Faculty Advisor
-            </button>
-            <button
-              type="button"
-              onClick={() => { resetLockout(); setEmail('coord@diu.edu.bd'); setPassword('password123'); }}
-              className="p-2.5 rounded-xl bg-[#F4F8FF] border border-[#E2E8F0] hover:bg-[#EAF2FF] text-[#1E3A8A] text-left text-[11px] font-semibold transition-colors"
-            >
-              🏛️ Coordinator
-            </button>
-            <button
-              type="button"
-              onClick={() => { resetLockout(); setEmail('admin@diu.edu.bd'); setPassword('password123'); }}
-              className="p-2.5 rounded-xl bg-[#F4F8FF] border border-[#E2E8F0] hover:bg-[#EAF2FF] text-[#1E3A8A] text-left text-[11px] font-semibold transition-colors"
-            >
-              🛡️ Administrator
-            </button>
-            <button
-              type="button"
-              onClick={() => { resetLockout(); setEmail('sakib@techbridge.io'); setPassword('password123'); }}
-              className="p-2.5 rounded-xl bg-[#F4F8FF] border border-[#E2E8F0] hover:bg-[#EAF2FF] text-[#1E3A8A] text-left text-[11px] font-semibold transition-colors"
-            >
-              💼 Industry Mentor
-            </button>
-            <button
-              type="button"
-              onClick={() => { resetLockout(); setEmail('qa@diu.edu.bd'); setPassword('password123'); }}
-              className="p-2.5 rounded-xl bg-[#F4F8FF] border border-[#E2E8F0] hover:bg-[#EAF2FF] text-[#1E3A8A] text-left text-[11px] font-semibold transition-colors"
-            >
-              📋 Auditor
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
         </div>
 
-        <div className="mt-6 text-center text-xs text-[#64748B]">
-          Don't have an institutional account?{' '}
-          <Link to="/register" className="text-[#3B75DE] font-semibold hover:underline">
-            Register here
-          </Link>
+        <button
+          type="submit"
+          disabled={loading}
+          className="btn-primary w-full py-2.5 text-sm font-medium mt-2"
+        >
+          {loading ? 'Signing in...' : 'Sign In'}
+        </button>
+      </form>
+
+      {/* Demo quick fill */}
+      <div className="mt-6 pt-5 border-t border-[#F1F5F9]">
+        <p className="text-xs font-medium text-[#64748B] mb-2.5">Quick Demo Accounts</p>
+        <div className="grid grid-cols-2 gap-2">
+          {demoAccounts.map((acc) => (
+            <button
+              key={acc.email}
+              type="button"
+              onClick={() => {
+                resetLockout();
+                setEmail(acc.email);
+                setPassword('password123');
+              }}
+              className="flex items-center gap-2 p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:bg-[#EFF6FF] hover:border-[#BFDBFE] text-[#0F172A] text-left text-xs font-medium transition-colors"
+            >
+              {acc.icon}
+              <span className="truncate">{acc.label}</span>
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Security badge */}
-      <div className="mt-8 flex items-center gap-2 text-xs text-[#94A3B8]">
-        <Shield size={14} className="text-[#22A375]" />
-        <span>AES-256 Encrypted · TLS 1.3 Transport Security</span>
+      <div className="mt-6 text-center text-xs text-[#64748B]">
+        Don&apos;t have an institutional account?{' '}
+        <Link to="/register" className="text-[#2563EB] font-medium hover:underline">
+          Register here
+        </Link>
       </div>
-    </div>
+    </AuthShell>
   );
 }

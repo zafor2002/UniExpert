@@ -46,8 +46,8 @@ export const QuotaPolicy: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-24">
       <div>
-        <h1 className="text-xl font-bold text-[#334155] flex items-center gap-2">
-          <Shield className="text-[#8AB4F8]" size={22} />
+        <h1 className="text-xl font-bold text-[#0F172A] flex items-center gap-2">
+          <Shield className="text-[#2563EB]" size={22} />
           Departmental Supervisory Quota Override Panel
         </h1>
         <p className="text-xs text-[#64748B] mt-0.5">
@@ -57,8 +57,8 @@ export const QuotaPolicy: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Left Column: Global Cap Policy */}
-        <div className="card p-6 space-y-4 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl">
-          <h2 className="text-base font-bold text-[#334155]">
+        <div className="card p-6 space-y-4">
+          <h2 className="text-base font-bold text-[#0F172A]">
             Default Department Baseline
           </h2>
           <p className="text-xs text-[#64748B]">
@@ -67,19 +67,19 @@ export const QuotaPolicy: React.FC = () => {
 
           <div className="space-y-3 pt-2">
             <div>
-              <label className="label text-xs font-semibold text-[#334155]">Institutional Cap (Groups / Semester)</label>
+              <label className="label">Institutional Cap (Groups / Semester)</label>
               <input
                 type="number"
                 min={1}
                 max={10}
                 value={defaultCap}
                 onChange={(e) => setDefaultCap(Number(e.target.value))}
-                className="input text-xs font-mono w-28 border-[#E2E8F0] bg-white text-[#334155]"
+                className="input text-xs font-mono w-28"
               />
             </div>
             <button
-              onClick={() => toast.success('Department baseline quota updated to 5 groups.')}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-[#334155] bg-[#F4F8FF] hover:bg-[#EAF2FF] border border-[#E2E8F0] w-full justify-center transition-colors"
+              onClick={() => toast.success(`Department baseline quota updated to ${defaultCap} groups.`)}
+              className="btn-secondary text-xs w-full justify-center"
             >
               Update Global Baseline
             </button>
@@ -87,19 +87,19 @@ export const QuotaPolicy: React.FC = () => {
         </div>
 
         {/* Right Column: Grant Override Form */}
-        <div className="md:col-span-2 card p-6 space-y-4 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl">
-          <h2 className="text-base font-bold text-[#334155]">
+        <div className="md:col-span-2 card p-6 space-y-4">
+          <h2 className="text-base font-bold text-[#0F172A]">
             Grant Individual Faculty Quota Override (+1)
           </h2>
 
           <form onSubmit={handleApplyOverride} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="label text-xs font-semibold text-[#334155]">Select Faculty Member</label>
+                <label className="label">Select Faculty Member</label>
                 <select
                   value={facultySelect}
                   onChange={(e) => setFacultySelect(e.target.value)}
-                  className="input text-xs border-[#E2E8F0] bg-white text-[#334155]"
+                  className="input text-xs"
                 >
                   <option value="Md. Shohel Arman">Md. Shohel Arman (SWE)</option>
                   <option value="Dr. Tanvir Ahmed">Dr. Tanvir Ahmed (Pharmacy)</option>
@@ -109,33 +109,33 @@ export const QuotaPolicy: React.FC = () => {
               </div>
 
               <div>
-                <label className="label text-xs font-semibold text-[#334155]">New Quota Limit</label>
+                <label className="label">New Quota Limit</label>
                 <input
                   type="number"
                   min={1}
                   max={12}
                   value={overrideValue}
                   onChange={(e) => setOverrideValue(Number(e.target.value))}
-                  className="input text-xs font-mono border-[#E2E8F0] bg-white text-[#334155]"
+                  className="input text-xs font-mono"
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label className="label text-xs font-semibold text-[#334155]">Mandatory Academic Rationale (Audited)</label>
+              <label className="label">Mandatory Academic Rationale (Audited)</label>
               <textarea
                 rows={3}
                 value={rationale}
                 onChange={(e) => setRationale(e.target.value)}
                 placeholder="Detailed rationale for exceeding institutional limit..."
-                className="input text-xs leading-relaxed border-[#E2E8F0] bg-white text-[#334155]"
+                className="input text-xs leading-relaxed"
                 required
               />
             </div>
 
             <div className="flex justify-end">
-              <button type="submit" className="btn-primary text-xs px-5 py-2 font-semibold flex items-center gap-1.5">
+              <button type="submit" className="btn-primary text-xs px-5 py-2">
                 <CheckCircle2 size={14} /> Authorize Quota Override
               </button>
             </div>
@@ -144,32 +144,32 @@ export const QuotaPolicy: React.FC = () => {
       </div>
 
       {/* Active Overrides Table */}
-      <div className="card p-6 space-y-4 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl">
-        <h2 className="text-base font-bold text-[#334155]">
+      <div className="card p-6 space-y-4">
+        <h2 className="text-base font-bold text-[#0F172A]">
           Active Supervisory Overrides (Fall 2026)
         </h2>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-[#E2E8F0] text-[#64748B] uppercase font-mono">
-                <th className="pb-2">Faculty Member</th>
-                <th className="pb-2">Base → Granted</th>
-                <th className="pb-2">Approved Rationale</th>
-                <th className="pb-2">Authorized By</th>
-                <th className="pb-2">Date</th>
+              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] font-semibold">
+                <th className="py-2.5 px-3">Faculty Member</th>
+                <th className="py-2.5 px-3">Quota Change</th>
+                <th className="py-2.5 px-3">Approved Rationale</th>
+                <th className="py-2.5 px-3">Authorized By</th>
+                <th className="py-2.5 px-3">Date</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0]">
               {overrides.map((ov) => (
-                <tr key={ov.id} className="hover:bg-[#F4F8FF]/50 transition-colors">
-                  <td className="py-3 font-bold text-[#334155]">{ov.faculty}</td>
-                  <td className="py-3 font-mono text-[#2563EB] font-bold">
-                    {ov.original} → {ov.granted} (+1)
+                <tr key={ov.id} className="hover:bg-[#F8FAFC] transition-colors">
+                  <td className="py-3 px-3 font-semibold text-[#0F172A]">{ov.faculty}</td>
+                  <td className="py-3 px-3 font-mono text-[#2563EB] font-bold">
+                    {ov.original} to {ov.granted} (+1)
                   </td>
-                  <td className="py-3 text-[#64748B]">{ov.rationale}</td>
-                  <td className="py-3 text-[#64748B]">{ov.approvedBy}</td>
-                  <td className="py-3 text-[#64748B] font-mono">{ov.date}</td>
+                  <td className="py-3 px-3 text-[#64748B]">{ov.rationale}</td>
+                  <td className="py-3 px-3 text-[#64748B]">{ov.approvedBy}</td>
+                  <td className="py-3 px-3 text-[#64748B] font-mono">{ov.date}</td>
                 </tr>
               ))}
             </tbody>

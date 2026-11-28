@@ -236,163 +236,185 @@ export const ProjectWorkspace: React.FC = () => {
     toast.success(`Uploaded "${file.name}" to project repository.`);
   };
 
+  const [completedIds, setCompletedIds] = useState<string[]>(() =>
+    mockWorkspace.milestones.slice(0, 2).map((m) => m.id)
+  );
+
   const toggleMilestone = (id: string) => {
-    toast.success('Milestone deliverable marked as completed.');
+    setCompletedIds((prev) => {
+      const done = !prev.includes(id);
+      toast.success(done ? 'Milestone deliverable marked complete.' : 'Milestone moved back to active.');
+      return done ? [...prev, id] : prev.filter((x) => x !== id);
+    });
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-24">
+    <div className="max-w-6xl mx-auto space-y-6 pb-16">
       {/* Project Top Card */}
-      <div className="card p-6 md:p-8 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-xs px-3 py-1 rounded-full font-semibold bg-[#A7E8D0]/30 text-[#1E293B] border border-[#A7E8D0]">
+          <div className="flex items-center gap-2 mb-2 flex-wrap">
+            <span className="status-badge-available">
               Stage 3: Active Supervision
             </span>
-            <span className="text-xs text-[#64748B]">· Fall 2026 Capstone Group #32</span>
+            <span className="text-xs text-[#64748B]">Fall 2026 Capstone Group #32</span>
           </div>
-          <h1 className="text-2xl font-bold text-[#1E293B]">{mockWorkspace.projectTitle}</h1>
+          <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A]">{mockWorkspace.projectTitle}</h1>
           <p className="text-xs text-[#64748B] mt-1">
-            Supervised by: <strong className="text-[#1E293B]">Md. Shohel Arman</strong> (Department of Software Engineering)
+            Supervised by: <strong className="text-[#0F172A]">Md. Shohel Arman</strong> (Department of Software Engineering)
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="text-right bg-[#F4F8FF] p-3.5 rounded-2xl border border-[#E2E8F0]">
-            <span className="text-[10px] text-[#64748B] uppercase font-bold block">Target Final Defense</span>
-            <span className="text-sm font-mono font-bold text-[#1E293B]">Dec 20, 2026</span>
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="text-left md:text-right bg-[#F8FAFC] px-4 py-2.5 rounded-xl border border-[#E2E8F0]">
+            <span className="text-[11px] text-[#64748B] font-medium block">Target Final Defense</span>
+            <span className="text-sm font-mono font-semibold text-[#0F172A]">Dec 20, 2026</span>
           </div>
         </div>
       </div>
 
       {/* Tabs navigation */}
-      <div className="flex border-b border-[#E2E8F0] space-x-6 text-sm font-semibold">
+      <div className="flex border-b border-[#E2E8F0] space-x-5 overflow-x-auto text-sm font-medium">
         <button
+          type="button"
           onClick={() => setActiveTab('milestones')}
-          className={`pb-3 flex items-center gap-2 border-b-2 transition-colors ${
+          className={`pb-3 flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'milestones'
-              ? 'border-[#8AB4F8] text-[#1E293B]'
-              : 'border-transparent text-[#64748B] hover:text-[#1E293B]'
+              ? 'border-[#2563EB] text-[#0F172A] font-semibold'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
           }`}
         >
-          <CheckSquare size={16} className="text-[#8AB4F8]" /> Deliverable Milestones
+          <CheckSquare size={15} className={activeTab === 'milestones' ? 'text-[#2563EB]' : ''} /> Deliverable Milestones
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('discussion')}
-          className={`pb-3 flex items-center gap-2 border-b-2 transition-colors relative ${
+          className={`pb-3 flex items-center gap-2 border-b-2 transition-colors relative whitespace-nowrap ${
             activeTab === 'discussion'
-              ? 'border-[#8AB4F8] text-[#1E293B]'
-              : 'border-transparent text-[#64748B] hover:text-[#1E293B]'
+              ? 'border-[#2563EB] text-[#0F172A] font-semibold'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
           }`}
         >
-          <MessageSquare size={16} className="text-[#8AB4F8]" /> Live Supervision Feed
+          <MessageSquare size={15} className={activeTab === 'discussion' ? 'text-[#2563EB]' : ''} /> Live Supervision Feed
           {unreadCount > 0 && (
-            <span className="w-5 h-5 rounded-full bg-[#8AB4F8] text-[#1E293B] text-[10px] flex items-center justify-center font-mono font-bold">
+            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#2563EB] text-white text-[10px] flex items-center justify-center font-semibold">
               {unreadCount}
             </span>
           )}
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('files')}
-          className={`pb-3 flex items-center gap-2 border-b-2 transition-colors ${
+          className={`pb-3 flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'files'
-              ? 'border-[#8AB4F8] text-[#1E293B]'
-              : 'border-transparent text-[#64748B] hover:text-[#1E293B]'
+              ? 'border-[#2563EB] text-[#0F172A] font-semibold'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
           }`}
         >
-          <Paperclip size={16} className="text-[#8AB4F8]" /> Repository & Artifacts ({files.length})
+          <Paperclip size={15} className={activeTab === 'files' ? 'text-[#2563EB]' : ''} /> Repository & Artifacts ({files.length})
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('notes')}
-          className={`pb-3 flex items-center gap-2 border-b-2 transition-colors ${
+          className={`pb-3 flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'notes'
-              ? 'border-[#8AB4F8] text-[#1E293B]'
-              : 'border-transparent text-[#64748B] hover:text-[#1E293B]'
+              ? 'border-[#2563EB] text-[#0F172A] font-semibold'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
           }`}
         >
-          <BookOpen size={16} className="text-[#8AB4F8]" /> Consultation Notes Archive
+          <BookOpen size={15} className={activeTab === 'notes' ? 'text-[#2563EB]' : ''} /> Consultation Archive
         </button>
       </div>
 
       {/* Tab 1: Milestones */}
       {activeTab === 'milestones' && (
-        <div className="card p-6 md:p-8 space-y-5 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
-          <div className="flex items-center justify-between">
+        <div className="card p-5 sm:p-6 space-y-5 bg-white border border-[#E2E8F0] rounded-2xl">
+          <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h2 className="text-base font-bold text-[#1E293B]">Agreed Capstone Milestones</h2>
-              <p className="text-xs text-[#64748B]">Formally tracked by academic coordinator for BAETE Criterion 4 & 5</p>
+              <h2 className="text-base font-semibold text-[#0F172A]">Agreed Capstone Milestones</h2>
+              <p className="text-xs text-[#64748B]">Tracked by academic coordinator for BAETE Criterion 4 & 5</p>
             </div>
-            <span className="text-xs font-bold text-[#1E293B] bg-[#A7E8D0]/30 px-3 py-1 rounded-full border border-[#A7E8D0]">
-              2 of 4 Milestones Cleared
+            <span className="status-badge-available">
+              {completedIds.length} of {milestones.length} Milestones Cleared
             </span>
           </div>
 
-          <div className="space-y-3">
-            {milestones.map((m, idx) => (
-              <div
-                key={m.id}
-                className="p-4 rounded-2xl border border-[#E2E8F0] bg-[#F4F8FF] flex items-start gap-4 hover:border-[#8AB4F8]/50 transition-colors"
-              >
-                <input
-                  type="checkbox"
-                  defaultChecked={idx < 2}
-                  onChange={() => toggleMilestone(m.id)}
-                  className="mt-1 w-4 h-4 rounded accent-[#8AB4F8] cursor-pointer"
-                />
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-[#1E293B]">
-                      M{idx + 1}: {m.title}
-                    </span>
-                    <span className="text-xs font-mono font-medium text-[#64748B]">
-                      Due: {m.dueDate}
-                    </span>
+          <div className="space-y-2.5">
+            {milestones.map((m, idx) => {
+              const isChecked = completedIds.includes(m.id);
+              return (
+                <div
+                  key={m.id}
+                  onClick={() => toggleMilestone(m.id)}
+                  className={`p-4 rounded-xl border flex items-start gap-3.5 cursor-pointer transition-colors ${
+                    isChecked
+                      ? 'bg-[#ECFDF5]/60 border-[#A7F3D0]'
+                      : 'bg-[#F8FAFC] border-[#E2E8F0] hover:border-[#BFDBFE]'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={() => {}}
+                    className="mt-1 w-4 h-4 rounded accent-[#059669] cursor-pointer"
+                  />
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`text-sm font-semibold ${isChecked ? 'text-[#065F46] line-through' : 'text-[#0F172A]'}`}>
+                        M{idx + 1}: {m.title}
+                      </span>
+                      <span className="text-xs font-mono text-[#64748B] shrink-0">
+                        Due: {m.dueDate}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#64748B] mt-1">{m.description}</p>
                   </div>
-                  <p className="text-xs text-[#64748B] mt-1">{m.description}</p>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
 
       {/* Tab 2: Discussion Feed */}
       {activeTab === 'discussion' && (
-        <div className="card p-6 md:p-8 space-y-4 flex flex-col h-[540px] bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
-          <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0] flex-wrap gap-2">
+        <div className="card p-5 sm:p-6 space-y-4 flex flex-col h-[540px] bg-white border border-[#E2E8F0] rounded-2xl">
+          <div className="flex items-center justify-between pb-3 border-b border-[#F1F5F9] flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <span
-                className={`w-2.5 h-2.5 rounded-full ${
+                className={`w-2 h-2 rounded-full ${
                   wsStatus === 'connected'
-                    ? 'bg-emerald-500 animate-pulse'
+                    ? 'bg-[#10B981]'
                     : wsStatus === 'connecting'
-                    ? 'bg-amber-400 animate-ping'
+                    ? 'bg-amber-400 animate-pulse'
                     : 'bg-slate-400'
                 }`}
               />
-              <span className="text-xs font-bold text-[#1E293B]">
-                Live Supervision Channel (#edgeshield-supervision)
+              <span className="text-xs font-semibold text-[#0F172A]">
+                Supervision Channel (#edgeshield-supervision)
               </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border bg-slate-50 text-slate-600">
-                {wsStatus === 'connected' ? 'WebSocket Live' : wsStatus === 'connecting' ? 'Connecting...' : 'Offline'}
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full border bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]">
+                {wsStatus === 'connected' ? 'Live' : wsStatus === 'connecting' ? 'Connecting...' : 'Offline'}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={() => navigate(isFaculty ? '/faculty/chat' : '/student/chat')}
-                className="btn-secondary text-xs px-3 py-1.5 rounded-xl flex items-center gap-1 font-semibold hover:border-blue-400"
-                title="Open Discord-style multi-channel chat"
+                className="btn-secondary text-xs px-3 py-1.5"
+                title="Open multi-channel team chat"
               >
-                <MessageSquare size={13} className="text-blue-600" /> Open Full Team Chat
+                <MessageSquare size={13} className="text-[#2563EB]" /> Full Team Chat
               </button>
               <button
+                type="button"
                 onClick={() => setIsMeetingOpen(true)}
-                className="btn-primary text-xs px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white flex items-center gap-1 font-semibold shadow-xs"
+                className="btn-primary text-xs px-3.5 py-1.5"
               >
-                <Video size={13} /> Join Live Video Room
+                <Video size={13} /> Join Live Video
               </button>
             </div>
           </div>
@@ -410,18 +432,18 @@ export const ProjectWorkspace: React.FC = () => {
                   className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
                 >
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[11px] font-bold text-[#1E293B]">
+                    <span className="text-[11px] font-semibold text-[#0F172A]">
                       {msg.senderName}
                     </span>
-                    <span className="text-[10px] text-[#64748B] font-mono">
+                    <span className="text-[11px] text-[#94A3B8] font-mono">
                       {formatMessageTime(msg.timestamp)}
                     </span>
                   </div>
                   <div
-                    className={`p-3.5 rounded-2xl max-w-lg text-xs leading-relaxed ${
+                    className={`p-3 rounded-2xl max-w-lg text-xs leading-relaxed ${
                       isMe
-                        ? 'bg-[#8AB4F8] text-[#1E293B] font-medium rounded-br-none shadow-2xs'
-                        : 'bg-[#F4F8FF] text-[#334155] border border-[#E2E8F0] rounded-bl-none'
+                        ? 'bg-[#2563EB] text-white rounded-br-none'
+                        : 'bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0] rounded-bl-none'
                     }`}
                   >
                     {msg.content}
@@ -433,7 +455,7 @@ export const ProjectWorkspace: React.FC = () => {
           </div>
 
           {/* Message input */}
-          <form onSubmit={handleSendMessage} className="flex gap-2 pt-2 border-t border-[#E2E8F0]">
+          <form onSubmit={handleSendMessage} className="flex gap-2 pt-3 border-t border-[#F1F5F9]">
             <input
               type="text"
               placeholder="Post an update or question to the supervisory channel..."
@@ -441,7 +463,7 @@ export const ProjectWorkspace: React.FC = () => {
               onChange={(e) => setNewMessage(e.target.value)}
               className="input text-xs flex-1"
             />
-            <button type="submit" className="btn-primary text-xs px-5 py-2.5 rounded-xl font-semibold shadow-sm">
+            <button type="submit" className="btn-primary text-xs px-4 py-2">
               <Send size={14} /> Send
             </button>
           </form>
@@ -450,14 +472,14 @@ export const ProjectWorkspace: React.FC = () => {
 
       {/* Tab 3: Files & Artifacts */}
       {activeTab === 'files' && (
-        <div className="card p-6 md:p-8 space-y-5 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
-          <div className="flex items-center justify-between">
+        <div className="card p-5 sm:p-6 space-y-5 bg-white border border-[#E2E8F0] rounded-2xl">
+          <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h2 className="text-base font-bold text-[#1E293B]">Project Artifact Repository</h2>
+              <h2 className="text-base font-semibold text-[#0F172A]">Project Artifact Repository</h2>
               <p className="text-xs text-[#64748B]">Architecture diagrams, datasets, and design specifications (Max 25 MB per file)</p>
             </div>
             
-            <label className="btn-primary text-xs cursor-pointer px-4 py-2 rounded-xl font-semibold shadow-sm">
+            <label className="btn-primary text-xs cursor-pointer px-4 py-2">
               <Upload size={14} /> Upload Artifact
               <input
                 type="file"
@@ -467,18 +489,18 @@ export const ProjectWorkspace: React.FC = () => {
             </label>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {files.map((file) => (
               <div
                 key={file.id}
-                className="p-4 rounded-2xl border border-[#E2E8F0] bg-[#F4F8FF] flex items-center justify-between"
+                className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between gap-3"
               >
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-[#EAF2FF] border border-[#8AB4F8]/40 text-[#1E293B]">
-                    <FileText size={20} />
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="p-2.5 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] shrink-0">
+                    <FileText size={18} />
                   </div>
-                  <div>
-                    <span className="text-xs font-bold text-[#1E293B] block">{file.name}</span>
+                  <div className="min-w-0">
+                    <span className="text-xs font-semibold text-[#0F172A] block truncate">{file.name}</span>
                     <span className="text-[11px] text-[#64748B]">
                       {(file.size / 1024 / 1024).toFixed(2)} MB · Uploaded by {file.uploadedBy} on {new Date(file.uploadedAt).toLocaleDateString()}
                     </span>
@@ -486,8 +508,9 @@ export const ProjectWorkspace: React.FC = () => {
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => toast.success(`Initiating download for ${file.name}`)}
-                  className="btn-secondary text-xs py-1.5 px-3.5 rounded-xl"
+                  className="btn-secondary text-xs py-1.5 px-3 shrink-0"
                 >
                   <Download size={13} /> Download
                 </button>
@@ -499,20 +522,22 @@ export const ProjectWorkspace: React.FC = () => {
 
       {/* Tab 4: Consultation Notes Archive */}
       {activeTab === 'notes' && (
-        <div className="card p-6 md:p-8 space-y-4 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
-          <h2 className="text-base font-bold text-[#1E293B]">Supervisory Consultation Archive</h2>
-          <p className="text-xs text-[#64748B]">Historical records of office-hour meetings, directives, and scope approvals</p>
+        <div className="card p-5 sm:p-6 space-y-4 bg-white border border-[#E2E8F0] rounded-2xl">
+          <div>
+            <h2 className="text-base font-semibold text-[#0F172A]">Supervisory Consultation Archive</h2>
+            <p className="text-xs text-[#64748B]">Historical records of office-hour meetings, directives, and scope approvals</p>
+          </div>
 
           <div className="space-y-3">
-            <div className="p-5 rounded-2xl border border-[#E2E8F0] bg-[#F4F8FF] space-y-2">
-              <div className="flex items-center justify-between text-xs font-bold text-[#1E293B]">
+            <div className="p-4 sm:p-5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] space-y-2.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#0F172A] flex-wrap gap-2">
                 <span>Session #1: Hardware & BLE Architectural Review</span>
-                <span className="font-mono text-[#64748B]">Nov 07, 2026 (14:00 - 14:30)</span>
+                <span className="font-mono text-[#64748B] font-normal">Nov 07, 2026 (14:00 – 14:30)</span>
               </div>
               <p className="text-xs text-[#334155] leading-relaxed">
                 "Advised team to adopt ARM CMSIS-NN library for the 1D-CNN classifier to keep latency below 4.5ms on Cortex-M4. Team demonstrated working BLE advertisement with AES-128-GCM authentication."
               </p>
-              <div className="text-[11px] text-[#1E293B] bg-white p-2.5 rounded-xl border border-[#E2E8F0] font-semibold">
+              <div className="text-xs text-[#0F172A] bg-white p-3 rounded-xl border border-[#E2E8F0] font-medium">
                 Action Item: Produce comparative table of CMSIS-NN vs TFLite-Micro before next milestone.
               </div>
             </div>

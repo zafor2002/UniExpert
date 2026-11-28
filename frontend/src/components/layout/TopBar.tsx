@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import {
   Menu,
@@ -13,6 +13,7 @@ import NotificationDropdown from '../shared/NotificationDropdown';
 
 interface TopBarProps {
   onMenuClick: () => void;
+  sidebarCollapsed?: boolean;
 }
 
 const roleLabels: Record<string, string> = {
@@ -42,8 +43,9 @@ function getBreadcrumb(path: string): string {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
+const TopBar: React.FC<TopBarProps> = ({ onMenuClick, sidebarCollapsed = false }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { currentUser, currentRole, notifications, logout } = useApp();
 
   const roleDashboards: Record<string, string> = {
@@ -65,7 +67,7 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
   const userRef = useRef<HTMLDivElement>(null);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
-  const breadcrumb = getBreadcrumb(window.location.pathname);
+  const breadcrumb = getBreadcrumb(location.pathname);
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -98,33 +100,42 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
   const displayName = currentUser?.name ?? 'User';
 
   return (
-    <header className="fixed top-0 left-0 right-0 h-16 z-40 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] flex items-center px-4 sm:px-6 gap-4">
-      {/* Left: hamburger + brand + breadcrumb */}
-      <div className="flex items-center gap-3 flex-shrink-0">
+    <header
+      className={`fixed top-0 left-0 right-0 h-16 z-40 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] flex items-center justify-between px-4 sm:px-6 gap-4 transition-all duration-300 ${
+        sidebarCollapsed ? 'md:left-16' : 'md:left-64'
+      }`}
+    >
+      {/* Left: hamburger + mobile brand + desktop breadcrumb */}
+      <div className="flex items-center gap-3 flex-shrink-0 min-w-0">
         <button
+          type="button"
           onClick={onMenuClick}
-          className="md:hidden p-2 rounded-xl text-[#64748B] hover:bg-[#F4F8FF] hover:text-[#334155] transition-colors"
+          className="md:hidden p-2 rounded-xl text-[#475569] hover:bg-[#F1F5F9] transition-colors"
           aria-label="Open menu"
         >
           <Menu size={20} />
         </button>
 
-        <div 
-          onClick={() => navigate(dashboardPath)} 
-          className="flex items-center gap-2 cursor-pointer select-none hover:opacity-90 transition-opacity"
+        {/* Mobile-only brand mark (desktop sidebar owns brand) */}
+        <button
+          type="button"
+          onClick={() => navigate(dashboardPath)}
+          className="md:hidden flex items-center gap-2 hover:opacity-90 transition-opacity"
           title="Go to Dashboard"
         >
-          <div className="w-8 h-8 rounded-xl bg-[#EAF2FF] border border-[#D5E5FD] flex items-center justify-center text-[#3B75DE]">
-            <Sparkles size={16} />
+          <div className="w-8 h-8 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#2563EB]">
+            <Sparkles size={15} />
           </div>
-          <span className="hidden sm:block text-lg font-bold text-[#1E293B] tracking-tight">
-            Uni<span className="text-[#3B75DE]">Expert</span>
+          <span className="hidden sm:block text-base font-bold text-[#0F172A] tracking-tight">
+            Uni<span className="text-[#2563EB]">Expert</span>
           </span>
-        </div>
+        </button>
 
         {breadcrumb && (
-          <div className="hidden md:flex items-center gap-1.5 text-xs text-[#94A3B8] pl-2 border-l border-[#E2E8F0]">
-            <span className="text-[#64748B] font-medium">{breadcrumb}</span>
+          <div className="hidden md:flex items-center gap-2 text-xs text-[#64748B]">
+            <span className="text-[#94A3B8]">{roleLabels[currentRole]}</span>
+            <span className="text-[#CBD5E1]">/</span>
+            <span className="text-[#0F172A] font-medium truncate">{breadcrumb}</span>
           </div>
         )}
       </div>
@@ -140,8 +151,8 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search experts, capstone domains, skills..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#E2E8F0] bg-[#F4F8FF] hover:bg-white focus:bg-white text-xs text-[#334155] placeholder-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#8AB4F8] focus:border-transparent transition-all shadow-sm"
+            placeholder="Search experts, domains, skills..."
+            className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white focus:bg-white text-xs text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/25 focus:border-[#2563EB] transition-all"
           />
         </div>
       </form>
@@ -151,13 +162,14 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
         {/* Notification bell */}
         <div className="relative" ref={notifRef}>
           <button
+            type="button"
             onClick={() => setShowNotifications((v) => !v)}
-            className="p-2 rounded-xl text-[#64748B] hover:bg-[#F4F8FF] hover:text-[#334155] transition-colors relative"
+            className="p-2 rounded-xl text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors relative"
             aria-label="Notifications"
           >
             <Bell size={18} />
             {unreadCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#A7E8D0] text-[#13533E] text-[10px] font-bold rounded-full flex items-center justify-center border border-white">
+              <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-[#2563EB] text-white text-[10px] font-semibold rounded-full flex items-center justify-center border border-white">
                 {unreadCount}
               </span>
             )}
@@ -170,18 +182,19 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
         {/* User avatar & dropdown */}
         <div className="relative" ref={userRef}>
           <button
+            type="button"
             onClick={() => setShowUserMenu((v) => !v)}
-            className="flex items-center gap-2.5 p-1 sm:px-2.5 sm:py-1.5 rounded-xl hover:bg-[#F4F8FF] transition-all border border-transparent hover:border-[#E2E8F0]"
+            className="flex items-center gap-2.5 p-1 sm:px-2.5 sm:py-1.5 rounded-xl hover:bg-[#F8FAFC] transition-all border border-transparent hover:border-[#E2E8F0]"
             aria-label="User menu"
           >
-            <div className="w-8 h-8 rounded-xl bg-[#EAF2FF] border border-[#D5E5FD] text-[#1E3A8A] flex items-center justify-center text-xs font-bold flex-shrink-0 shadow-sm">
+            <div className="w-8 h-8 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center text-xs font-semibold flex-shrink-0">
               {initials}
             </div>
             <div className="hidden sm:block text-left">
-              <p className="text-xs font-semibold text-[#1E293B] leading-tight truncate max-w-[110px]">
+              <p className="text-xs font-semibold text-[#0F172A] leading-tight truncate max-w-[110px]">
                 {displayName.split(' ')[0]}
               </p>
-              <p className="text-[10px] text-[#64748B] leading-tight">
+              <p className="text-[11px] text-[#64748B] leading-tight">
                 {roleLabels[currentRole]}
               </p>
             </div>
@@ -189,21 +202,22 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
           </button>
 
           {showUserMenu && (
-            <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-soft border border-[#E2E8F0] py-2 z-50">
-              <div className="px-4 py-2.5 border-b border-[#E2E8F0] bg-[#F4F8FF]/60 rounded-t-2xl">
-                <p className="text-xs font-bold text-[#1E293B] truncate">
+            <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-lg border border-[#E2E8F0] py-1.5 z-50">
+              <div className="px-4 py-2.5 border-b border-[#F1F5F9]">
+                <p className="text-xs font-semibold text-[#0F172A] truncate">
                   {displayName}
                 </p>
-                <p className="text-[11px] text-[#64748B] mt-0.5 truncate font-mono">
+                <p className="text-[11px] text-[#64748B] mt-0.5 truncate">
                   {currentUser?.email}
                 </p>
-                <span className="inline-block text-[10px] px-2 py-0.5 rounded-full bg-[#EAF2FF] text-[#1E3A8A] font-semibold mt-1.5 border border-[#B0CFFB]">
+                <span className="inline-block text-[11px] px-2 py-0.5 rounded-md bg-[#EFF6FF] text-[#1D4ED8] font-medium mt-1.5 border border-[#BFDBFE]">
                   {roleLabels[currentRole]}
                 </span>
               </div>
 
               <div className="py-1">
                 <button
+                  type="button"
                   onClick={() => {
                     setShowUserMenu(false);
                     const profilePath = currentRole === 'student' ? '/student/profile' :
@@ -213,11 +227,12 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
                       currentRole === 'admin' ? '/admin/taxonomy' : '/auditor/trail';
                     navigate(profilePath);
                   }}
-                  className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#334155] hover:bg-[#F4F8FF] transition-colors"
+                  className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] transition-colors"
                 >
                   My Profile
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     setShowUserMenu(false);
                     const workspacePath = currentRole === 'faculty' ? '/faculty/workspace' :
@@ -227,13 +242,14 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
                       currentRole === 'auditor' ? '/auditor/trail' : '/student/workspace';
                     navigate(workspacePath);
                   }}
-                  className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#334155] hover:bg-[#F4F8FF] transition-colors"
+                  className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] transition-colors"
                 >
                   Active Workspace
                 </button>
                 <button
+                  type="button"
                   onClick={() => { setShowUserMenu(false); handleLogout(); }}
-                  className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors border-t border-[#E2E8F0] mt-1 pt-2"
+                  className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#DC2626] hover:bg-[#FEF2F2] transition-colors border-t border-[#F1F5F9] mt-1 pt-2"
                 >
                   <LogOut size={13} />
                   Sign Out

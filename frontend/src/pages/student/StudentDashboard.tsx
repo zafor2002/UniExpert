@@ -61,7 +61,7 @@ const STAGES: StageConfig[] = [
     key: 'completed',
     label: 'Completed',
     stepNumber: 5,
-    route: '/student/post-evaluation',
+    route: '/student/evaluation',
     icon: <GraduationCap size={16} />,
     description: 'BAETE accreditation audit & signoff',
   },
@@ -183,7 +183,7 @@ export default function StudentDashboard() {
   );
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* 1. Minimal Profile Header & Capstone Defense Countdown */}
       <StudentWelcomeHeader
         student={student}
@@ -194,22 +194,22 @@ export default function StudentDashboard() {
       />
 
       {/* 2. 5-Stage Capstone Lifecycle Horizontal Stepper */}
-      <section className="card p-6 md:p-8 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl space-y-4">
-        <div className="flex items-center justify-between">
+      <section className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl space-y-4">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <h2 className="text-xs font-bold text-[#64748B] uppercase tracking-wider">
-              Capstone Lifecycle Roadmap (FSM State)
+            <h2 className="text-xs font-medium text-[#64748B]">
+              Capstone Lifecycle Roadmap
             </h2>
-            <p className="text-xs text-[#1E293B] font-semibold mt-0.5">
+            <p className="text-sm text-[#0F172A] font-semibold mt-0.5">
               Current Stage: Active Supervision & Prototype Implementation
             </p>
           </div>
-          <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-xl bg-[#EAF2FF] text-[#1E3A8A] border border-[#B0CFFB]">
+          <span className="text-xs font-mono font-medium px-2.5 py-1 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
             Phase 3 of 5
           </span>
         </div>
 
-        <div className="flex items-center gap-0 overflow-x-auto pb-3 pt-2">
+        <div className="flex items-center gap-0 overflow-x-auto pb-2 pt-1">
           {STAGES.map((stage, idx) => {
             const isCurrent = idx === currentStageIndex;
             const isDone = idx < currentStageIndex;
@@ -217,52 +217,48 @@ export default function StudentDashboard() {
 
             return (
               <React.Fragment key={stage.key}>
-                <div
+                <button
+                  type="button"
                   onClick={() => navigate(stage.route)}
-                  className="flex flex-col items-center min-w-[130px] group cursor-pointer transition-all"
+                  className="flex flex-col items-center min-w-[125px] group cursor-pointer transition-all"
                 >
                   <div
                     className={cn(
-                      'w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200',
+                      'w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200',
                       isCurrent
-                        ? 'bg-[#8AB4F8] text-[#1E293B] font-bold shadow-md ring-4 ring-[#8AB4F8]/20 scale-105'
+                        ? 'bg-[#2563EB] text-white shadow-sm ring-4 ring-[#2563EB]/15'
                         : isDone
-                        ? 'bg-[#DCFCEE] text-[#13533E] border border-[#A7E8D0] group-hover:bg-[#C8F7E3]'
-                        : 'bg-[#F4F8FF] border border-[#E2E8F0] text-[#94A3B8] group-hover:bg-[#EAF2FF] group-hover:text-[#334155]'
+                        ? 'bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] group-hover:bg-[#D1FAE5]'
+                        : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B] group-hover:bg-[#EFF6FF] group-hover:text-[#0F172A]'
                     )}
                   >
                     {isDone ? (
-                      <CheckCircle2 size={18} className="text-[#0F766E]" />
+                      <CheckCircle2 size={17} className="text-[#059669]" />
                     ) : (
                       stage.icon
                     )}
                   </div>
                   <span
                     className={cn(
-                      'mt-2.5 text-xs text-center leading-tight max-w-[120px] transition-colors',
+                      'mt-2 text-xs text-center leading-tight max-w-[120px] transition-colors',
                       isCurrent
-                        ? 'font-bold text-[#1E293B]'
+                        ? 'font-semibold text-[#0F172A]'
                         : isDone
-                        ? 'font-semibold text-[#13533E]'
-                        : 'text-[#64748B] group-hover:text-[#1E293B]'
+                        ? 'font-medium text-[#065F46]'
+                        : 'text-[#64748B] group-hover:text-[#0F172A]'
                     )}
                   >
                     {stage.label}
                   </span>
-                  <span className="text-[10px] text-[#94A3B8] font-mono mt-0.5">
+                  <span className="text-[11px] text-[#94A3B8] font-mono mt-0.5">
                     Step {stage.stepNumber}
                   </span>
-                  {isCurrent && (
-                    <span className="mt-1 text-[9px] bg-[#EAF2FF] text-[#1E3A8A] border border-[#B0CFFB] px-2 py-0.5 rounded-full font-bold">
-                      Active
-                    </span>
-                  )}
-                </div>
+                </button>
                 {!isLast && (
                   <div
                     className={cn(
-                      'flex-1 h-1 mx-2 min-w-[28px] rounded-full transition-colors',
-                      idx < currentStageIndex ? 'bg-[#A7E8D0]' : 'bg-[#E2E8F0]'
+                      'flex-1 h-0.5 mx-2 min-w-[24px] rounded-full transition-colors',
+                      idx < currentStageIndex ? 'bg-[#10B981]' : 'bg-[#E2E8F0]'
                     )}
                   />
                 )}
@@ -272,93 +268,92 @@ export default function StudentDashboard() {
         </div>
       </section>
 
-      {/* 3. Key Performance Indicator (KPI) Metric Cards */}
+      {/* 3. KPI Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           label="Lifecycle Status"
           value="Stage 3 of 5"
           badge="In Progress"
-          subtext="Active supervision phase running on schedule"
+          subtext="Active supervision phase on schedule"
           variant="blue"
-          icon={<Layers size={18} className="text-[#2563EB]" />}
+          icon={<Layers size={17} />}
         />
         <MetricCard
           label="Primary Advisor Fit"
           value="94% Match"
           badge="Md. Shohel Arman"
-          subtext="Associate Prof · Embedded AI Specialization"
+          subtext="Associate Prof · Embedded AI"
           variant="mint"
-          icon={<Zap size={18} className="text-[#0F766E]" />}
+          icon={<Zap size={17} />}
         />
         <MetricCard
           label="Team Skill Coverage"
           value="100% Core"
           badge="Balanced"
-          subtext="Kreq vs Kteam prerequisites satisfied"
+          subtext="Prerequisites satisfied"
           variant="lavender"
-          icon={<ShieldCheck size={18} className="text-[#4338CA]" />}
+          icon={<ShieldCheck size={17} />}
         />
         <MetricCard
           label="Defense SLA Clock"
           value={`${daysLeft} Days`}
           badge="Dec 20, 2026"
-          subtext="Formal departmental thesis submission"
+          subtext="Formal departmental submission"
           variant="default"
-          icon={<Clock size={18} className="text-[#64748B]" />}
+          icon={<Clock size={17} />}
         />
       </div>
 
-      {/* 4. Main Two-Column Grid: Active Project vs Right Sidebar */}
+      {/* 4. Main Two-Column Grid */}
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Left Column (2 spans): Active Project & Negotiation Banner */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Active Registered Project Card */}
-          <div className="card-ai-blue p-6 md:p-8 rounded-3xl border border-[#D5E5FD] shadow-sm space-y-6">
+          <div className="card p-5 sm:p-6 bg-white rounded-2xl border border-[#E2E8F0] space-y-5">
             <div>
-              <div className="flex items-start justify-between gap-3 mb-3">
-                <span className="text-xs font-bold text-[#1E3A8A] uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles size={14} className="text-[#2563EB]" />
+              <div className="flex items-start justify-between gap-3 mb-2.5">
+                <span className="text-xs font-medium text-[#2563EB] flex items-center gap-1.5">
+                  <Sparkles size={14} />
                   Active Capstone Project
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#1E3A8A] border border-[#B0CFFB] shadow-xs">
-                  <span className="w-2 h-2 rounded-full bg-[#A7E8D0] border border-[#0F766E] animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
                   Active Supervision
                 </span>
               </div>
 
-              <h3 className="text-xl font-bold text-[#1E293B] leading-snug">
+              <h3 className="text-lg sm:text-xl font-semibold text-[#0F172A] leading-snug">
                 EdgeShield: BLE-Based ECG Monitoring with TinyML Anomaly Detection
               </h3>
 
               {/* Advisors and timeline chips */}
-              <div className="flex flex-wrap gap-4 text-xs text-[#64748B] mt-3">
-                <span className="flex items-center gap-1.5 font-medium text-[#1E293B] bg-white/80 px-2.5 py-1 rounded-xl border border-[#E2E8F0]">
-                  <GraduationCap size={15} className="text-[#2563EB]" />
+              <div className="flex flex-wrap gap-2.5 text-xs text-[#475569] mt-3">
+                <span className="flex items-center gap-1.5 font-medium text-[#0F172A] bg-[#F8FAFC] px-2.5 py-1 rounded-lg border border-[#E2E8F0]">
+                  <GraduationCap size={14} className="text-[#2563EB]" />
                   Lead: Md. Shohel Arman (SWE)
                 </span>
-                <span className="flex items-center gap-1.5 font-medium text-[#1E293B] bg-white/80 px-2.5 py-1 rounded-xl border border-[#E2E8F0]">
-                  <UserCheck size={15} className="text-[#4338CA]" />
+                <span className="flex items-center gap-1.5 font-medium text-[#0F172A] bg-[#F8FAFC] px-2.5 py-1 rounded-lg border border-[#E2E8F0]">
+                  <UserCheck size={14} className="text-[#4F46E5]" />
                   Mentor: Engr. Sakib Al Hasan (TechBridge)
                 </span>
-                <span className="flex items-center gap-1.5 text-[#64748B] px-2 py-1">
+                <span className="flex items-center gap-1.5 text-[#64748B] px-1.5 py-1">
                   <Clock size={14} /> Weekly Sync: Tuesday 14:00
                 </span>
               </div>
             </div>
 
             {/* Milestone Progress Bar */}
-            <div className="p-4 bg-white rounded-2xl border border-[#E2E8F0] space-y-2 shadow-xs">
+            <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] space-y-2">
               <div className="flex justify-between items-center text-xs">
-                <span className="font-semibold text-[#1E293B]">
+                <span className="font-medium text-[#0F172A]">
                   Roadmap Milestone Progress: {completedCount} of {milestones.length} Cleared
                 </span>
-                <span className="font-mono font-bold text-[#0F766E] bg-[#DCFCEE] px-2.5 py-0.5 rounded-full border border-[#A7E8D0]">
-                  {progressPercent}% Complete
+                <span className="font-mono font-semibold text-[#065F46] bg-[#ECFDF5] px-2.5 py-0.5 rounded-full border border-[#A7F3D0]">
+                  {progressPercent}%
                 </span>
               </div>
-              <div className="w-full bg-[#F4F8FF] border border-[#E2E8F0] h-3 rounded-full overflow-hidden">
+              <div className="w-full bg-[#E2E8F0] h-2 rounded-full overflow-hidden">
                 <div
-                  className="bg-[#8AB4F8] h-full rounded-full transition-all duration-500"
+                  className="bg-[#2563EB] h-full rounded-full transition-all duration-500"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -366,46 +361,44 @@ export default function StudentDashboard() {
 
             {/* Interactive Milestone Checklist */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold text-[#1E293B]">
-                <span>Agreed Capstone Milestones (Click checkbox to update):</span>
-                <span className="text-[11px] text-[#64748B] font-normal">
-                  Tracked by Coordinator Office
-                </span>
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#0F172A]">Agreed Capstone Milestones</span>
+                <span className="text-[#64748B]">Click row to toggle completion</span>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {milestones.map((m, idx) => (
                   <div
                     key={m.id}
                     onClick={() => toggleMilestone(m.id)}
                     className={cn(
-                      'flex items-center gap-3.5 p-3.5 rounded-2xl border transition-all cursor-pointer',
+                      'flex items-center gap-3.5 p-3.5 rounded-xl border transition-all cursor-pointer',
                       m.completed
-                        ? 'bg-[#DCFCEE]/40 border-[#A7E8D0]'
+                        ? 'bg-[#ECFDF5]/60 border-[#A7F3D0]'
                         : idx === 1
-                        ? 'bg-white border-[#8AB4F8] shadow-sm'
-                        : 'bg-white border-[#E2E8F0] hover:bg-[#F4F8FF]'
+                        ? 'bg-white border-[#BFDBFE]'
+                        : 'bg-white border-[#E2E8F0] hover:bg-[#F8FAFC]'
                     )}
                   >
                     <div
                       className={cn(
-                        'w-7 h-7 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold transition-colors',
+                        'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-semibold transition-colors',
                         m.completed
-                          ? 'bg-[#0F766E] text-white'
+                          ? 'bg-[#059669] text-white'
                           : idx === 1
-                          ? 'bg-[#8AB4F8] text-[#1E293B]'
-                          : 'bg-[#F4F8FF] text-[#64748B] border border-[#E2E8F0]'
+                          ? 'bg-[#2563EB] text-white'
+                          : 'bg-[#F1F5F9] text-[#64748B]'
                       )}
                     >
-                      {m.completed ? <Check size={14} strokeWidth={3} /> : idx + 1}
+                      {m.completed ? <Check size={14} strokeWidth={2.5} /> : idx + 1}
                     </div>
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
                         <p
                           className={cn(
-                            'text-xs font-bold truncate',
-                            m.completed ? 'text-[#13533E] line-through opacity-85' : 'text-[#1E293B]'
+                            'text-xs font-semibold truncate',
+                            m.completed ? 'text-[#065F46] line-through opacity-85' : 'text-[#0F172A]'
                           )}
                         >
                           {m.title}
@@ -420,7 +413,7 @@ export default function StudentDashboard() {
                     </div>
 
                     {idx === 1 && !m.completed && (
-                      <span className="text-[10px] font-semibold text-[#1E3A8A] bg-[#EAF2FF] px-2 py-0.5 rounded-full border border-[#B0CFFB] shrink-0">
+                      <span className="text-[11px] font-medium text-[#1D4ED8] bg-[#EFF6FF] px-2 py-0.5 rounded-full border border-[#BFDBFE] shrink-0">
                         In Progress
                       </span>
                     )}
@@ -430,22 +423,24 @@ export default function StudentDashboard() {
             </div>
 
             {/* Bottom Actions Bar */}
-            <div className="pt-4 border-t border-[#D5E5FD] flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-4 border-t border-[#F1F5F9] flex flex-wrap items-center justify-between gap-3">
               <span className="text-xs text-[#64748B]">
-                Repository & artifacts synced with Department Archive
+                Artifacts synced with Department Archive
               </span>
               <div className="flex gap-2">
                 <button
+                  type="button"
                   onClick={() => navigate('/student/requests')}
-                  className="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#334155] bg-white hover:bg-[#F4F8FF] border border-[#E2E8F0] transition-colors"
+                  className="btn-secondary text-xs py-2 px-3.5"
                 >
-                  View Full Proposal
+                  View Proposals
                 </button>
                 <button
+                  type="button"
                   onClick={() => navigate('/student/workspace')}
-                  className="btn-primary text-xs py-2 px-4 font-semibold flex items-center gap-1.5 shadow-sm"
+                  className="btn-primary text-xs py-2 px-4"
                 >
-                  Open Project Workspace <ChevronRight size={14} />
+                  Open Workspace <ChevronRight size={14} />
                 </button>
               </div>
             </div>
@@ -453,28 +448,26 @@ export default function StudentDashboard() {
 
           {/* FSM Negotiation Solicitation Alert Card */}
           {negotiationProposal && (
-            <div className="card-ai-lavender p-6 rounded-3xl border border-[#C7D2FE] space-y-4 shadow-sm">
+            <div className="card-ai-lavender p-5 sm:p-6 rounded-2xl border border-[#C7D2FE] space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-[#3730A3] uppercase tracking-wider flex items-center gap-1.5">
-                    <MessageSquare size={14} className="text-[#4338CA]" />
-                    FSM Collaboration Solicitation
+                  <span className="text-xs font-semibold text-[#3730A3] flex items-center gap-1.5">
+                    <MessageSquare size={14} className="text-[#4F46E5]" />
+                    Proposal Revision Requested
                   </span>
-                  <span className="text-[10px] font-mono text-[#64748B]">
+                  <span className="text-xs font-mono text-[#64748B]">
                     #{negotiationProposal.id}
                   </span>
                 </div>
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">
-                  In Negotiation
-                </span>
+                <span className="status-badge-warning">In Negotiation</span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border border-[#E0E7FF] shadow-xs space-y-2">
-                <h4 className="text-xs font-bold text-[#1E293B]">
+              <div className="p-4 rounded-xl bg-white border border-[#E0E7FF] space-y-2">
+                <h4 className="text-xs font-semibold text-[#0F172A]">
                   {negotiationProposal.projectTitle}
                 </h4>
                 {negotiationProposal.negotiationNote && (
-                  <div className="p-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#92400E] italic leading-relaxed">
+                  <div className="p-3 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#92400E] leading-relaxed">
                     "{negotiationProposal.negotiationNote}"
                   </div>
                 )}
@@ -486,12 +479,13 @@ export default function StudentDashboard() {
                 </div>
               </div>
 
-              <div className="flex justify-end pt-1">
+              <div className="flex justify-end">
                 <button
+                  type="button"
                   onClick={() => navigate('/student/requests')}
-                  className="btn-primary text-xs py-2 px-4 font-semibold flex items-center gap-1.5 shadow-sm"
+                  className="btn-primary text-xs py-2 px-4"
                 >
-                  Respond & Re-submit Revised Roadmap <ArrowRight size={14} />
+                  Respond & Re-submit Roadmap <ArrowRight size={14} />
                 </button>
               </div>
             </div>
@@ -501,66 +495,69 @@ export default function StudentDashboard() {
         {/* Right Column (1 span): Quick Actions, Consultations, & Alerts */}
         <div className="space-y-6">
           {/* Quick Actions Panel */}
-          <div className="card p-6 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl space-y-4">
-            <h2 className="text-xs font-bold text-[#64748B] uppercase tracking-wider">
+          <div className="card p-5 bg-white border border-[#E2E8F0] rounded-2xl space-y-3">
+            <h2 className="text-sm font-semibold text-[#0F172A]">
               Quick Actions
             </h2>
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-2">
               <button
+                type="button"
                 onClick={() => navigate('/student/proposals/new')}
-                className="btn-primary justify-start gap-3 py-2.5 px-4 text-xs font-semibold shadow-sm"
+                className="btn-primary justify-start gap-2.5 py-2.5 px-3.5 text-xs"
               >
-                <Plus size={16} /> New Capstone Proposal
+                <Plus size={15} /> New Capstone Proposal
               </button>
               <button
+                type="button"
                 onClick={() => navigate('/student/discovery')}
-                className="w-full text-left px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-[#F4F8FF] hover:bg-[#EAF2FF] text-[#1E293B] text-xs font-semibold flex items-center gap-3 transition-colors"
+                className="btn-secondary justify-start gap-2.5 py-2.5 px-3.5 text-xs"
               >
-                <Search size={16} className="text-[#2563EB]" /> Find Academic Advisors
+                <Search size={15} className="text-[#2563EB]" /> Find Academic Advisors
               </button>
               <button
+                type="button"
                 onClick={() => navigate('/student/skill-gap')}
-                className="w-full text-left px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-[#F4F8FF] hover:bg-[#EAF2FF] text-[#1E293B] text-xs font-semibold flex items-center gap-3 transition-colors"
+                className="btn-secondary justify-start gap-2.5 py-2.5 px-3.5 text-xs"
               >
-                <TrendingUp size={16} className="text-[#4338CA]" /> Analyze Team Skill Gap (ΔK)
+                <TrendingUp size={15} className="text-[#4F46E5]" /> Analyze Team Skill Gap
               </button>
               <button
+                type="button"
                 onClick={() => navigate('/student/scheduler')}
-                className="w-full text-left px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-[#F4F8FF] hover:bg-[#EAF2FF] text-[#1E293B] text-xs font-semibold flex items-center gap-3 transition-colors"
+                className="btn-secondary justify-start gap-2.5 py-2.5 px-3.5 text-xs"
               >
-                <Calendar size={16} className="text-[#0F766E]" /> Schedule Consultation Slot
+                <Calendar size={15} className="text-[#059669]" /> Schedule Consultation Slot
               </button>
             </div>
           </div>
 
           {/* Upcoming Consultations Card */}
-          <div className="card p-6 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl space-y-4">
+          <div className="card p-5 bg-white border border-[#E2E8F0] rounded-2xl space-y-3.5">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold text-[#64748B] uppercase tracking-wider">
+              <h2 className="text-sm font-semibold text-[#0F172A]">
                 Upcoming Consultations
               </h2>
               <button
+                type="button"
                 onClick={() => navigate('/student/scheduler')}
-                className="text-xs font-semibold text-[#2563EB] hover:underline"
+                className="text-xs font-medium text-[#2563EB] hover:underline"
               >
-                Book New Slot
+                Book Slot
               </button>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {consultations.map((c) => (
                 <div
                   key={c.id}
-                  className="p-3.5 rounded-2xl border border-[#E2E8F0] bg-[#F4F8FF] hover:bg-[#EAF2FF] transition-all space-y-2"
+                  className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF6FF]/40 transition-colors space-y-1.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#1E293B]">{c.day}</span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#DCFCEE] text-[#13533E] border border-[#A7E8D0]">
-                      Confirmed
-                    </span>
+                    <span className="text-xs font-semibold text-[#0F172A]">{c.day}</span>
+                    <span className="status-badge-available">Confirmed</span>
                   </div>
 
-                  <p className="text-xs font-semibold text-[#1E293B] leading-tight">
+                  <p className="text-xs font-medium text-[#334155] leading-tight">
                     {c.title}
                   </p>
 
@@ -572,7 +569,7 @@ export default function StudentDashboard() {
                       {c.type === 'virtual' ? (
                         <Video size={12} className="text-[#2563EB]" />
                       ) : (
-                        <MapPin size={12} className="text-[#0F766E]" />
+                        <MapPin size={12} className="text-[#059669]" />
                       )}
                       <span>{c.location}</span>
                     </p>
@@ -583,35 +580,35 @@ export default function StudentDashboard() {
           </div>
 
           {/* Recent Alerts Feed */}
-          <div className="card p-6 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl space-y-4">
+          <div className="card p-5 bg-white border border-[#E2E8F0] rounded-2xl space-y-3.5">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold text-[#64748B] uppercase tracking-wider">
+              <h2 className="text-sm font-semibold text-[#0F172A]">
                 Recent Alerts
               </h2>
-              <span className="text-xs text-[#2563EB] font-semibold bg-[#EAF2FF] px-2 py-0.5 rounded-full border border-[#B0CFFB]">
+              <span className="status-badge-primary">
                 {notifications.filter((n) => !n.read).length} unread
               </span>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {latestNotifications.map((n) => (
                 <div
                   key={n.id}
                   onClick={() => markNotificationRead(n.id)}
                   className={cn(
-                    'p-3.5 rounded-2xl border transition-all cursor-pointer',
+                    'p-3 rounded-xl border transition-colors cursor-pointer',
                     !n.read
-                      ? 'bg-[#EAF2FF]/40 border-[#B0CFFB]'
-                      : 'bg-white border-[#E2E8F0] hover:bg-[#F4F8FF]'
+                      ? 'bg-[#EFF6FF]/60 border-[#BFDBFE]'
+                      : 'bg-white border-[#E2E8F0] hover:bg-[#F8FAFC]'
                   )}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <p className="text-xs font-bold text-[#1E293B]">{n.title}</p>
-                    <span className="text-[10px] text-[#94A3B8] font-mono">
+                    <p className="text-xs font-semibold text-[#0F172A]">{n.title}</p>
+                    <span className="text-[11px] text-[#94A3B8] font-mono">
                       {relativeTime(n.timestamp)}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#64748B] line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-[#64748B] line-clamp-2 leading-relaxed">
                     {n.message}
                   </p>
                 </div>

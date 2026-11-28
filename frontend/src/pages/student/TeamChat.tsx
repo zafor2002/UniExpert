@@ -379,27 +379,28 @@ export const TeamChat: React.FC = () => {
   const pinnedMessages = messages.filter(m => m.pinned);
 
   return (
-    <div className="max-w-6xl mx-auto pb-4 h-[calc(100vh-7rem)] flex gap-0 bg-white border border-[#CBD5E1] rounded-2xl shadow-sm overflow-hidden">
+    <div className="max-w-6xl mx-auto h-[calc(100vh-8.5rem)] flex gap-0 bg-white border border-[#E2E8F0] rounded-2xl shadow-card overflow-hidden">
 
       {/* ── Sidebar ───────────────────────────────────────────────────────── */}
-      <aside className="w-56 shrink-0 bg-[#EDF2FB] border-r border-[#CBD5E1] flex flex-col">
+      <aside className="w-56 shrink-0 bg-[#F8FAFC] border-r border-[#E2E8F0] flex flex-col">
         {/* Team Name */}
-        <div className="p-4 border-b border-[#CBD5E1]">
-          <h2 className="text-sm font-black text-[#0F172A]">EdgeShield AI</h2>
-          <p className="text-[10px] text-[#334155] mt-0.5">Capstone Group #32</p>
+        <div className="p-4 border-b border-[#E2E8F0]">
+          <h2 className="text-sm font-semibold text-[#0F172A]">EdgeShield AI</h2>
+          <p className="text-xs text-[#64748B] mt-0.5">Capstone Group #32</p>
         </div>
 
         {/* Channels */}
         <div className="flex-1 overflow-y-auto p-3 space-y-0.5">
-          <p className="text-[9px] font-bold uppercase tracking-widest text-[#334155] px-2 pb-1.5 pt-1">Channels</p>
+          <p className="text-xs font-medium text-[#64748B] px-2 pb-1.5 pt-1">Channels</p>
           {channels.map(ch => (
             <button
               key={ch.id}
+              type="button"
               onClick={() => setActiveChannel(ch.id)}
               className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors ${
                 activeChannel === ch.id
-                  ? 'bg-white text-[#0F172A] font-semibold shadow-sm border border-[#CBD5E1]'
-                  : 'text-[#334155] hover:bg-white/60 hover:text-[#0F172A]'
+                  ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold'
+                  : 'text-[#475569] hover:bg-white hover:text-[#0F172A]'
               }`}
             >
               <span className="flex items-center gap-1.5">
@@ -407,7 +408,7 @@ export const TeamChat: React.FC = () => {
                 {ch.name}
               </span>
               {ch.unread > 0 && (
-                <span className="w-4 h-4 rounded-full bg-[#4D90F0] text-white text-[9px] flex items-center justify-center font-bold">
+                <span className="min-w-[16px] h-4 px-1 rounded-full bg-[#2563EB] text-white text-[10px] flex items-center justify-center font-semibold">
                   {ch.unread}
                 </span>
               )}
@@ -415,23 +416,23 @@ export const TeamChat: React.FC = () => {
           ))}
 
           {/* Members */}
-          <p className="text-[9px] font-bold uppercase tracking-widest text-[#334155] px-2 pb-1.5 pt-3">Members</p>
+          <p className="text-xs font-medium text-[#64748B] px-2 pb-1.5 pt-4">Members</p>
           {MEMBERS.map(m => (
             <div key={m.id} className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs text-[#334155]">
               <div className="relative shrink-0">
                 <div
-                  className="w-6 h-6 rounded-lg flex items-center justify-center text-[9px] font-bold text-white"
+                  className="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-semibold text-white"
                   style={{ backgroundColor: m.color }}
                 >
                   {m.initials}
                 </div>
-                <span className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-[#EDF2FB] ${m.online ? 'bg-[#34C99A]' : 'bg-[#CBD5E1]'}`} />
+                <span className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-[#F8FAFC] ${m.online ? 'bg-[#10B981]' : 'bg-[#CBD5E1]'}`} />
               </div>
               <div className="min-w-0">
                 <p className={`truncate font-medium leading-none ${m.id === myId ? 'text-[#0F172A]' : 'text-[#334155]'}`}>
-                  {m.name} {m.id === myId && <span className="text-[9px] opacity-60">(you)</span>}
+                  {m.name} {m.id === myId && <span className="text-[10px] text-[#64748B]">(you)</span>}
                 </p>
-                <p className="text-[9px] text-[#94A3B8] mt-0.5">{m.role}</p>
+                <p className="text-[10px] text-[#64748B] mt-0.5">{m.role}</p>
               </div>
             </div>
           ))}
@@ -442,48 +443,46 @@ export const TeamChat: React.FC = () => {
       <div className="flex-1 flex flex-col min-w-0">
 
         {/* Channel Header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-[#CBD5E1] bg-white shrink-0">
+        <div className="flex items-center justify-between px-5 py-3 border-b border-[#E2E8F0] bg-white shrink-0">
           <div className="flex items-center gap-2">
-            <Hash size={15} className="text-[#334155]" />
-            <span className="text-sm font-bold text-[#0F172A]">{activeChannelData?.name}</span>
-            <span className="text-xs text-[#334155] hidden sm:block">· {activeChannelData?.description}</span>
-            <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full flex items-center gap-1 border ${
+            <Hash size={15} className="text-[#64748B]" />
+            <span className="text-sm font-semibold text-[#0F172A]">{activeChannelData?.name}</span>
+            <span className="text-xs text-[#64748B] hidden sm:block">· {activeChannelData?.description}</span>
+            <span className={`text-[11px] font-mono font-medium px-2 py-0.5 rounded-full flex items-center gap-1 border ${
               wsStatus === 'connected'
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]'
                 : wsStatus === 'connecting'
-                ? 'bg-amber-50 text-amber-700 border-amber-200'
-                : 'bg-slate-100 text-slate-500 border-slate-200'
+                ? 'bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]'
+                : 'bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]'
             }`}>
               <span className={`w-1.5 h-1.5 rounded-full ${
-                wsStatus === 'connected' ? 'bg-emerald-500 animate-pulse' : wsStatus === 'connecting' ? 'bg-amber-500 animate-spin' : 'bg-slate-400'
+                wsStatus === 'connected' ? 'bg-[#10B981]' : wsStatus === 'connecting' ? 'bg-amber-500 animate-spin' : 'bg-slate-400'
               }`} />
-              {wsStatus === 'connected' ? 'WebSocket Live' : wsStatus === 'connecting' ? 'Connecting...' : 'Offline'}
+              {wsStatus === 'connected' ? 'Live' : wsStatus === 'connecting' ? 'Connecting...' : 'Offline'}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <button className="p-1.5 rounded-lg hover:bg-[#EDF2FB] text-[#334155] transition-colors" title="Search">
+            <button type="button" className="p-1.5 rounded-lg hover:bg-[#F1F5F9] text-[#475569] transition-colors" title="Search">
               <Search size={15} />
             </button>
             <button
+              type="button"
               onClick={() => setIsMeetingOpen(true)}
-              className="p-1.5 rounded-lg hover:bg-[#EDF2FB] text-blue-600 bg-blue-50 border border-blue-200 transition-colors flex items-center gap-1.5 text-xs font-semibold px-3"
+              className="btn-primary text-xs px-3 py-1.5"
               title="Launch Live Advisory Meeting"
             >
-              <Video size={14} className="text-blue-600" />
+              <Video size={14} />
               <span className="hidden sm:inline">Start Meeting</span>
-            </button>
-            <button className="p-1.5 rounded-lg hover:bg-[#EDF2FB] text-[#334155] transition-colors" title="Members">
-              <Users size={15} />
             </button>
           </div>
         </div>
 
         {/* Pinned Messages Banner */}
         {pinnedMessages.length > 0 && (
-          <div className="px-5 py-2 bg-[#FEF3C7]/60 border-b border-[#FCD34D]/40 flex items-center gap-2">
-            <Pin size={12} className="text-[#78350F] shrink-0" />
-            <p className="text-[11px] text-[#78350F] font-semibold truncate">
-              📌 {pinnedMessages[0].senderName}: {pinnedMessages[0].content.slice(0, 70)}…
+          <div className="px-5 py-2 bg-[#FFFBEB] border-b border-[#FDE68A] flex items-center gap-2">
+            <Pin size={12} className="text-[#92400E] shrink-0" />
+            <p className="text-xs text-[#92400E] font-medium truncate">
+              {pinnedMessages[0].senderName}: {pinnedMessages[0].content.slice(0, 75)}…
             </p>
           </div>
         )}
@@ -531,8 +530,8 @@ export const TeamChat: React.FC = () => {
                       <div
                         className={`px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap ${
                           isMe
-                            ? 'bg-[#4D90F0] text-white rounded-br-sm'
-                            : 'bg-[#EDF2FB] text-[#0F172A] border border-[#CBD5E1] rounded-bl-sm'
+                            ? 'bg-[#2563EB] text-white rounded-br-sm'
+                            : 'bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0] rounded-bl-sm'
                         }`}
                       >
                         {msg.content}
@@ -609,15 +608,15 @@ export const TeamChat: React.FC = () => {
             </div>
           )}
 
-          <div className="shrink-0 px-4 pb-4 pt-2 border-t border-[#CBD5E1]">
+          <div className="shrink-0 px-4 pb-4 pt-2 border-t border-[#E2E8F0]">
             {/* Live Persona Switcher for Instant Two-Tab Testing */}
-            <div className="flex items-center justify-between pb-1.5 px-1 text-[11px] text-[#64748B]">
+            <div className="flex items-center justify-between pb-1.5 px-1 text-xs text-[#64748B]">
               <div className="flex items-center gap-1.5">
                 <span className="font-medium text-[#475569]">Send as:</span>
                 <select
                   value={selectedMemberId}
                   onChange={(e) => setSelectedMemberId(e.target.value)}
-                  className="bg-white border border-[#CBD5E1] rounded-lg px-2 py-0.5 text-[11px] font-semibold text-[#0F172A] focus:outline-none cursor-pointer shadow-2xs"
+                  className="bg-white border border-[#E2E8F0] rounded-lg px-2 py-0.5 text-xs font-medium text-[#0F172A] focus:outline-none focus:border-[#2563EB] cursor-pointer"
                 >
                   {MEMBERS.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -626,22 +625,23 @@ export const TeamChat: React.FC = () => {
                   ))}
                 </select>
               </div>
-              <span className="text-[10px] text-[#94A3B8] font-mono">Tab: #{clientId.slice(-4)}</span>
+              <span className="text-[11px] text-[#94A3B8] font-mono">Tab: #{clientId.slice(-4)}</span>
             </div>
 
-            <div className="flex items-end gap-2 bg-[#EDF2FB] border border-[#CBD5E1] rounded-2xl px-3 py-2">
-              {/* Left actions */}
+            <div className="flex items-end gap-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2">
               <div className="flex items-center gap-1 pb-1 shrink-0">
                 <button
+                  type="button"
                   onClick={() => toast('File upload coming soon!')}
-                  className="p-1 rounded-lg hover:bg-white text-[#334155] transition-colors"
+                  className="p-1 rounded-lg hover:bg-white text-[#475569] transition-colors"
                   title="Attach file"
                 >
                   <Paperclip size={15} />
                 </button>
                 <button
+                  type="button"
                   onClick={() => toast('Image sharing coming soon!')}
-                  className="p-1 rounded-lg hover:bg-white text-[#334155] transition-colors"
+                  className="p-1 rounded-lg hover:bg-white text-[#475569] transition-colors"
                   title="Share image"
                 >
                   <ImageIcon size={15} />
@@ -659,25 +659,26 @@ export const TeamChat: React.FC = () => {
                 style={{ minHeight: '1.5rem' }}
               />
 
-              {/* Right actions */}
               <div className="flex items-center gap-1 pb-1 shrink-0">
                 <button
+                  type="button"
                   onClick={() => setShowEmoji(showEmoji ? null : 'input')}
-                  className="p-1 rounded-lg hover:bg-white text-[#334155] transition-colors"
+                  className="p-1 rounded-lg hover:bg-white text-[#475569] transition-colors"
                 >
                   <Smile size={15} />
                 </button>
                 <button
+                  type="button"
                   onClick={handleSend}
                   disabled={!input.trim()}
-                  className="p-1.5 rounded-xl bg-[#4D90F0] text-white hover:bg-[#3A7EDE] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="p-1.5 rounded-lg bg-[#2563EB] text-white hover:bg-[#1D4ED8] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   <Send size={14} />
                 </button>
               </div>
             </div>
-            <p className="text-[9px] text-[#94A3B8] mt-1 px-1">
-              Press <kbd className="font-mono bg-[#EDF2FB] border border-[#CBD5E1] px-1 py-0.5 rounded text-[9px]">Enter</kbd> to send · <kbd className="font-mono bg-[#EDF2FB] border border-[#CBD5E1] px-1 py-0.5 rounded text-[9px]">Shift+Enter</kbd> for new line
+            <p className="text-[11px] text-[#94A3B8] mt-1 px-1">
+              Press <kbd className="font-mono bg-[#F8FAFC] border border-[#E2E8F0] px-1 py-0.5 rounded text-[10px]">Enter</kbd> to send · <kbd className="font-mono bg-[#F8FAFC] border border-[#E2E8F0] px-1 py-0.5 rounded text-[10px]">Shift+Enter</kbd> for new line
             </p>
           </div>
         </div>

@@ -29,13 +29,12 @@ const ScoreRing: React.FC<ScoreRingProps> = ({
     });
   }, [circumference, offset]);
 
-  // Soft pastel colors
   const strokeColor =
     clampedScore >= 80
-      ? '#22A375' // Mint green for high match success
+      ? '#059669' // Emerald green for high match
       : clampedScore >= 50
-      ? '#4285F4' // Soft primary blue
-      : '#D97706'; // Warm amber
+      ? '#2563EB' // Cobalt blue
+      : '#D97706'; // Amber
 
   return (
     <div className="flex flex-col items-center justify-center" style={{ width: size }}>

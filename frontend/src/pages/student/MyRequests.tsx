@@ -79,37 +79,43 @@ export const MyRequests: React.FC = () => {
     return 'upcoming';
   };
 
+  const fsmOrder: FSMState[] = ['draft', 'submitted', 'under_review', 'negotiation', 'accepted'];
+  const currentFsmIdx = negotiationProp ? Math.max(0, fsmOrder.indexOf(negotiationProp.state)) : 0;
+  const fsmProgressPct = `${Math.round((currentFsmIdx / (FSM_STEPS.length - 1)) * 100)}%`;
+
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-24">
+    <div className="max-w-5xl mx-auto space-y-6 pb-16">
       {/* Title & Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-[#1E293B] flex items-center gap-2">
-            <GitPullRequest className="text-[#334155]" size={22} />
-            Supervisory Solicitation Lifecycle (FSM)
+          <h1 className="text-xl font-semibold text-[#0F172A] flex items-center gap-2">
+            <GitPullRequest className="text-[#2563EB]" size={20} />
+            Supervisory Solicitation Lifecycle
           </h1>
           <p className="text-xs text-[#64748B] mt-0.5">
-            Finite State Machine tracking every stage of capstone supervisory proposals
+            Track proposal stages, revisions, and advisor responses
           </p>
         </div>
 
-        <div className="flex bg-white border border-[#E2E8F0] p-1.5 rounded-2xl">
+        <div className="flex bg-white border border-[#E2E8F0] p-1 rounded-xl">
           <button
+            type="button"
             onClick={() => setActiveTab('active')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
               activeTab === 'active'
-                ? 'bg-[#8AB4F8] text-[#1E293B] shadow-sm'
-                : 'text-[#64748B] hover:text-[#1E293B]'
+                ? 'bg-[#2563EB] text-white'
+                : 'text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
             Active Pipeline ({activeProposals.length})
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('expired')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
               activeTab === 'expired'
-                ? 'bg-[#8AB4F8] text-[#1E293B] shadow-sm'
-                : 'text-[#64748B] hover:text-[#1E293B]'
+                ? 'bg-[#2563EB] text-white'
+                : 'text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
             Historical & Expired ({expiredProposals.length})
@@ -125,16 +131,17 @@ export const MyRequests: React.FC = () => {
             return (
               <button
                 key={p.id}
+                type="button"
                 onClick={() => setSelectedProposalId(p.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-semibold transition-all shrink-0 border ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors shrink-0 border ${
                   isSelected
-                    ? 'bg-[#1E293B] text-white border-[#1E293B] shadow-sm'
-                    : 'bg-white text-[#334155] border-[#E2E8F0] hover:bg-[#F4F8FF]'
+                    ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]'
+                    : 'bg-white text-[#334155] border-[#E2E8F0] hover:bg-[#F8FAFC]'
                 }`}
               >
-                <Inbox size={14} className={isSelected ? 'text-[#8AB4F8]' : 'text-[#64748B]'} />
+                <Inbox size={14} className={isSelected ? 'text-[#2563EB]' : 'text-[#64748B]'} />
                 <span className="max-w-[200px] truncate">{p.projectTitle}</span>
-                <span className="ml-1 opacity-75">({p.state})</span>
+                <span className="text-[11px] opacity-75">({p.state})</span>
               </button>
             );
           })}
@@ -144,44 +151,44 @@ export const MyRequests: React.FC = () => {
       {negotiationProp && (
         <div className="space-y-6">
           {/* Main active request card */}
-          <div className="card p-6 md:p-8 space-y-6 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
+          <div className="card p-5 sm:p-6 space-y-6 bg-white border border-[#E2E8F0] rounded-2xl">
             {/* Header info */}
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs font-mono font-bold text-[#1E293B] bg-[#EAF2FF] px-2.5 py-0.5 rounded-full border border-[#8AB4F8]/40">
-                    ID: #{negotiationProp.id.toUpperCase()}
+                <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                  <span className="text-xs font-mono font-medium text-[#1D4ED8] bg-[#EFF6FF] px-2.5 py-0.5 rounded-full border border-[#BFDBFE]">
+                    #{negotiationProp.id.toUpperCase()}
                   </span>
                   <StatusBadge status={negotiationProp.state} />
-                  <span className="text-xs text-[#64748B]">· {new Date(negotiationProp.createdAt).toLocaleDateString()}</span>
+                  <span className="text-xs text-[#64748B]">{new Date(negotiationProp.createdAt).toLocaleDateString()}</span>
                 </div>
-                <h2 className="text-lg font-bold text-[#1E293B]">
+                <h2 className="text-lg font-semibold text-[#0F172A]">
                   {negotiationProp.projectTitle}
                 </h2>
                 <p className="text-xs text-[#64748B] mt-1">
-                  Target Advisor: <strong className="text-[#1E293B]">{targetAdvisor.name}</strong> · {targetAdvisor.department}
+                  Target Advisor: <strong className="text-[#0F172A]">{targetAdvisor.name}</strong> · {targetAdvisor.department}
                 </p>
               </div>
 
-              <div className="text-right shrink-0 bg-[#F4F8FF] p-3 rounded-2xl border border-[#E2E8F0]">
-                <span className="text-[10px] uppercase font-bold text-[#64748B] block">AI Alignment Fit</span>
-                <span className="text-base font-extrabold text-[#1E293B]">
+              <div className="text-left sm:text-right shrink-0 bg-[#F8FAFC] px-4 py-2.5 rounded-xl border border-[#E2E8F0]">
+                <span className="text-[11px] font-medium text-[#64748B] block">AI Alignment Fit</span>
+                <span className="text-base font-bold text-[#0F172A]">
                   {negotiationProp.aiAlignmentScore}% Match
                 </span>
               </div>
             </div>
 
             {/* Horizontal FSM Stepper */}
-            <div className="pt-2">
-              <span className="text-xs font-bold text-[#1E293B] uppercase tracking-wider block mb-4">
-                FSM State Machine Progression
+            <div className="pt-1">
+              <span className="text-xs font-semibold text-[#0F172A] block mb-4">
+                Lifecycle Progression
               </span>
 
               <div className="relative flex items-center justify-between">
                 <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-[#E2E8F0] -z-0" />
-                <div 
-                  className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-[#8AB4F8] transition-all duration-500 -z-0"
-                  style={{ width: '75%' }} 
+                <div
+                  className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-[#2563EB] transition-all duration-500 -z-0"
+                  style={{ width: fsmProgressPct }}
                 />
 
                 {FSM_STEPS.map((step) => {
@@ -189,26 +196,26 @@ export const MyRequests: React.FC = () => {
                   return (
                     <div key={step.state} className="flex flex-col items-center z-10 bg-white px-2">
                       <div
-                        className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-colors ${
+                        className={`w-9 h-9 rounded-full flex items-center justify-center font-semibold text-xs transition-colors ${
                           status === 'completed'
-                            ? 'bg-[#A7E8D0] text-[#1E293B] border border-emerald-400'
+                            ? 'bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]'
                             : status === 'current'
-                            ? 'bg-[#8AB4F8] text-[#1E293B] ring-4 ring-[#8AB4F8]/30 font-bold'
-                            : 'bg-[#F4F8FF] border border-[#E2E8F0] text-[#64748B]'
+                            ? 'bg-[#2563EB] text-white ring-4 ring-[#2563EB]/20'
+                            : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B]'
                         }`}
                       >
                         {status === 'completed' ? (
-                          <CheckCircle2 size={18} className="text-emerald-800" />
+                          <CheckCircle2 size={17} />
                         ) : (
                           <span>{FSM_STEPS.indexOf(step) + 1}</span>
                         )}
                       </div>
                       <span
-                        className={`text-[11px] font-semibold mt-2 ${
+                        className={`text-[11px] mt-2 ${
                           status === 'current'
-                            ? 'text-[#1E293B] font-bold'
+                            ? 'text-[#0F172A] font-semibold'
                             : status === 'completed'
-                            ? 'text-emerald-800'
+                            ? 'text-[#065F46] font-medium'
                             : 'text-[#64748B]'
                         }`}
                       >
@@ -222,22 +229,21 @@ export const MyRequests: React.FC = () => {
 
             {/* Negotiation Feedback Thread */}
             {negotiationProp.state === 'negotiation' && (
-              <div className="p-5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+              <div className="p-5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] space-y-3">
                 <div className="flex items-center gap-2">
-                  <MessageSquare className="text-amber-700" size={16} />
-                  <span className="text-xs font-bold text-amber-900 uppercase tracking-wide">
+                  <MessageSquare className="text-[#D97706]" size={16} />
+                  <span className="text-xs font-semibold text-[#92400E]">
                     Advisor Scope Negotiation Condition
                   </span>
                 </div>
 
-                <div className="p-3.5 bg-white rounded-xl border border-amber-200/70 text-xs text-[#334155] italic leading-relaxed shadow-2xs">
+                <div className="p-3.5 bg-white rounded-xl border border-[#FDE68A] text-xs text-[#334155] leading-relaxed">
                   "{negotiationProp.negotiationNote}"
                 </div>
 
-                {/* Revision textarea & Resubmit action */}
-                <div className="space-y-2 pt-2">
-                  <label className="text-xs font-bold text-[#1E293B]">
-                    Draft Revised Scope & Roadmap:
+                <div className="space-y-2 pt-1">
+                  <label className="label text-[#0F172A]">
+                    Draft Revised Scope & Roadmap
                   </label>
                   <textarea
                     rows={3}
@@ -247,9 +253,10 @@ export const MyRequests: React.FC = () => {
                   />
                   <div className="flex justify-end pt-1">
                     <button
+                      type="button"
                       onClick={handleResubmitRevision}
                       disabled={submittingRevision}
-                      className="btn-primary text-xs px-5 py-2.5 rounded-xl font-semibold shadow-sm"
+                      className="btn-primary text-xs px-5 py-2"
                     >
                       <RefreshCw size={14} className={submittingRevision ? 'animate-spin' : ''} />
                       {submittingRevision ? 'Resubmitting...' : 'Re-submit Revised Roadmap'}
@@ -261,27 +268,27 @@ export const MyRequests: React.FC = () => {
 
             {/* Audit Timeline History */}
             <div className="space-y-3 pt-2">
-              <span className="text-xs font-bold text-[#1E293B] uppercase tracking-wider block">
-                Immutable Lifecycle Timeline
+              <span className="text-xs font-semibold text-[#0F172A] block">
+                Lifecycle Timeline
               </span>
               <div className="space-y-2">
                 {negotiationProp.timeline.map((event) => (
                   <div
                     key={event.id}
-                    className="flex items-start gap-3 text-xs p-3 rounded-xl bg-[#F4F8FF] border border-[#E2E8F0]"
+                    className="flex items-start gap-3 text-xs p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]"
                   >
-                    <div className="w-2 h-2 rounded-full bg-[#8AB4F8] mt-1.5 shrink-0" />
+                    <div className="w-2 h-2 rounded-full bg-[#2563EB] mt-1.5 shrink-0" />
                     <div className="flex-1">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#1E293B] capitalize">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="font-semibold text-[#0F172A] capitalize">
                           {event.state.replace('_', ' ')}: {event.actor}
                         </span>
-                        <span className="text-[10px] text-[#64748B] font-mono">
+                        <span className="text-[11px] text-[#64748B] font-mono">
                           {new Date(event.timestamp).toLocaleString()}
                         </span>
                       </div>
                       {event.note && (
-                        <p className="text-[#334155] mt-1">{event.note}</p>
+                        <p className="text-[#475569] mt-1">{event.note}</p>
                       )}
                     </div>
                   </div>
@@ -295,66 +302,68 @@ export const MyRequests: React.FC = () => {
       {/* Expired State / Fallback Suggestions Tab */}
       {activeTab === 'expired' && (
         <div className="space-y-6">
-          <div className="card p-6 md:p-8 space-y-5 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
+          <div className="card p-5 sm:p-6 space-y-5 bg-white border border-[#E2E8F0] rounded-2xl">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-xs font-mono font-bold text-[#64748B] bg-[#F4F8FF] border border-[#E2E8F0] px-2.5 py-0.5 rounded-full">
-                  ID: #PROP-EXPIRED-8802
+                <span className="status-badge-neutral font-mono">
+                  #PROP-EXPIRED-8802
                 </span>
                 <span className="ml-2">
                   <StatusBadge status="expired" />
                 </span>
-                <h2 className="text-base font-bold text-[#1E293B] mt-1">
+                <h2 className="text-base font-semibold text-[#0F172A] mt-2">
                   Wearable IoT Bio-Patch with Cloud Analytics
                 </h2>
                 <p className="text-xs text-[#64748B]">Solicitation to: Prof. Md. Rafiqul Islam (Expired Nov 05, 2026)</p>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-red-50 border border-red-200 flex items-start gap-3">
-              <ShieldAlert className="text-red-600 shrink-0 mt-0.5" size={18} />
-              <div className="text-xs text-red-900">
-                <span className="font-bold block mb-0.5">7-Day Response SLA Expired:</span>
-                The professor reached supervisory quota limit (5/5) without completing this solicitation. The state machine has marked this request as EXPIRED. Re-submission is disabled.
+            <div className="p-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex items-start gap-3">
+              <ShieldAlert className="text-[#DC2626] shrink-0 mt-0.5" size={17} />
+              <div className="text-xs text-[#991B1B]">
+                <span className="font-semibold block mb-0.5">7-Day Response SLA Expired</span>
+                The professor reached the supervisory quota limit (5/5) without completing this solicitation. Re-submission is disabled.
               </div>
             </div>
 
             {/* Next-best Advisor Recommendations */}
-            <div className="space-y-3 pt-2">
-              <h3 className="text-xs font-bold text-[#1E293B] uppercase tracking-wider flex items-center gap-1.5">
-                <UserCheck size={16} className="text-[#8AB4F8]" />
-                System Recommended Next-Best Faculty Advisors
+            <div className="space-y-3 pt-1">
+              <h3 className="text-xs font-semibold text-[#0F172A] flex items-center gap-1.5">
+                <UserCheck size={15} className="text-[#2563EB]" />
+                Recommended Next-Best Faculty Advisors
               </h3>
               <p className="text-xs text-[#64748B]">
-                Automatically ranked by vector similarity to bypass expired pipeline blockage:
+                Ranked by semantic similarity to unblock your proposal:
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-4 rounded-2xl border border-[#E2E8F0] bg-[#F4F8FF] flex items-center justify-between">
+                <div className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between gap-2">
                   <div>
-                    <span className="text-xs font-bold text-[#1E293B] block">Md. Shohel Arman</span>
+                    <span className="text-xs font-semibold text-[#0F172A] block">Md. Shohel Arman</span>
                     <span className="text-[11px] text-[#64748B]">Software Engineering · 3/5 Slots</span>
-                    <span className="text-[10px] font-bold text-[#1E293B] block mt-0.5">78% Semantic Fit</span>
+                    <span className="text-[11px] font-medium text-[#1D4ED8] block mt-0.5">78% Semantic Fit</span>
                   </div>
                   <button
+                    type="button"
                     onClick={() => navigate('/student/proposal-modal?expertId=exp-5')}
-                    className="btn-secondary text-[11px] py-1.5 px-3 rounded-xl"
+                    className="btn-secondary text-xs py-1.5 px-3 shrink-0"
                   >
-                    Transfer Proposal <ArrowRight size={12} />
+                    Transfer <ArrowRight size={12} />
                   </button>
                 </div>
 
-                <div className="p-4 rounded-2xl border border-[#E2E8F0] bg-[#F4F8FF] flex items-center justify-between">
+                <div className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between gap-2">
                   <div>
-                    <span className="text-xs font-bold text-[#1E293B] block">Dr. Tanvir Ahmed</span>
+                    <span className="text-xs font-semibold text-[#0F172A] block">Dr. Tanvir Ahmed</span>
                     <span className="text-[11px] text-[#64748B]">Pharmacy / Bio · 1/4 Slots</span>
-                    <span className="text-[10px] font-bold text-[#1E293B] block mt-0.5">71% Semantic Fit</span>
+                    <span className="text-[11px] font-medium text-[#1D4ED8] block mt-0.5">71% Semantic Fit</span>
                   </div>
                   <button
+                    type="button"
                     onClick={() => navigate('/student/proposal-modal?expertId=exp-2')}
-                    className="btn-secondary text-[11px] py-1.5 px-3 rounded-xl"
+                    className="btn-secondary text-xs py-1.5 px-3 shrink-0"
                   >
-                    Transfer Proposal <ArrowRight size={12} />
+                    Transfer <ArrowRight size={12} />
                   </button>
                 </div>
               </div>

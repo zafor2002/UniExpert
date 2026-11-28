@@ -196,25 +196,28 @@ async def meeting_websocket_endpoint(
 
             # 2. Media State Toggle (Mute / Camera / Screen Share)
             elif event_type == "media_state":
+                merged_state = {
+                    "audio_muted": bool(data.get("audio_muted", False)),
+                    "video_off": bool(data.get("video_off", False)),
+                    "screen_sharing": bool(data.get("screen_sharing", False)),
+                }
                 if room_id in ws_manager.meeting_rooms and assigned_peer_id in ws_manager.meeting_rooms[room_id]:
                     peer_entry = ws_manager.meeting_rooms[room_id][assigned_peer_id]
-                    if "audio_muted" in data:
-                        peer_entry["user"]["audio_muted"] = data["audio_muted"]
-                    if "video_off" in data:
-                        peer_entry["user"]["video_off"] = data["video_off"]
-                    if "screen_sharing" in data:
-                        peer_entry["user"]["screen_sharing"] = data["screen_sharing"]
+                    for field in ("audio_muted", "video_off", "screen_sharing"):
+                        if field in data and data[field] is not None:
+                            peer_entry["user"][field] = data[field]
+                    merged_state = {
+                        "audio_muted": peer_entry["user"].get("audio_muted", False),
+                        "video_off": peer_entry["user"].get("video_off", False),
+                        "screen_sharing": peer_entry["user"].get("screen_sharing", False),
+                    }
 
                 await ws_manager.broadcast_to_meeting(
                     room_id,
                     {
                         "type": "peer_media_updated",
                         "peer_id": assigned_peer_id,
-                        "media_state": {
-                            "audio_muted": data.get("audio_muted"),
-                            "video_off": data.get("video_off"),
-                            "screen_sharing": data.get("screen_sharing")
-                        }
+                        "media_state": merged_state,
                     },
                     exclude_peer=assigned_peer_id
                 )

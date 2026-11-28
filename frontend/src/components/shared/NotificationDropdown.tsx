@@ -39,16 +39,17 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ onCl
   };
 
   return (
-    <div className="absolute right-0 top-full mt-2 w-84 bg-white rounded-3xl shadow-xl border border-[#E2E8F0] z-50 overflow-hidden animate-in fade-in-50 zoom-in-95">
+    <div className="absolute right-0 top-full mt-2 w-80 sm:w-84 bg-white rounded-2xl shadow-lg border border-[#E2E8F0] z-50 overflow-hidden animate-in fade-in-50 zoom-in-95">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#E2E8F0] bg-[#F4F8FF]/80">
-        <span className="text-xs font-bold text-[#1E293B] uppercase tracking-wider">
-          Notifications & Alerts
+      <div className="flex items-center justify-between px-4 py-3 border-b border-[#F1F5F9] bg-[#F8FAFC]">
+        <span className="text-xs font-semibold text-[#0F172A]">
+          Notifications
         </span>
         {hasUnread && (
           <button
+            type="button"
             onClick={markAllNotificationsRead}
-            className="text-xs text-[#2563EB] hover:underline font-semibold"
+            className="text-xs text-[#2563EB] hover:underline font-medium"
           >
             Mark all read
           </button>
@@ -56,7 +57,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ onCl
       </div>
 
       {/* List */}
-      <div className="max-h-80 overflow-y-auto divide-y divide-[#E2E8F0]">
+      <div className="max-h-80 overflow-y-auto divide-y divide-[#F1F5F9]">
         {recent.length === 0 ? (
           <div className="px-4 py-8 text-center text-xs text-[#64748B]">
             No recent notifications
@@ -64,19 +65,20 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ onCl
         ) : (
           recent.map((n) => (
             <button
+              type="button"
               key={n.id}
               onClick={() => handleClick(n)}
-              className={`w-full text-left px-4 py-3.5 hover:bg-[#F4F8FF] transition-colors flex gap-3 items-start ${
-                !n.read ? 'bg-[#EAF2FF]/30' : 'bg-white'
+              className={`w-full text-left px-4 py-3 hover:bg-[#F8FAFC] transition-colors flex gap-3 items-start ${
+                !n.read ? 'bg-[#EFF6FF]/40' : 'bg-white'
               }`}
             >
               {/* Unread indicator icon */}
               <div className="relative mt-0.5 flex-shrink-0">
-                <div className="w-8 h-8 rounded-xl bg-[#F4F8FF] border border-[#E2E8F0] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center">
                   {getNotifIcon(n.type)}
                 </div>
                 {!n.read && (
-                  <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#8AB4F8] rounded-full border-2 border-white" />
+                  <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#2563EB] rounded-full border-2 border-white" />
                 )}
               </div>
 
@@ -85,7 +87,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ onCl
                   className={`text-xs leading-snug truncate ${
                     n.read
                       ? 'text-[#334155]'
-                      : 'font-bold text-[#1E293B]'
+                      : 'font-semibold text-[#0F172A]'
                   }`}
                 >
                   {n.title}
@@ -93,7 +95,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ onCl
                 <p className="text-[11px] text-[#64748B] mt-0.5 line-clamp-2 leading-relaxed">
                   {n.message}
                 </p>
-                <p className="text-[10px] text-[#94A3B8] mt-1 font-mono">
+                <p className="text-[11px] text-[#94A3B8] mt-1">
                   {formatDistanceToNow(new Date(n.timestamp), { addSuffix: true })}
                 </p>
               </div>
@@ -104,10 +106,11 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ onCl
 
       {/* Footer */}
       {notifications.length > 5 && (
-        <div className="border-t border-[#E2E8F0] px-4 py-2.5 text-center bg-[#F4F8FF]/50">
+        <div className="border-t border-[#F1F5F9] px-4 py-2.5 text-center bg-[#F8FAFC]">
           <button
-            onClick={() => { onClose(); navigate('/student/requests'); }}
-            className="text-xs text-[#2563EB] hover:underline font-semibold"
+            type="button"
+            onClick={() => { onClose(); navigate('/student/proposals'); }}
+            className="text-xs text-[#2563EB] hover:underline font-medium"
           >
             View all {notifications.length} alerts
           </button>

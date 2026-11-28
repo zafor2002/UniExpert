@@ -65,17 +65,17 @@ const TYPE_ICON: Record<string, React.ReactNode> = {
 };
 
 const TYPE_COLOR: Record<string, string> = {
-  commit: 'bg-[#DDE8FA] text-[#1E3A8A] border-[#93C5FD]',
-  task:   'bg-[#BBFBDE] text-[#065F46] border-[#6EE7B7]',
-  review: 'bg-[#ECE9FF] text-[#2E1065] border-[#A5B4FC]',
-  report: 'bg-[#FEF3C7] text-[#78350F] border-[#FCD34D]',
+  commit: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]',
+  task:   'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]',
+  review: 'bg-[#EEF2FF] text-[#3730A3] border-[#C7D2FE]',
+  report: 'bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]',
 };
 
 function heatColor(count: number) {
-  if (count === 0) return 'bg-[#EDF2FB]';
-  if (count === 1) return 'bg-[#93C5FD]';
-  if (count === 2) return 'bg-[#4D90F0]';
-  return 'bg-[#1E3A8A]';
+  if (count === 0) return 'bg-[#F1F5F9]';
+  if (count === 1) return 'bg-[#BFDBFE]';
+  if (count === 2) return 'bg-[#60A5FA]';
+  return 'bg-[#2563EB]';
 }
 
 /* ─── Component ─────────────────────────────────────────────────────────── */
@@ -120,72 +120,69 @@ export const ContributionTracker: React.FC = () => {
   const totalTasks   = CONTRIBUTIONS.filter(c => c.type === 'task').length;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5 pb-24">
+    <div className="max-w-6xl mx-auto space-y-5 pb-16">
 
       {/* Header */}
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0F172A] flex items-center gap-2">
-            <BarChart3 size={20} className="text-[#4D90F0]" />
+          <h1 className="text-xl font-semibold text-[#0F172A] flex items-center gap-2">
+            <BarChart3 size={20} className="text-[#2563EB]" />
             Contribution Tracker
           </h1>
-          <p className="text-xs text-[#334155] mt-0.5">
-            Team BioShield AI · Autonomous Edge-AI Healthcare Monitoring via BLE 5.0 · Group #32
+          <p className="text-xs text-[#64748B] mt-0.5">
+            Team BioShield AI · Autonomous Edge-AI Healthcare Monitoring · Group #32
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#BBFBDE] text-[#065F46] border border-[#6EE7B7] flex items-center gap-1.5">
-            <ShieldCheck size={14} className="text-[#059669]" />
-            BAETE Criterion 4 & 5
-          </span>
-        </div>
+        <span className="status-badge-available">
+          <ShieldCheck size={14} className="text-[#059669]" />
+          BAETE Criterion 4 & 5
+        </span>
       </div>
 
       {/* Official Supervisory Endorsement Banner */}
       {endorsement && (
-        <div className="bg-emerald-50/70 border border-emerald-300 rounded-3xl p-5 md:p-6 shadow-sm space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-200 pb-3">
+        <div className="bg-[#ECFDF5]/60 border border-[#A7F3D0] rounded-2xl p-5 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#A7F3D0] pb-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold">
-                <Award size={20} />
+              <div className="w-9 h-9 rounded-xl bg-[#059669] text-white flex items-center justify-center">
+                <Award size={18} />
               </div>
               <div>
-                <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
-                  Official Supervisory Milestone & Contribution Endorsement
+                <span className="text-xs font-medium text-[#065F46] block">
+                  Official Supervisory Milestone Endorsement
                 </span>
-                <h3 className="text-sm font-bold text-emerald-950">
+                <h3 className="text-sm font-semibold text-[#0F172A]">
                   Evaluated by: {endorsement.supervisor_name} · {endorsement.milestone_title}
                 </h3>
               </div>
             </div>
 
-            <div className="text-right flex items-center gap-2">
-              <span className="text-[11px] font-mono font-bold bg-white px-2.5 py-1 rounded-lg border border-emerald-200 text-emerald-800 flex items-center gap-1.5">
-                <ShieldCheck size={13} className="text-emerald-600" />
+            <div className="flex items-center gap-2">
+              <span className="status-badge-available font-mono bg-white">
+                <ShieldCheck size={13} />
                 Merkle Sealed #{endorsement.merkle_block_index}
               </span>
-              <span className="text-[10px] font-mono text-slate-500" title={endorsement.block_hash}>
-                Hash: {endorsement.block_hash ? `${endorsement.block_hash.substring(0, 10)}...` : 'Verified'}
+              <span className="text-xs font-mono text-[#64748B]" title={endorsement.block_hash}>
+                {endorsement.block_hash ? `${endorsement.block_hash.substring(0, 10)}...` : 'Verified'}
               </span>
             </div>
           </div>
 
-          {/* Member Endorsement Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-1">
             {endorsement.ratings?.map((r: any, idx: number) => (
-              <div key={idx} className="bg-white p-3.5 rounded-2xl border border-emerald-200 shadow-sm space-y-1.5">
+              <div key={idx} className="bg-white p-3.5 rounded-xl border border-[#A7F3D0] space-y-1.5">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-slate-800">{r.member_name}</span>
-                  <span className="text-xs font-black text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">
+                  <span className="text-xs font-semibold text-[#0F172A]">{r.member_name}</span>
+                  <span className="status-badge-available font-semibold">
                     {r.points} Pts
                   </span>
                 </div>
-                <div className="text-[11px] text-slate-600 flex justify-between">
-                  <span>Effort Share:</span>
-                  <strong className="text-blue-600">{r.percentage}%</strong>
+                <div className="text-[11px] text-[#475569] flex justify-between">
+                  <span>Effort Share</span>
+                  <strong className="text-[#2563EB]">{r.percentage}%</strong>
                 </div>
                 {r.qualitative_feedback && (
-                  <p className="text-[10px] text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100 italic line-clamp-2">
+                  <p className="text-[11px] text-[#64748B] bg-[#F8FAFC] p-2 rounded-lg border border-[#F1F5F9] italic line-clamp-2">
                     "{r.qualitative_feedback}"
                   </p>
                 )}
@@ -193,56 +190,56 @@ export const ContributionTracker: React.FC = () => {
             ))}
           </div>
 
-          <div className="text-[11px] text-emerald-900 pt-1 flex items-center gap-1">
-            <Sparkles size={13} className="text-emerald-600" />
+          <div className="text-xs text-[#065F46] pt-1 flex items-center gap-1.5">
+            <Sparkles size={13} className="text-[#059669]" />
             <span>
-              Certified under BAETE Outcome-Based Education (OBE) rubrics. Individual contribution points awarded directly by faculty advisor and locked against retrospective alteration.
+              Certified under BAETE Outcome-Based Education rubrics and sealed against alteration.
             </span>
           </div>
         </div>
       )}
 
       {/* Top Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         {[
-          { label: 'Total Telemetry Points', value: totalPoints, icon: <Star size={16} className="text-[#4D90F0]" />, bg: 'bg-[#DDE8FA]' },
-          { label: 'Git Commits', value: totalCommits, icon: <GitCommit size={16} className="text-[#7C8FF5]" />, bg: 'bg-[#ECE9FF]' },
-          { label: 'Milestones Completed', value: totalTasks, icon: <CheckCircle2 size={16} className="text-[#34C99A]" />, bg: 'bg-[#BBFBDE]/50' },
-          { label: 'Active Sprint Days', value: 10, icon: <Calendar size={16} className="text-[#F59E0B]" />, bg: 'bg-[#FEF3C7]' },
-        ].map(s => (
-          <div key={s.label} className="bg-white border border-[#CBD5E1] rounded-2xl p-4 shadow-sm">
-            <div className={`w-8 h-8 rounded-xl ${s.bg} flex items-center justify-center mb-2 border border-[#CBD5E1]`}>
+          { label: 'Total Telemetry Points', value: totalPoints, icon: <Star size={16} className="text-[#2563EB]" />, bg: 'bg-[#EFF6FF] border-[#BFDBFE]' },
+          { label: 'Git Commits', value: totalCommits, icon: <GitCommit size={16} className="text-[#4F46E5]" />, bg: 'bg-[#EEF2FF] border-[#C7D2FE]' },
+          { label: 'Milestones Completed', value: totalTasks, icon: <CheckCircle2 size={16} className="text-[#059669]" />, bg: 'bg-[#ECFDF5] border-[#A7F3D0]' },
+          { label: 'Active Sprint Days', value: 10, icon: <Calendar size={16} className="text-[#D97706]" />, bg: 'bg-[#FFFBEB] border-[#FDE68A]' },
+        ].map((s) => (
+          <div key={s.label} className="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-card">
+            <div className={`w-8 h-8 rounded-xl ${s.bg} border flex items-center justify-center mb-2.5`}>
               {s.icon}
             </div>
-            <div className="text-xl font-black text-[#0F172A]">{s.value}</div>
-            <div className="text-[11px] text-[#334155] font-semibold">{s.label}</div>
+            <div className="text-xl font-bold text-[#0F172A]">{s.value}</div>
+            <div className="text-xs text-[#64748B] font-medium mt-0.5">{s.label}</div>
           </div>
         ))}
       </div>
 
       {/* Activity Heatmap */}
-      <div className="bg-white border border-[#CBD5E1] rounded-2xl p-5 shadow-sm">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-card">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-            <TrendingUp size={15} className="text-[#4D90F0]" />
-            Activity Heatmap (10-Week Continuous Log)
+          <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
+            <TrendingUp size={15} className="text-[#2563EB]" />
+            Activity Heatmap (10-Week Log)
           </h2>
-          <div className="flex items-center gap-1.5 text-[10px] text-[#334155]">
+          <div className="flex items-center gap-1.5 text-[11px] text-[#64748B]">
             <span>Less</span>
-            {['bg-[#EDF2FB]', 'bg-[#93C5FD]', 'bg-[#4D90F0]', 'bg-[#1E3A8A]'].map(c => (
+            {['bg-[#F1F5F9]', 'bg-[#BFDBFE]', 'bg-[#60A5FA]', 'bg-[#2563EB]'].map((c) => (
               <div key={c} className={`w-3 h-3 rounded-sm ${c}`} />
             ))}
             <span>More</span>
           </div>
         </div>
-        <div className="grid grid-cols-[repeat(10,1fr)] gap-1 overflow-x-auto">
+        <div className="grid grid-cols-[repeat(10,1fr)] gap-1.5 overflow-x-auto">
           {Array.from({ length: 10 }, (_, w) => (
-            <div key={w} className="flex flex-col gap-1">
+            <div key={w} className="flex flex-col gap-1.5">
               {HEATMAP.slice(w * 7, w * 7 + 7).map((cell, d) => (
                 <div
                   key={d}
                   title={`${cell.date}: ${cell.count} contribution${cell.count !== 1 ? 's' : ''}`}
-                  className={`w-full aspect-square rounded-sm ${heatColor(cell.count)} cursor-pointer transition-transform hover:scale-125`}
+                  className={`w-full aspect-square rounded-sm ${heatColor(cell.count)} cursor-pointer transition-transform hover:scale-110`}
                 />
               ))}
             </div>
@@ -251,25 +248,25 @@ export const ContributionTracker: React.FC = () => {
       </div>
 
       {/* Milestone progress */}
-      <div className="bg-white border border-[#CBD5E1] rounded-2xl p-5 shadow-sm">
-        <h2 className="text-sm font-bold text-[#0F172A] flex items-center gap-2 mb-3">
-          <Layers size={15} className="text-[#4D90F0]" />
-          Milestone Progress & BAETE Verification
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-card">
+        <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2 mb-3">
+          <Layers size={15} className="text-[#2563EB]" />
+          Milestone Progress & Verification
         </h2>
         <div className="flex items-center gap-2 flex-wrap">
           {MILESTONES.map((m, i) => (
             <React.Fragment key={m.id}>
-              <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold ${
+              <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium ${
                 m.done
-                  ? 'bg-[#BBFBDE] border-[#6EE7B7] text-[#065F46]'
-                  : 'bg-[#EDF2FB] border-[#CBD5E1] text-[#334155]'
+                  ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]'
+                  : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]'
               }`}>
                 {m.done
                   ? <CheckCircle2 size={12} className="text-[#059669]" />
-                  : <Clock size={12} className="text-[#334155]" />
+                  : <Clock size={12} className="text-[#64748B]" />
                 }
                 <span>{m.title}</span>
-                <span className="font-mono opacity-70">· {m.due}</span>
+                <span className="font-mono opacity-75">· {m.due}</span>
               </div>
               {i < MILESTONES.length - 1 && (
                 <ArrowUpRight size={12} className="text-[#94A3B8] shrink-0" />
@@ -281,36 +278,35 @@ export const ContributionTracker: React.FC = () => {
 
       {/* Member Leaderboard + Feed in 2 cols */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-
         {/* Leaderboard (2 cols) */}
-        <div className="lg:col-span-2 bg-white border border-[#CBD5E1] rounded-2xl p-5 shadow-sm space-y-3">
-          <h2 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-            <Award size={15} className="text-[#4D90F0]" />
-            Official Member Scores (Supervisor Endorsed)
+        <div className="lg:col-span-2 bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-card space-y-3">
+          <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
+            <Award size={15} className="text-[#2563EB]" />
+            Member Scores
           </h2>
           {memberStats.map((m, rank) => (
-            <div key={m.id} className="p-2.5 rounded-xl border border-slate-100 bg-slate-50/50 space-y-1.5">
+            <div key={m.id} className="p-3 rounded-xl border border-[#F1F5F9] bg-[#F8FAFC] space-y-1.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <span className="text-xs font-black text-[#94A3B8] w-3">{rank + 1}</span>
+                  <span className="text-xs font-semibold text-[#94A3B8] w-3">{rank + 1}</span>
                   <div
-                    className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold text-white shrink-0"
+                    className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-semibold text-white shrink-0"
                     style={{ backgroundColor: m.color }}
                   >
                     {m.initials}
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-[#0F172A] block">{m.name}</span>
-                    <span className="text-[10px] text-[#64748B]">{m.role}</span>
+                    <span className="text-xs font-semibold text-[#0F172A] block">{m.name}</span>
+                    <span className="text-[11px] text-[#64748B]">{m.role}</span>
                   </div>
                 </div>
 
                 <div className="text-right">
-                  <span className="text-xs font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  <span className="status-badge-available font-semibold">
                     {m.endorsedPoints ? `${m.endorsedPoints} Pts` : `${m.points} Pts`}
                   </span>
                   {m.endorsedPercentage && (
-                    <span className="block text-[10px] text-blue-600 font-semibold mt-0.5">
+                    <span className="block text-[10px] text-[#2563EB] font-medium mt-0.5">
                       {m.endorsedPercentage}% Share
                     </span>
                   )}
@@ -318,7 +314,7 @@ export const ContributionTracker: React.FC = () => {
               </div>
 
               {m.feedback && (
-                <div className="text-[10px] text-slate-500 italic pl-6">
+                <div className="text-[11px] text-[#64748B] italic pl-6">
                   "{m.feedback}"
                 </div>
               )}
@@ -327,30 +323,29 @@ export const ContributionTracker: React.FC = () => {
         </div>
 
         {/* Contribution Feed (3 cols) */}
-        <div className="lg:col-span-3 bg-white border border-[#CBD5E1] rounded-2xl p-5 shadow-sm space-y-3">
+        <div className="lg:col-span-3 bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-card space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <h2 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-              <Zap size={15} className="text-[#4D90F0]" />
+            <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
+              <Zap size={15} className="text-[#2563EB]" />
               Telemetry Feed ({filtered.length})
             </h2>
 
-            {/* Filter buttons */}
             <div className="flex items-center gap-1.5 text-xs">
               <select
                 value={filterMember}
-                onChange={e => setFilterMember(e.target.value)}
-                className="bg-[#EDF2FB] border border-[#CBD5E1] text-[#0F172A] rounded-xl px-2.5 py-1 text-xs font-medium focus:outline-none"
+                onChange={(e) => setFilterMember(e.target.value)}
+                className="bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] rounded-lg px-2.5 py-1 text-xs font-medium focus:outline-none focus:border-[#2563EB]"
               >
                 <option value="all">All Members</option>
-                {MEMBERS.map(m => (
+                {MEMBERS.map((m) => (
                   <option key={m.id} value={m.id}>{m.name}</option>
                 ))}
               </select>
 
               <select
                 value={filterType}
-                onChange={e => setFilterType(e.target.value)}
-                className="bg-[#EDF2FB] border border-[#CBD5E1] text-[#0F172A] rounded-xl px-2.5 py-1 text-xs font-medium focus:outline-none"
+                onChange={(e) => setFilterType(e.target.value)}
+                className="bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] rounded-lg px-2.5 py-1 text-xs font-medium focus:outline-none focus:border-[#2563EB]"
               >
                 <option value="all">All Types</option>
                 <option value="commit">Commits</option>
@@ -362,31 +357,31 @@ export const ContributionTracker: React.FC = () => {
           </div>
 
           <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
-            {filtered.map(c => {
-              const member = MEMBERS.find(m => m.id === c.memberId);
+            {filtered.map((c) => {
+              const member = MEMBERS.find((m) => m.id === c.memberId);
               return (
                 <div
                   key={c.id}
                   className="flex items-start justify-between gap-3 p-3 rounded-xl border border-[#E2E8F0] hover:bg-[#F8FAFC] transition-colors"
                 >
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-bold shrink-0 mt-0.5 ${TYPE_COLOR[c.type]}`}>
+                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-medium shrink-0 mt-0.5 capitalize ${TYPE_COLOR[c.type]}`}>
                       {TYPE_ICON[c.type]}
-                      {c.type.toUpperCase()}
+                      {c.type}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-[#0F172A] truncate">{c.title}</div>
-                      <div className="text-[10px] text-[#64748B] flex items-center gap-1.5 mt-0.5">
-                        <span className="font-semibold text-slate-700">{member?.name}</span>
+                      <div className="text-xs font-semibold text-[#0F172A] truncate">{c.title}</div>
+                      <div className="text-[11px] text-[#64748B] flex items-center gap-1.5 mt-0.5">
+                        <span className="font-medium text-[#334155]">{member?.name}</span>
                         <span>·</span>
                         <span>{c.date}</span>
                         <span>·</span>
-                        <span className="font-mono text-blue-600">{c.category}</span>
+                        <span className="font-mono text-[#2563EB]">{c.category}</span>
                       </div>
                     </div>
                   </div>
 
-                  <span className="text-xs font-black text-[#1E3A8A] shrink-0 bg-[#EFF6FF] px-2 py-0.5 rounded-md border border-[#BFDBFE]">
+                  <span className="status-badge-primary font-mono shrink-0">
                     +{c.points}
                   </span>
                 </div>

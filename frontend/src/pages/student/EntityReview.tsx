@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Brain, Plus, X, CheckCircle, AlertTriangle, Search, Sparkles, RefreshCw, Cpu, Layers, Award, FileText } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import SkillChip from '../../components/shared/SkillChip';
+import PageHeader from '../../components/shared/PageHeader';
 import { api } from '../../api/client';
 
 interface Domain {
@@ -75,7 +76,7 @@ function importanceLabel(val: number): string {
 
 function confidenceBar(confidence: number) {
   const pct = Math.min(100, Math.round(confidence * 100));
-  const color = confidence >= 0.75 ? 'bg-[#8AB4F8]' : 'bg-[#A7E8D0]';
+  const color = confidence >= 0.75 ? 'bg-[#2563EB]' : 'bg-[#059669]';
   return { pct, color };
 }
 
@@ -238,25 +239,18 @@ const EntityReview: React.FC = () => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto py-8 px-4">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <div className="p-2.5 bg-[#EAF2FF] border border-[#E2E8F0] rounded-xl">
-          <Brain size={22} className="text-[#3B75DE]" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-[#1E293B]">Entity Review & AI Taxonomy</h1>
-          <p className="text-sm text-[#64748B]">
-            Zero-Cost NLP Entity Extractor: Test different titles and descriptions in real time.
-          </p>
-        </div>
-      </div>
+    <div className="max-w-3xl mx-auto space-y-6 pb-12">
+      <PageHeader
+        title="Entity Review & AI Taxonomy"
+        description="Review extracted domains and prerequisite technical skills before ranking advisors."
+        icon={<Brain size={20} />}
+      />
 
       {/* Interactive Title & Description Input Box */}
-      <div className="card p-6 mb-6 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-[#1E293B] uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles size={15} className="text-[#3B75DE]" />
+      <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-[#0F172A] flex items-center gap-1.5">
+            <Sparkles size={15} className="text-[#2563EB]" />
             Live Project Statement Input
           </span>
           <span className="text-xs font-mono text-[#64748B]">
@@ -266,13 +260,13 @@ const EntityReview: React.FC = () => {
 
         {/* 1-Click Domain Presets */}
         <div className="flex flex-wrap gap-1.5">
-          <span className="text-xs font-semibold text-[#64748B] self-center mr-1">Load Domain Preset:</span>
+          <span className="text-xs font-medium text-[#64748B] self-center mr-1">Domain preset:</span>
           {SAMPLE_PRESETS.map((p) => (
             <button
               key={p.label}
               type="button"
               onClick={() => handleApplyPreset(p)}
-              className="text-xs font-medium px-2.5 py-1 rounded-xl bg-[#F4F8FF] hover:bg-[#EAF2FF] text-[#334155] border border-[#E2E8F0] transition-colors"
+              className="text-xs font-medium px-2.5 py-1 rounded-lg bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#334155] border border-[#E2E8F0] transition-colors"
             >
               {p.label}
             </button>
@@ -280,18 +274,18 @@ const EntityReview: React.FC = () => {
         </div>
 
         <div>
-          <label className="text-xs font-semibold text-[#64748B] block mb-1">Project Title</label>
+          <label className="label">Project Title</label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g., Scalable Single-Cell RNA Sequencing Analysis via scRNA-seq"
-            className="input w-full text-sm font-semibold text-[#1E293B]"
+            className="input w-full text-sm font-medium text-[#0F172A]"
           />
         </div>
 
         <div>
-          <label className="text-xs font-semibold text-[#64748B] block mb-1">Problem Statement / Technical Description</label>
+          <label className="label">Problem Statement / Technical Description</label>
           <textarea
             rows={3}
             value={problem}
@@ -306,7 +300,7 @@ const EntityReview: React.FC = () => {
             type="button"
             onClick={() => handleExtractWithAi()}
             disabled={isExtracting || !problem.trim()}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs bg-[#3B75DE] hover:bg-[#2563EB] text-white shadow-sm transition-all"
+            className="btn-primary text-xs px-4 py-2"
           >
             {isExtracting ? (
               <>
@@ -324,34 +318,34 @@ const EntityReview: React.FC = () => {
       </div>
 
       {/* BAETE Criterion 4 Complexity Level Card */}
-      <div className="card p-5 mb-6 bg-[#F4F8FF] border border-[#E2E8F0] rounded-3xl flex items-center justify-between">
+      <div className="card p-5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl flex items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="p-3 bg-white border border-[#E2E8F0] rounded-2xl text-[#3B75DE] shadow-xs">
-            <Award size={22} />
+          <div className="p-2.5 bg-white border border-[#E2E8F0] rounded-xl text-[#2563EB]">
+            <Award size={20} />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-[#1E293B]">BAETE Criterion 4 Complexity:</span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EAF2FF] text-[#1D4ED8] border border-[#BFDBFE]">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-sm font-semibold text-[#0F172A]">BAETE Criterion 4 Complexity</span>
+              <span className="status-badge-primary">
                 Level {complexity.level} / 5
               </span>
             </div>
             <p className="text-xs text-[#64748B] mt-0.5">
-              Assessed as <strong className="text-[#1E293B]">{complexity.label}</strong> based on {skills.length} prerequisite technical skills and {domains.length} detected domains.
+              Assessed as <strong className="text-[#0F172A]">{complexity.label}</strong> based on {skills.length} prerequisite skills and {domains.length} detected domains.
             </p>
           </div>
         </div>
-        <div className="hidden sm:block text-right">
-          <span className="text-[11px] font-mono text-emerald-700 bg-[#A7E8D0]/30 px-2.5 py-1 rounded-full border border-[#A7E8D0] font-semibold">
+        <div className="hidden sm:block text-right shrink-0">
+          <span className="status-badge-available font-mono">
             WP1–WP7 Compliant
           </span>
         </div>
       </div>
 
       {/* Top 3 Detected Domains */}
-      <div className="card p-6 mb-6 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
-        <h2 className="text-base font-semibold text-[#1E293B] mb-4 flex items-center gap-2">
-          <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#8AB4F8]" />
+      <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl">
+        <h2 className="text-sm font-semibold text-[#0F172A] mb-4 flex items-center gap-2">
+          <span className="inline-block w-2 h-2 rounded-full bg-[#2563EB]" />
           Top Detected Academic Domains
         </h2>
         <div className="space-y-4">
@@ -362,23 +356,23 @@ const EntityReview: React.FC = () => {
               <div key={d.name}>
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-[#1E293B]">{d.name}</span>
+                    <span className="text-sm font-medium text-[#0F172A]">{d.name}</span>
                     {isTentative && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                      <span className="status-badge-warning">
                         <AlertTriangle size={10} />
                         Tentative
                       </span>
                     )}
                   </div>
                   <span
-                    className={`text-xs font-mono font-bold ${
-                      isTentative ? 'text-amber-700' : 'text-[#334155]'
+                    className={`text-xs font-mono font-semibold ${
+                      isTentative ? 'text-[#D97706]' : 'text-[#334155]'
                     }`}
                   >
                     {pct}%
                   </span>
                 </div>
-                <div className="h-2 bg-[#F4F8FF] border border-[#E2E8F0] rounded-full overflow-hidden">
+                <div className="h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-700 ${color}`}
                     style={{ width: `${pct}%` }}
@@ -391,42 +385,40 @@ const EntityReview: React.FC = () => {
       </div>
 
       {/* Extracted Skills */}
-      <div className="card p-6 mb-6 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
-        <h2 className="text-base font-semibold text-[#1E293B] mb-4 flex items-center gap-2">
-          <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#A5B4FC]" />
+      <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl">
+        <h2 className="text-sm font-semibold text-[#0F172A] mb-4 flex items-center gap-2">
+          <span className="inline-block w-2 h-2 rounded-full bg-[#4F46E5]" />
           Extracted Prerequisite Technical Skills (K_req)
         </h2>
 
         {skills.length === 0 && (
-          <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-xl mb-4">
-            <AlertTriangle size={15} className="text-red-600" />
-            <span className="text-sm text-red-700 font-medium">
+          <div className="flex items-center gap-2 p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-xl mb-4">
+            <AlertTriangle size={15} className="text-[#DC2626]" />
+            <span className="text-xs text-[#991B1B] font-medium">
               At least one technical skill is required for matching.
             </span>
           </div>
         )}
 
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {skills.map((sk) => {
             const label = importanceLabel(sk.importance);
             const labelColor =
               label === 'High'
-                ? 'text-[#1E293B] font-bold'
+                ? 'text-[#0F172A] font-semibold'
                 : label === 'Medium'
                 ? 'text-[#334155]'
                 : 'text-[#64748B]';
             return (
               <div
                 key={sk.id}
-                className="flex flex-col sm:flex-row sm:items-center gap-2 p-3 bg-[#F4F8FF] rounded-2xl border border-[#E2E8F0]"
+                className="flex flex-col sm:flex-row sm:items-center gap-2 p-3 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]"
               >
-                {/* Skill chip + remove */}
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   <SkillChip skill={sk.name} variant="matched" onRemove={() => removeSkill(sk.id)} />
                 </div>
-                {/* Slider */}
                 <div className="flex items-center gap-3 shrink-0">
-                  <span className={`text-xs font-semibold w-14 text-right ${labelColor}`}>{label}</span>
+                  <span className={`text-xs w-14 text-right ${labelColor}`}>{label}</span>
                   <input
                     type="range"
                     min={0.3}
@@ -434,7 +426,7 @@ const EntityReview: React.FC = () => {
                     step={0.1}
                     value={sk.importance}
                     onChange={(e) => updateImportance(sk.id, parseFloat(e.target.value))}
-                    className="w-28 accent-[#3B75DE]"
+                    className="w-28 accent-[#2563EB]"
                     aria-label={`Importance for ${sk.name}`}
                   />
                   <span className="text-xs font-mono text-[#64748B] w-8">{sk.importance.toFixed(1)}</span>
@@ -448,7 +440,7 @@ const EntityReview: React.FC = () => {
         <div className="mt-4 relative">
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
               <input
                 type="text"
                 value={addInput}
@@ -465,13 +457,13 @@ const EntityReview: React.FC = () => {
                 className="input pl-10 w-full"
               />
               {showSuggestions && filtered.length > 0 && (
-                <div className="absolute z-20 left-0 right-0 top-full mt-1 bg-white border border-[#E2E8F0] rounded-2xl shadow-lg max-h-48 overflow-y-auto">
+                <div className="absolute z-20 left-0 right-0 top-full mt-1 bg-white border border-[#E2E8F0] rounded-xl shadow-lg max-h-48 overflow-y-auto">
                   {filtered.map((s) => (
                     <button
                       key={s}
                       type="button"
                       onMouseDown={() => addSkill(s)}
-                      className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#EAF2FF] text-[#334155] transition-colors"
+                      className="w-full text-left px-4 py-2 text-xs hover:bg-[#EFF6FF] text-[#334155] transition-colors"
                     >
                       {s}
                     </button>
@@ -483,7 +475,7 @@ const EntityReview: React.FC = () => {
               type="button"
               onClick={() => addSkill(addInput)}
               disabled={!addInput.trim()}
-              className="btn-primary flex items-center gap-1 px-5"
+              className="btn-primary px-4 text-xs"
             >
               <Plus size={15} />
               Add
@@ -493,16 +485,16 @@ const EntityReview: React.FC = () => {
       </div>
 
       {/* Search button */}
-      <div className="card p-6 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
+      <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl">
         {searching && (
           <div className="mb-4">
             <div className="flex justify-between text-xs text-[#64748B] mb-1.5">
               <span className="font-medium text-[#334155]">Searching 50 faculty & industry mentors…</span>
-              <span className="font-mono font-bold text-[#1E293B]">{progress}%</span>
+              <span className="font-mono font-semibold text-[#0F172A]">{progress}%</span>
             </div>
-            <div className="h-2 bg-[#F4F8FF] border border-[#E2E8F0] rounded-full overflow-hidden">
+            <div className="h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#3B75DE] rounded-full transition-all duration-300"
+                className="h-full bg-[#2563EB] rounded-full transition-all duration-300"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -510,8 +502,8 @@ const EntityReview: React.FC = () => {
         )}
 
         {searchDone && (
-          <div className="flex items-center gap-2 mb-4 text-xs text-emerald-800 font-semibold bg-[#A7E8D0]/30 px-3 py-1.5 rounded-full border border-[#A7E8D0] inline-flex">
-            <CheckCircle size={14} className="text-emerald-600" />
+          <div className="flex items-center gap-2 mb-4 text-xs text-[#065F46] font-medium bg-[#ECFDF5] px-3 py-1.5 rounded-full border border-[#A7F3D0] inline-flex">
+            <CheckCircle size={14} className="text-[#059669]" />
             Vector & hybrid search completed in 24 ms
           </div>
         )}
@@ -520,11 +512,7 @@ const EntityReview: React.FC = () => {
           type="button"
           onClick={handleSearch}
           disabled={skills.length === 0 || searching}
-          className={`w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-sm transition-all duration-200 ${
-            skills.length > 0 && !searching
-              ? 'bg-[#3B75DE] hover:bg-[#2563EB] text-white shadow-sm'
-              : 'bg-slate-100 text-slate-400 border border-[#E2E8F0] cursor-not-allowed'
-          }`}
+          className="btn-primary w-full py-3 text-sm"
         >
           {searching ? (
             <>
@@ -537,7 +525,7 @@ const EntityReview: React.FC = () => {
           ) : (
             <>
               <Search size={16} />
-              <span>Confirm Requirements & Find Advisors (50 Faculty)</span>
+              <span>Confirm Requirements & Find Advisors</span>
             </>
           )}
         </button>

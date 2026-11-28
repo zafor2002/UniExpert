@@ -130,14 +130,14 @@ export const AccreditationReports: React.FC = () => {
       </div>
 
       {/* Control Card */}
-      <form onSubmit={handleGenerate} className="card p-6 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl space-y-4">
+      <form onSubmit={handleGenerate} className="card p-6 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div>
-            <label className="label text-xs font-semibold text-[#334155]">Report Formulation</label>
+            <label className="label">Report Formulation</label>
             <select
               value={reportType}
               onChange={(e) => setReportType(e.target.value)}
-              className="input text-xs border-[#E2E8F0] bg-white text-[#334155]"
+              className="input text-xs"
             >
               <option value="allocation">Semester Supervisory Allocation Summary</option>
               <option value="velocity">Interdisciplinary Research Velocity</option>
@@ -145,11 +145,11 @@ export const AccreditationReports: React.FC = () => {
           </div>
 
           <div>
-            <label className="label text-xs font-semibold text-[#334155]">Academic Term</label>
+            <label className="label">Academic Term</label>
             <select
               value={term}
               onChange={(e) => setTerm(e.target.value)}
-              className="input text-xs border-[#E2E8F0] bg-white text-[#334155]"
+              className="input text-xs"
             >
               <option value="Fall 2026">Fall 2026 (Active)</option>
               <option value="Spring 2026">Spring 2026</option>
@@ -159,11 +159,11 @@ export const AccreditationReports: React.FC = () => {
           </div>
 
           <div>
-            <label className="label text-xs font-semibold text-[#334155]">Department Scope</label>
+            <label className="label">Department Scope</label>
             <select
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
-              className="input text-xs border-[#E2E8F0] bg-white text-[#334155]"
+              className="input text-xs"
             >
               <option value="Software Engineering">Department of Software Engineering</option>
               <option value="Computer Science">Department of Computer Science</option>
@@ -172,15 +172,15 @@ export const AccreditationReports: React.FC = () => {
           </div>
 
           <div>
-            <label className="label text-xs font-semibold text-[#334155]">Export Format</label>
+            <label className="label">Export Format</label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setFormat('pdf')}
                 className={`py-2 rounded-xl text-xs font-semibold border transition-all ${
                   format === 'pdf'
-                    ? 'bg-[#EAF2FF] border-[#8AB4F8] text-[#1E293B] ring-2 ring-[#8AB4F8]/30'
-                    : 'border-[#E2E8F0] bg-white text-[#64748B] hover:bg-[#F4F8FF]'
+                    ? 'bg-[#EFF6FF] border-[#2563EB] text-[#0F172A] ring-2 ring-[#2563EB]/20'
+                    : 'border-[#E2E8F0] bg-white text-[#64748B] hover:bg-[#F8FAFC]'
                 }`}
               >
                 PDF (Official)
@@ -190,8 +190,8 @@ export const AccreditationReports: React.FC = () => {
                 onClick={() => setFormat('csv')}
                 className={`py-2 rounded-xl text-xs font-semibold border transition-all ${
                   format === 'csv'
-                    ? 'bg-[#EAF2FF] border-[#8AB4F8] text-[#1E293B] ring-2 ring-[#8AB4F8]/30'
-                    : 'border-[#E2E8F0] bg-white text-[#64748B] hover:bg-[#F4F8FF]'
+                    ? 'bg-[#EFF6FF] border-[#2563EB] text-[#0F172A] ring-2 ring-[#2563EB]/20'
+                    : 'border-[#E2E8F0] bg-white text-[#64748B] hover:bg-[#F8FAFC]'
                 }`}
               >
                 CSV
@@ -200,7 +200,7 @@ export const AccreditationReports: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex justify-between items-center pt-2 border-t border-[#F1F5F9]">
+        <div className="flex justify-between items-center pt-2 border-t border-[#E2E8F0]">
           <span className="text-[11px] text-[#64748B] flex items-center gap-1">
             <Sparkles size={13} className="text-[#2563EB]" />
             Includes Criterion 4 (CEP Attributes P1-P7) & Criterion 5 (Modern Tools Audit)
@@ -208,7 +208,7 @@ export const AccreditationReports: React.FC = () => {
           <button
             type="submit"
             disabled={generating}
-            className="btn-primary text-xs px-5 py-2 font-semibold flex items-center gap-1.5"
+            className="btn-primary text-xs px-5 py-2"
           >
             {generating ? <RefreshCw size={14} className="animate-spin" /> : <Eye size={14} />}
             {generating ? 'Compiling Dossier...' : 'Generate Accreditation Dossier'}
@@ -218,9 +218,9 @@ export const AccreditationReports: React.FC = () => {
 
       {/* Empty State */}
       {!previewReady ? (
-        <div className="card p-12 text-center space-y-3 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
+        <div className="card p-12 text-center space-y-3">
           <AlertCircle size={36} className="text-[#64748B] mx-auto" />
-          <h3 className="text-base font-bold text-[#334155]">
+          <h3 className="text-base font-bold text-[#0F172A]">
             No completed records found for the selected semester.
           </h3>
           <p className="text-xs text-[#64748B] max-w-sm mx-auto">
@@ -229,35 +229,35 @@ export const AccreditationReports: React.FC = () => {
         </div>
       ) : (
         /* PDF Preview Card */
-        <div className="card p-8 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm space-y-6">
+        <div className="card p-8 space-y-6">
           {/* Institutional Header */}
-          <div className="border-b-2 border-[#2563EB]/20 pb-5 flex items-start justify-between">
+          <div className="border-b border-[#E2E8F0] pb-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-14 h-14 rounded-2xl bg-[#EAF2FF] border border-[#8AB4F8]/40 text-[#2563EB] flex flex-col items-center justify-center font-extrabold shadow-sm">
+              <div className="w-14 h-14 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] flex flex-col items-center justify-center font-extrabold">
                 <span className="text-base leading-tight">DIU</span>
                 <span className="text-[8px] font-semibold text-[#64748B] tracking-wider uppercase">FSIT</span>
               </div>
               <div>
-                <h2 className="text-lg font-bold text-[#0F172A] uppercase tracking-tight">
+                <h2 className="text-lg font-bold text-[#0F172A] tracking-tight">
                   Daffodil International University
                 </h2>
                 <p className="text-xs text-[#64748B] font-semibold">
                   Faculty of Science & Information Technology · {department}
                 </p>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-100 text-[#1E3A8A]">
+                  <span className="status-badge-primary text-[10px]">
                     BAETE Criterion 4 & 5
                   </span>
                   <span className="text-[11px] text-[#2563EB] font-mono">
-                    REPORT ID: {dossierData?.doc_id || 'BAETE-DIU-SWE-20261121-041'}
+                    Report ID: {dossierData?.doc_id || 'BAETE-DIU-SWE-20261121-041'}
                   </span>
                 </div>
               </div>
             </div>
 
             <div className="text-right space-y-1">
-              <span className="text-[10px] uppercase font-bold text-[#64748B] block tracking-wider">Report Cycle</span>
-              <span className="text-xs font-bold text-[#1E293B] bg-slate-100 px-2.5 py-1 rounded-lg inline-block">
+              <span className="text-xs font-medium text-[#64748B] block">Report Cycle</span>
+              <span className="text-xs font-bold text-[#0F172A] bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1 rounded-lg inline-block">
                 {term} Term
               </span>
               <span className="text-[10px] font-mono text-[#64748B] block mt-0.5">
@@ -320,20 +320,20 @@ export const AccreditationReports: React.FC = () => {
                   Satisfying Washington Accord graduate attributes through local AI matching and state workflows
                 </p>
               </div>
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                P1-P7 COMPLIANT
+              <span className="status-badge-available">
+                P1–P7 Compliant
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="font-bold text-[#1E293B]">P1 & P2: In-depth Knowledge & Conflicting Constraints</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+                <span className="font-bold text-[#0F172A]">P1 & P2: In-depth Knowledge & Conflicting Constraints</span>
                 <p className="text-[#64748B] text-[11px]">
                   Sub-18ms local ONNX sentence embeddings on CPU with $0.00 cloud operational cost while preserving 90%+ matching precision.
                 </p>
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="font-bold text-[#1E293B]">P3 & P7: Depth of Analysis & Interdependence</span>
+              <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+                <span className="font-bold text-[#0F172A]">P3 & P7: Depth of Analysis & Interdependence</span>
                 <p className="text-[#64748B] text-[11px]">
                   Multi-objective linear SVM dynamic re-ranking with SHAP explainability linked to recursive Merkle block verification.
                 </p>
@@ -350,9 +350,9 @@ export const AccreditationReports: React.FC = () => {
               <span className="text-[11px] text-[#64748B] font-mono">SQLite Live Sync</span>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0]">
+            <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#F8FAFC] font-semibold text-[#334155] border-b border-[#E2E8F0]">
+                <thead className="bg-[#F8FAFC] font-semibold text-[#475569] border-b border-[#E2E8F0]">
                   <tr>
                     <th className="p-3">Faculty Member</th>
                     <th className="p-3">Academic Tier</th>
@@ -366,8 +366,8 @@ export const AccreditationReports: React.FC = () => {
                     const isMax = row.status === 'Quota Maxed';
                     const isNear = row.status === 'Nearing Cap';
                     return (
-                      <tr key={idx} className="hover:bg-[#F8FAFC]/60 transition-colors">
-                        <td className="p-3 font-bold text-[#1E293B]">
+                      <tr key={idx} className="hover:bg-[#F8FAFC] transition-colors">
+                        <td className="p-3 font-semibold text-[#0F172A]">
                           {row.name}
                           <span className="block text-[10px] text-[#64748B] font-normal">{row.title}</span>
                         </td>
@@ -378,13 +378,13 @@ export const AccreditationReports: React.FC = () => {
                         <td className="p-3 font-mono text-[#64748B]">{row.students} Students</td>
                         <td className="p-3">
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                            className={
                               isMax
-                                ? 'bg-rose-100 text-rose-700'
+                                ? 'status-badge-danger'
                                 : isNear
-                                ? 'bg-amber-100 text-amber-700'
-                                : 'bg-emerald-100 text-emerald-800'
-                            }`}
+                                ? 'status-badge-warning'
+                                : 'status-badge-available'
+                            }
                           >
                             {row.status}
                           </span>
@@ -399,7 +399,7 @@ export const AccreditationReports: React.FC = () => {
 
           {/* Allocation Velocity Chart */}
           <div className="space-y-2">
-            <span className="text-xs font-bold text-[#334155] uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-[#475569] block">
               Supervisory Student Distribution by Faculty
             </span>
             <div className="h-44 w-full">
@@ -417,7 +417,7 @@ export const AccreditationReports: React.FC = () => {
                       color: '#334155',
                     }}
                   />
-                  <Bar dataKey="students" fill="#3B82F6" radius={[6, 6, 0, 0]} name="Supervised Students" />
+                  <Bar dataKey="students" fill="#2563EB" radius={[6, 6, 0, 0]} name="Supervised Students" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -426,15 +426,15 @@ export const AccreditationReports: React.FC = () => {
           {/* Merkle Audit Trail Blocks Snippet */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#334155] uppercase tracking-wider block">
+              <span className="text-xs font-semibold text-[#475569] block">
                 Cryptographic Audit Block Verification (SHA-256 Ledger)
               </span>
-              <span className="text-[10px] text-emerald-700 font-semibold flex items-center gap-1">
+              <span className="text-[11px] text-[#059669] font-semibold flex items-center gap-1">
                 <CheckCircle2 size={12} />
                 0 Backdated or Modified Records
               </span>
             </div>
-            <div className="p-3.5 rounded-2xl bg-[#0F172A] text-slate-200 text-xs font-mono space-y-1.5 overflow-x-auto">
+            <div className="p-3.5 rounded-xl bg-[#0F172A] text-slate-200 text-xs font-mono space-y-1.5 overflow-x-auto">
               {(dossierData?.audit_blocks || []).slice(0, 3).map((b: any, i: number) => (
                 <div key={i} className="flex items-center gap-3 text-[11px] border-b border-slate-800 pb-1">
                   <span className="text-blue-400 font-bold">#{b.block_index}</span>

@@ -135,25 +135,25 @@ interface VariationProps {
    ========================================================================= */
 export function Variation1Minimal({ student, daysLeft, targetDate }: VariationProps) {
   return (
-    <div className="bg-white border border-[#CBD5E1] shadow-sm rounded-2xl p-5 md:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+    <div className="bg-white border border-[#E2E8F0] shadow-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
       {/* Profile */}
       <div className="flex items-center gap-4">
-        <div className="w-13 h-13 rounded-2xl bg-[#DDE8FA] border border-[#4D90F0]/30 flex items-center justify-center text-lg font-bold text-[#1E3A8A] shrink-0">
+        <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-base font-bold text-[#1D4ED8] shrink-0">
           {student.name?.slice(0, 2).toUpperCase() ?? 'AZ'}
         </div>
         <div className="space-y-1">
-          <span className="text-xs font-semibold text-[#334155] bg-[#DDE8FA] px-2.5 py-0.5 rounded-full border border-[#93C5FD]">
-            Student Lead · {student.batch}
+          <span className="inline-block text-xs font-medium text-[#1D4ED8] bg-[#EFF6FF] px-2.5 py-0.5 rounded-full border border-[#BFDBFE]">
+            Student Lead · Batch {student.batch}
           </span>
-          <h1 className="text-xl font-bold text-[#0F172A] tracking-tight">
+          <h1 className="text-xl font-semibold text-[#0F172A] tracking-tight">
             Welcome back, {student.name}
           </h1>
-          <div className="flex items-center gap-2 flex-wrap text-xs text-[#334155]">
-            <span className="font-mono font-semibold">{student.studentId}</span>
-            <span className="text-[#94A3B8]">·</span>
+          <div className="flex items-center gap-2 flex-wrap text-xs text-[#475569]">
+            <span className="font-mono font-medium">{student.studentId}</span>
+            <span className="text-[#CBD5E1]">·</span>
             <span>Section {student.section}</span>
-            <span className="text-[#94A3B8]">·</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#BBFBDE] text-[#065F46] border border-[#6EE7B7] font-semibold">
+            <span className="text-[#CBD5E1]">·</span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] font-medium">
               <ShieldCheck size={12} className="text-[#059669]" />
               BAETE Eligible
             </span>
@@ -162,14 +162,14 @@ export function Variation1Minimal({ student, daysLeft, targetDate }: VariationPr
       </div>
 
       {/* Countdown */}
-      <div className="flex items-center gap-3 bg-[#EDF2FB] border border-[#CBD5E1] rounded-xl p-3 px-4 shrink-0 self-start lg:self-auto">
-        <div className="w-9 h-9 rounded-xl bg-[#4D90F0] text-white flex items-center justify-center shrink-0">
+      <div className="flex items-center gap-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3 px-4 shrink-0 self-start lg:self-auto">
+        <div className="w-9 h-9 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shrink-0">
           <Clock size={17} />
         </div>
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#334155] block">Defense</span>
-          <span className="text-base font-black text-[#0F172A] block leading-tight">{daysLeft} Days</span>
-          <span className="text-xs font-medium text-[#059669] block mt-0.5">Dec 20, 2026</span>
+          <span className="text-xs font-medium text-[#64748B] block">Defense Target</span>
+          <span className="text-base font-bold text-[#0F172A] block leading-tight">{daysLeft} Days</span>
+          <span className="text-xs font-medium text-[#059669] block mt-0.5">{targetDate}</span>
         </div>
       </div>
     </div>

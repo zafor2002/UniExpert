@@ -53,27 +53,25 @@ export const ResearchPortfolio: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-24">
+    <div className="max-w-6xl mx-auto space-y-6 pb-16">
       {/* Top Banner */}
-      <div className="card p-6 md:p-8 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-[#EAF2FF] text-[#1E293B] border border-[#8AB4F8]/50">
+          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+            <span className="status-badge-primary">
               Scholar Registry
             </span>
-            <span className="text-xs text-[#64748B]">· Automated Semantic Indexer</span>
+            <span className="text-xs text-[#64748B]">Automated Semantic Indexer</span>
           </div>
-          <h1 className="text-xl font-bold text-[#1E293B]">Research Portfolio & Academic Profile</h1>
+          <h1 className="text-xl font-semibold text-[#0F172A]">Research Portfolio & Academic Profile</h1>
           <p className="text-xs text-[#64748B] mt-0.5">
-            Synchronizes publications with Qdrant vector database for problem statement semantic matching
+            Synchronizes publications with Qdrant vector database for problem statement matching
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="text-right bg-[#F4F8FF] p-3.5 rounded-2xl border border-[#E2E8F0]">
-            <span className="text-[10px] text-[#64748B] uppercase font-bold block">Current Metrics</span>
-            <span className="text-base font-bold text-[#1E293B]">18 Papers · h-index 7 · 213 Citations</span>
-          </div>
+        <div className="bg-[#F8FAFC] px-4 py-3 rounded-xl border border-[#E2E8F0] shrink-0">
+          <span className="text-[11px] text-[#64748B] font-medium block">Current Metrics</span>
+          <span className="text-sm font-bold text-[#0F172A]">18 Papers · h-index 7 · 213 Citations</span>
         </div>
       </div>
 
@@ -81,9 +79,9 @@ export const ResearchPortfolio: React.FC = () => {
         {/* Left Column: Sync Controls & Tier Progression */}
         <div className="space-y-6">
           {/* ORCID & Scholar Sync Card */}
-          <div className="card p-6 space-y-4">
-            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <RefreshCw size={18} className="text-primary-600" />
+          <div className="card p-5 sm:p-6 space-y-4 bg-white border border-[#E2E8F0] rounded-2xl">
+            <h2 className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
+              <RefreshCw size={17} className="text-[#2563EB]" />
               External Scholar Sync
             </h2>
 
@@ -110,21 +108,21 @@ export const ResearchPortfolio: React.FC = () => {
 
               {/* Sync Progress Status */}
               {syncState !== 'idle' && syncState !== 'failed' && (
-                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700 space-y-2">
+                <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-700 dark:text-slate-300 capitalize">
+                    <span className="font-semibold text-[#0F172A] capitalize">
                       Status: {syncState}...
                     </span>
                     {syncState === 'indexed' ? (
-                      <CheckCircle2 size={16} className="text-accent-600" />
+                      <CheckCircle2 size={16} className="text-[#059669]" />
                     ) : (
-                      <RefreshCw size={14} className="text-primary-600 animate-spin" />
+                      <RefreshCw size={14} className="text-[#2563EB] animate-spin" />
                     )}
                   </div>
 
-                  <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-[#E2E8F0] h-1.5 rounded-full overflow-hidden">
                     <div
-                      className="bg-primary-600 h-full transition-all duration-300"
+                      className="bg-[#2563EB] h-full transition-all duration-300"
                       style={{
                         width:
                           syncState === 'queued'
@@ -137,9 +135,9 @@ export const ResearchPortfolio: React.FC = () => {
                       }}
                     />
                   </div>
-                  <span className="text-[10px] text-slate-400 block font-mono">
+                  <span className="text-[11px] text-[#64748B] block font-mono">
                     {syncState === 'queued' && 'Queued in background task worker...'}
-                    {syncState === 'fetching' && 'Connecting to Google Scholar scraping proxy...'}
+                    {syncState === 'fetching' && 'Connecting to Google Scholar sync proxy...'}
                     {syncState === 'parsing' && 'Extracting publication abstracts & BibTeX tags...'}
                     {syncState === 'indexed' && 'Vectorized & indexed in Qdrant successfully.'}
                   </span>
@@ -148,12 +146,12 @@ export const ResearchPortfolio: React.FC = () => {
 
               {/* Sync Failure State with CSV Upload */}
               {syncState === 'failed' && (
-                <div className="p-4 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 space-y-3">
+                <div className="p-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA] space-y-3">
                   <div className="flex items-start gap-2">
-                    <AlertCircle size={16} className="text-red-600 shrink-0 mt-0.5" />
-                    <div className="text-xs text-red-900 dark:text-red-200">
-                      <span className="font-bold block">Scholar Sync Failure</span>
-                      External citation gateway timed out. Please retry or supply a BibTeX/CSV publication export.
+                    <AlertCircle size={16} className="text-[#DC2626] shrink-0 mt-0.5" />
+                    <div className="text-xs text-[#991B1B]">
+                      <span className="font-semibold block">Scholar Sync Failure</span>
+                      External citation gateway timed out. Retry or upload a BibTeX/CSV export.
                     </div>
                   </div>
 
@@ -176,7 +174,7 @@ export const ResearchPortfolio: React.FC = () => {
                 <button
                   type="button"
                   onClick={simulateFailure}
-                  className="btn-secondary text-xs py-2 px-2.5 text-slate-500"
+                  className="btn-secondary text-xs py-2 px-2.5 text-[#64748B]"
                   title="Simulate network failure"
                 >
                   Simulate Error
@@ -185,66 +183,65 @@ export const ResearchPortfolio: React.FC = () => {
             </div>
           </div>
 
-          {/* Credential Tier Progression Card (Screen 21) */}
-          <div className="card p-6 space-y-4 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
+          {/* Credential Tier Progression Card */}
+          <div className="card p-5 sm:p-6 space-y-4 bg-white border border-[#E2E8F0] rounded-2xl">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-[#1E293B] flex items-center gap-2">
-                <Award size={18} className="text-[#8AB4F8]" />
-                Faculty Credential Tier
+              <h2 className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
+                <Award size={17} className="text-[#2563EB]" />
+                Credential Tier
               </h2>
-              <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-[#EAF2FF] text-[#1E293B] border border-[#8AB4F8]/40">
+              <span className="status-badge-primary">
                 Tier 2 Active
               </span>
             </div>
 
             <p className="text-xs text-[#64748B]">
-              Departmental tier determines ranking weight $w_4$ and supervisory delegation limits
+              Departmental tier determines ranking weight w<sub>4</sub> and supervisory delegation limits
             </p>
 
-            {/* Tier Steps */}
-            <div className="space-y-3 pt-1">
+            <div className="space-y-2.5 pt-1">
               {/* Tier 1 */}
-              <div className="p-3.5 rounded-2xl border border-[#A7E8D0] bg-[#A7E8D0]/15 flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-[#A7E8D0] text-[#1E293B] flex items-center justify-center shrink-0 mt-0.5">
-                  <Check size={14} />
+              <div className="p-3.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5]/60 flex items-start gap-3">
+                <div className="w-6 h-6 rounded-full bg-[#059669] text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <Check size={13} />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#1E293B]">Tier 1: Associate Faculty</span>
-                    <span className="text-[10px] text-emerald-800 font-bold bg-[#A7E8D0]/40 px-2 py-0.2 rounded-full">Cleared</span>
+                    <span className="text-xs font-semibold text-[#0F172A]">Tier 1: Associate Faculty</span>
+                    <span className="status-badge-available text-[11px]">Cleared</span>
                   </div>
                   <p className="text-[11px] text-[#64748B] mt-0.5">≥ 5 Publications · M.Sc. or Ph.D. enrolled</p>
                 </div>
               </div>
 
-              {/* Tier 2 (Current) */}
-              <div className="p-3.5 rounded-2xl border-2 border-[#8AB4F8] bg-[#EAF2FF] flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-[#8AB4F8] text-[#1E293B] flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
+              {/* Tier 2 */}
+              <div className="p-3.5 rounded-xl border border-[#2563EB] bg-[#EFF6FF] flex items-start gap-3">
+                <div className="w-6 h-6 rounded-full bg-[#2563EB] text-white flex items-center justify-center shrink-0 mt-0.5 font-semibold text-xs">
                   2
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#1E293B]">Tier 2: Senior Researcher</span>
-                    <span className="text-[10px] font-bold text-[#1E293B] bg-white px-2 py-0.2 rounded-full border border-[#8AB4F8]/40">CURRENT</span>
+                    <span className="text-xs font-semibold text-[#0F172A]">Tier 2: Senior Researcher</span>
+                    <span className="status-badge-primary text-[11px]">Current</span>
                   </div>
-                  <p className="text-[11px] text-[#334155] mt-0.5">
+                  <p className="text-[11px] text-[#475569] mt-0.5">
                     ≥ 15 Publications · h-index ≥ 6 · Ph.D. Completed
                   </p>
                 </div>
               </div>
 
-              {/* Tier 3 (Locked) */}
-              <div className="p-3.5 rounded-2xl border border-[#E2E8F0] bg-[#F4F8FF] opacity-75 flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-slate-200 text-[#64748B] flex items-center justify-center shrink-0 mt-0.5">
+              {/* Tier 3 */}
+              <div className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] opacity-80 flex items-start gap-3">
+                <div className="w-6 h-6 rounded-full bg-[#E2E8F0] text-[#64748B] flex items-center justify-center shrink-0 mt-0.5">
                   <Lock size={12} />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#64748B]">Tier 3: Distinguished Chair</span>
-                    <span className="text-[10px] text-[#64748B]">Locked</span>
+                    <span className="text-xs font-semibold text-[#475569]">Tier 3: Distinguished Chair</span>
+                    <span className="text-[11px] text-[#64748B]">Locked</span>
                   </div>
                   <p className="text-[11px] text-[#64748B] mt-0.5">
-                    ≥ 25 Publications · h-index ≥ 12 · IEEE/ACM Senior Member (Requires 7 more publications)
+                    ≥ 25 Publications · h-index ≥ 12 · IEEE/ACM Senior Member
                   </p>
                 </div>
               </div>
@@ -254,49 +251,50 @@ export const ResearchPortfolio: React.FC = () => {
 
         {/* Right Column (2 spans): Indexed Publications List */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="card p-6 md:p-8 space-y-4 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
-            <div className="flex items-center justify-between">
+          <div className="card p-5 sm:p-6 space-y-4 bg-white border border-[#E2E8F0] rounded-2xl">
+            <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
-                <h2 className="text-base font-bold text-[#1E293B] flex items-center gap-2">
-                  <BookOpen size={18} className="text-[#8AB4F8]" />
+                <h2 className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
+                  <BookOpen size={17} className="text-[#2563EB]" />
                   Indexed Academic Publications ({publications.length})
                 </h2>
                 <p className="text-xs text-[#64748B]">
-                  Dense semantic embeddings generated using FastEmbed / Qdrant HNSW
+                  Dense semantic embeddings indexed using FastEmbed / Qdrant HNSW
                 </p>
               </div>
-              <span className="text-xs font-mono text-[#64748B]">Sort: Citation Count (Desc)</span>
+              <span className="text-xs font-mono text-[#64748B]">Sort: Citations (Desc)</span>
             </div>
 
             <div className="space-y-3">
               {publications.map((pub, idx) => (
                 <div
                   key={pub.id}
-                  className="p-4 rounded-2xl border border-[#E2E8F0] bg-[#F4F8FF] hover:border-[#8AB4F8]/50 transition-all space-y-2"
+                  className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#BFDBFE] transition-colors space-y-2"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <h3 className="text-xs font-bold text-[#1E293B]">
+                      <h3 className="text-xs font-semibold text-[#0F172A]">
                         {idx + 1}. {pub.title}
                       </h3>
                       <p className="text-[11px] text-[#64748B] mt-0.5 font-medium">
                         {pub.venue} · <span className="font-mono">{pub.year}</span>
                       </p>
                     </div>
-                    <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#EAF2FF] text-[#1E293B] shrink-0 border border-[#8AB4F8]/40">
+                    <span className="status-badge-primary font-mono shrink-0">
                       {pub.citations} Citations
                     </span>
                   </div>
 
-                  <p className="text-xs text-[#64748B] italic line-clamp-2">
+                  <p className="text-xs text-[#475569] line-clamp-2">
                     "{pub.abstract || 'Demonstrated TinyML optimization on Cortex-M4 with real-time BLE latency constraints.'}"
                   </p>
 
                   <div className="flex items-center justify-between text-[11px] text-[#64748B] pt-1">
-                    <span className="font-mono text-[10px]">DOI: 10.1109/TBME.2024.94021</span>
+                    <span className="font-mono">DOI: 10.1109/TBME.2024.94021</span>
                     <a
                       href="#scholar"
-                      className="text-[#1E293B] font-semibold hover:underline flex items-center gap-1"
+                      onClick={(e) => { e.preventDefault(); toast('Opening external Scholar record'); }}
+                      className="text-[#2563EB] font-medium hover:underline flex items-center gap-1"
                     >
                       View on Scholar <ExternalLink size={11} />
                     </a>

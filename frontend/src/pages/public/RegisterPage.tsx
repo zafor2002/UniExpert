@@ -1,21 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useApp } from '../../context/AppContext';
 import {
   GraduationCap, BookOpen, Briefcase, LayoutDashboard, Shield, Eye,
-  Lock, Mail, User, ChevronDown, Sparkles
+  Lock, Mail, User, ChevronDown
 } from 'lucide-react';
 import { api } from '../../api/client';
 import toast from 'react-hot-toast';
-
-const roleDashboards: Record<string, string> = {
-  student: '/student/dashboard',
-  faculty: '/faculty/dashboard',
-  mentor: '/mentor/dashboard',
-  coordinator: '/coordinator/dashboard',
-  admin: '/admin/taxonomy',
-  auditor: '/auditor/trail',
-};
+import AuthShell from '../../components/shared/AuthShell';
 
 type RoleKey = 'student' | 'faculty' | 'mentor' | 'coordinator' | 'admin' | 'auditor';
 
@@ -46,16 +37,14 @@ function getPasswordStrength(pwd: string): { level: number; label: string; color
   if (/[A-Z]/.test(pwd) && /[0-9]/.test(pwd)) score++;
   if (/[^A-Za-z0-9]/.test(pwd)) score++;
 
-  if (score <= 1) return { level: 1, label: 'Weak', color: 'bg-[#FECACA]' };
-  if (score === 2) return { level: 2, label: 'Fair', color: 'bg-[#FDE68A]' };
-  if (score === 3) return { level: 3, label: 'Strong', color: 'bg-[#8AB4F8]' };
-  return { level: 4, label: 'Very Strong', color: 'bg-[#A7E8D0]' };
+  if (score <= 1) return { level: 1, label: 'Weak', color: 'bg-[#FCA5A5]' };
+  if (score === 2) return { level: 2, label: 'Fair', color: 'bg-[#FCD34D]' };
+  if (score === 3) return { level: 3, label: 'Strong', color: 'bg-[#3B82F6]' };
+  return { level: 4, label: 'Very Strong', color: 'bg-[#10B981]' };
 }
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const { isAuthenticated, currentRole } = useApp();
-  const dashboardPath = roleDashboards[currentRole] || '/student/dashboard';
 
   const [selectedRole, setSelectedRole] = useState<RoleKey | null>(null);
   const [fullName, setFullName] = useState('');
@@ -136,192 +125,175 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F8FF] text-[#334155] flex flex-col items-center justify-center px-4 py-16">
-      {/* Brand header */}
-      <div className="text-center mb-8">
-        <div 
-          onClick={() => navigate(isAuthenticated ? dashboardPath : '/')} 
-          className="inline-flex items-center gap-2.5 cursor-pointer mb-2 hover:opacity-90 transition-opacity"
-          title="UniExpert Home"
-        >
-          <div className="w-10 h-10 rounded-2xl bg-[#EAF2FF] border border-[#D5E5FD] flex items-center justify-center text-[#3B75DE] shadow-sm">
-            <Sparkles size={20} />
-          </div>
-          <span className="text-2xl font-bold text-[#1E293B] tracking-tight">
-            Uni<span className="text-[#3B75DE]">Expert</span>
-          </span>
-        </div>
-        <p className="text-xs text-[#64748B]">Create your institutional academic research account</p>
+    <AuthShell
+      subtitle="Create your institutional academic research account"
+      maxWidthClass="max-w-2xl"
+    >
+      <div className="mb-6">
+        <h1 className="text-xl font-semibold text-[#0F172A]">Register New Account</h1>
+        <p className="text-xs text-[#64748B] mt-1">Daffodil International University — Fall 2026 Term</p>
       </div>
 
-      <div className="w-full max-w-2xl bg-white rounded-3xl shadow-card border border-[#E2E8F0] p-8 sm:p-10">
-        <div className="mb-8">
-          <h1 className="text-xl font-bold text-[#1E293B]">Register New Account</h1>
-          <p className="text-xs text-[#64748B] mt-1">Daffodil International University · Fall 2026 Term</p>
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Role selector */}
+        <div>
+          <label className="label">1. Select Institutional Role</label>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            {ROLES.map((r) => {
+              const isSelected = selectedRole === r.key;
+              return (
+                <button
+                  key={r.key}
+                  type="button"
+                  onClick={() => setSelectedRole(r.key)}
+                  className={`flex flex-col items-center gap-1.5 p-3.5 rounded-xl border transition-all text-center ${
+                    isSelected
+                      ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
+                      : 'border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white hover:border-[#CBD5E1] text-[#475569]'
+                  }`}
+                >
+                  <span className={isSelected ? 'text-[#2563EB]' : 'text-[#64748B]'}>{r.icon}</span>
+                  <span className="text-xs font-semibold">{r.label}</span>
+                  <span className="text-[11px] text-[#64748B] leading-tight">{r.desc}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Role selector */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Full name */}
           <div>
-            <label className="label">1. Select Institutional Role</label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              {ROLES.map((r) => {
-                const isSelected = selectedRole === r.key;
-                return (
-                  <button
-                    key={r.key}
-                    type="button"
-                    onClick={() => setSelectedRole(r.key)}
-                    className={`flex flex-col items-center gap-2 p-3.5 rounded-2xl border transition-all text-center cursor-pointer ${
-                      isSelected
-                        ? 'border-[#8AB4F8] bg-[#EAF2FF] text-[#1E3A8A] font-semibold shadow-sm'
-                        : 'border-[#E2E8F0] bg-[#F4F8FF]/60 hover:bg-[#F4F8FF] text-[#64748B]'
-                    }`}
-                  >
-                    <span className={isSelected ? 'text-[#3B75DE]' : 'text-[#94A3B8]'}>{r.icon}</span>
-                    <span className="text-xs font-semibold">{r.label}</span>
-                    <span className="text-[10px] text-[#94A3B8] leading-tight">{r.desc}</span>
-                  </button>
-                );
-              })}
+            <label className="label">Full Name</label>
+            <div className="relative">
+              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+              <input
+                type="text"
+                className="input pl-10"
+                placeholder="e.g. Abu Zafor"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                required
+              />
             </div>
           </div>
 
+          {/* Department */}
+          <div>
+            <label className="label">Academic Department</label>
+            <div className="relative">
+              <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8] pointer-events-none" />
+              <select
+                className="input appearance-none pr-10"
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+                required
+              >
+                <option value="">Select department…</option>
+                {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Email */}
+        <div>
+          <label className="label">Institutional Email (.edu.bd domain)</label>
+          <div className="relative">
+            <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+            <input
+              type="email"
+              className={`input pl-10 ${emailError ? 'border-red-400 focus:ring-red-400' : ''}`}
+              placeholder="e.g. studentname@diu.edu.bd"
+              value={email}
+              onChange={(e) => validateEmail(e.target.value)}
+              required
+            />
+          </div>
+          {emailError && <p className="text-xs text-[#DC2626] mt-1 font-medium">{emailError}</p>}
+        </div>
+
+        {/* Password with strength meter */}
+        <div className="space-y-2">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Full name */}
             <div>
-              <label className="label">Full Name</label>
+              <label className="label">Password</label>
               <div className="relative">
-                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
                 <input
-                  type="text"
-                  className="input pl-10"
-                  placeholder="e.g. Abu Zafor"
-                  value={fullName}
-                  onChange={e => setFullName(e.target.value)}
+                  type={showPassword ? 'text' : 'password'}
+                  className="input pl-10 pr-10"
+                  placeholder="Min. 8 characters"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((p) => !p)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#334155]"
+                  aria-label="Toggle password visibility"
+                >
+                  <Eye size={16} />
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="label">Confirm Password</label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  className="input pl-10 pr-10"
+                  placeholder="Repeat password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                   required
                 />
               </div>
             </div>
+          </div>
 
-            {/* Department */}
-            <div>
-              <label className="label">Academic Department</label>
-              <div className="relative">
-                <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8] pointer-events-none" />
-                <select
-                  className="input appearance-none pr-10"
-                  value={department}
-                  onChange={e => setDepartment(e.target.value)}
-                  required
-                >
-                  <option value="">Select department…</option>
-                  {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
-                </select>
+          {password.length > 0 && (
+            <div className="space-y-1.5 pt-1">
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-[#64748B]">Password Strength</span>
+                <span className="font-medium text-[#0F172A]">{strength.label}</span>
               </div>
-            </div>
-          </div>
-
-          {/* Email */}
-          <div>
-            <label className="label">Institutional Email (.edu.bd domain check)</label>
-            <div className="relative">
-              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
-              <input
-                type="email"
-                className={`input pl-10 ${emailError ? 'border-red-400 focus:ring-red-400' : ''}`}
-                placeholder="e.g. studentname@diu.edu.bd"
-                value={email}
-                onChange={e => validateEmail(e.target.value)}
-                required
-              />
-            </div>
-            {emailError && <p className="text-xs text-rose-600 mt-1 font-medium">{emailError}</p>}
-          </div>
-
-          {/* Password with strength meter */}
-          <div className="space-y-2">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="label">Password</label>
-                <div className="relative">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    className="input pl-10 pr-10"
-                    placeholder="Min. 8 characters"
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
-                    required
+              <div className="h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden flex gap-1">
+                {[1, 2, 3, 4].map((idx) => (
+                  <div
+                    key={idx}
+                    className={`h-full flex-1 transition-all rounded-full ${
+                      strength.level >= idx ? strength.color : 'bg-transparent'
+                    }`}
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(p => !p)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#334155]"
-                  >
-                    <Eye size={16} />
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="label">Confirm Password</label>
-                <div className="relative">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    className="input pl-10 pr-10"
-                    placeholder="Repeat password"
-                    value={confirmPassword}
-                    onChange={e => setConfirmPassword(e.target.value)}
-                    required
-                  />
-                </div>
+                ))}
               </div>
             </div>
-
-            {/* Strength meter in pastel */}
-            {password.length > 0 && (
-              <div className="space-y-1.5 pt-1">
-                <div className="flex justify-between items-center text-[11px]">
-                  <span className="text-[#64748B]">Password Strength:</span>
-                  <span className="font-semibold text-[#1E293B]">{strength.label}</span>
-                </div>
-                <div className="h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden flex gap-1">
-                  {[1, 2, 3, 4].map(idx => (
-                    <div
-                      key={idx}
-                      className={`h-full flex-1 transition-all rounded-full ${
-                        strength.level >= idx ? strength.color : 'bg-transparent'
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Privacy note */}
-          <div className="p-3.5 rounded-2xl bg-[#F4F8FF] border border-[#E2E8F0] text-xs text-[#64748B] leading-relaxed">
-            Proposals and institutional telemetry remain private until officially dispatched into the FSM queue.
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn-primary w-full py-3 text-xs font-bold uppercase tracking-wider"
-          >
-            {loading ? 'Submitting Registration...' : 'Create Account & Verify Email'}
-          </button>
-        </form>
-
-        <div className="mt-6 text-center text-xs text-[#64748B]">
-          Already have an institutional account?{' '}
-          <Link to="/login" className="text-[#3B75DE] font-semibold hover:underline">
-            Sign In
-          </Link>
+          )}
         </div>
+
+        <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#64748B] leading-relaxed">
+          Proposals and institutional telemetry remain private until officially dispatched into the review queue.
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="btn-primary w-full py-2.5 text-sm font-medium"
+        >
+          {loading ? 'Submitting Registration...' : 'Create Account & Verify Email'}
+        </button>
+      </form>
+
+      <div className="mt-6 text-center text-xs text-[#64748B]">
+        Already have an institutional account?{' '}
+        <Link to="/login" className="text-[#2563EB] font-medium hover:underline">
+          Sign In
+        </Link>
       </div>
-    </div>
+    </AuthShell>
   );
 }

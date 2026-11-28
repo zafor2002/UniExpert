@@ -31,21 +31,21 @@ export const SystemHealth: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-24">
       {/* Top Header */}
-      <div className="card p-6 md:p-8 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="card p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-xs px-3 py-1 rounded-full font-semibold bg-[#A7E8D0]/30 text-[#0F766E] border border-[#A7E8D0]/60">
+            <span className="status-badge-available">
               Cluster Operational
             </span>
             <span className="text-xs text-[#64748B]">· Telemetry & Infrastructure Health</span>
           </div>
-          <h1 className="text-xl md:text-2xl font-bold text-[#334155]">System Health & Vector Engine Diagnostics</h1>
+          <h1 className="text-xl md:text-2xl font-bold text-[#0F172A]">System Health & Vector Engine Diagnostics</h1>
           <p className="text-xs text-[#64748B] mt-1">
             Real-time monitoring of Qdrant HNSW vector search, FastAPI gateway, and Celery NLP queues
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-mono bg-[#EAF2FF] border border-[#8AB4F8]/30 text-[#2563EB] px-3.5 py-2 rounded-2xl font-semibold">
+        <div className="flex items-center gap-2 text-xs font-mono bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] px-3.5 py-2 rounded-xl font-semibold">
           <Activity size={14} className="text-[#2563EB] animate-pulse" />
           <span>All 4 Pods Nominal</span>
         </div>
@@ -54,17 +54,17 @@ export const SystemHealth: React.FC = () => {
       {/* 4 Telemetry Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {/* Card 1: Uptime */}
-        <div className="card p-5 bg-white border border-[#E2E8F0] rounded-2xl shadow-sm space-y-1">
-          <span className="text-[10px] text-[#64748B] uppercase font-bold tracking-wider block">Cluster Availability</span>
-          <span className="text-2xl font-extrabold text-[#0F766E] block">
+        <div className="card p-5 space-y-1">
+          <span className="text-xs font-medium text-[#64748B] block">Cluster Availability</span>
+          <span className="text-2xl font-extrabold text-[#059669] block">
             {mockSystemHealth.uptime}%
           </span>
           <span className="text-[11px] text-[#64748B] mt-1 block">Target: 99.50% SLA</span>
         </div>
 
         {/* Card 2: Latency */}
-        <div className="card p-5 bg-white border border-[#E2E8F0] rounded-2xl shadow-sm space-y-1">
-          <span className="text-[10px] text-[#64748B] uppercase font-bold tracking-wider block">Qdrant p95 Latency</span>
+        <div className="card p-5 space-y-1">
+          <span className="text-xs font-medium text-[#64748B] block">Qdrant p95 Latency</span>
           <span className="text-2xl font-extrabold text-[#2563EB] block">
             {mockSystemHealth.qdrantLatency} ms
           </span>
@@ -72,34 +72,34 @@ export const SystemHealth: React.FC = () => {
         </div>
 
         {/* Card 3: Queue Depth */}
-        <div className="card p-5 bg-white border border-[#E2E8F0] rounded-2xl shadow-sm space-y-1">
-          <span className="text-[10px] text-[#64748B] uppercase font-bold tracking-wider block">NLP Queue Depth</span>
-          <span className="text-2xl font-extrabold text-[#334155] block">
+        <div className="card p-5 space-y-1">
+          <span className="text-xs font-medium text-[#64748B] block">NLP Queue Depth</span>
+          <span className="text-2xl font-extrabold text-[#0F172A] block">
             {mockSystemHealth.queueDepth} Jobs
           </span>
-          <span className="text-[11px] text-[#0F766E] font-medium mt-1 block">Zero Backlog Spill</span>
+          <span className="text-[11px] text-[#059669] font-medium mt-1 block">Zero Backlog Spill</span>
         </div>
 
         {/* Card 4: Last Backup */}
-        <div className="card p-5 bg-white border border-[#E2E8F0] rounded-2xl shadow-sm space-y-1">
-          <span className="text-[10px] text-[#64748B] uppercase font-bold tracking-wider block">Snapshot Backup</span>
-          <span className="text-base font-bold text-[#334155] mt-1 block">
+        <div className="card p-5 space-y-1">
+          <span className="text-xs font-medium text-[#64748B] block">Snapshot Backup</span>
+          <span className="text-lg font-bold text-[#0F172A] mt-1 block">
             3 Hours Ago
           </span>
-          <span className="text-[11px] text-[#0F766E] font-medium mt-1 block">SHA-256 Verified</span>
+          <span className="text-[11px] text-[#059669] font-medium mt-1 block">SHA-256 Verified</span>
         </div>
       </div>
 
       {/* Latency History Chart */}
-      <div className="card p-6 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl space-y-4">
+      <div className="card p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-bold text-[#334155]">
+            <h2 className="text-base font-bold text-[#0F172A]">
               Vector Retrieval p95 Latency (24h Trend)
             </h2>
             <p className="text-xs text-[#64748B]">FastEmbed 384-dimensional dense semantic query response time</p>
           </div>
-          <span className="text-xs font-mono font-bold text-[#2563EB] bg-[#EAF2FF] px-2.5 py-1 rounded-lg">Avg: 38ms</span>
+          <span className="status-badge-primary font-mono">Avg: 38ms</span>
         </div>
 
         <div className="h-56 w-full">
@@ -117,17 +117,17 @@ export const SystemHealth: React.FC = () => {
                   color: '#334155',
                 }}
               />
-              <Line type="monotone" dataKey="ms" stroke="#8AB4F8" strokeWidth={3} dot={{ r: 3, fill: '#2563EB' }} />
+              <Line type="monotone" dataKey="ms" stroke="#2563EB" strokeWidth={2.5} dot={{ r: 3, fill: '#2563EB' }} />
             </LineChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {/* NLP Fallback Event Log Table */}
-      <div className="card p-6 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl space-y-4">
+      <div className="card p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-[#334155] flex items-center gap-2">
-            <AlertTriangle size={18} className="text-amber-500" />
+          <h2 className="text-base font-bold text-[#0F172A] flex items-center gap-2">
+            <AlertTriangle size={18} className="text-[#D97706]" />
             NLP Fallback Event Log (BM25 Fallbacks)
           </h2>
           <span className="text-xs text-[#64748B] font-mono">2 Logged Incidents</span>
@@ -136,7 +136,7 @@ export const SystemHealth: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F4F8FF]/80 text-[#64748B] uppercase font-mono">
+              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] font-semibold">
                 <th className="p-3">Timestamp</th>
                 <th className="p-3">Trigger Query / Event</th>
                 <th className="p-3">Degradation Cause</th>
@@ -145,19 +145,19 @@ export const SystemHealth: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0]">
-              <tr className="hover:bg-[#F4F8FF]/40 transition-colors">
+              <tr className="hover:bg-[#F8FAFC] transition-colors">
                 <td className="p-3 font-mono text-[#64748B]">2026-11-09 14:11:02</td>
-                <td className="p-3 font-medium text-[#334155]">Single-cell RNA FASTQ Seurat Pipeline</td>
-                <td className="p-3 text-amber-600">Qdrant HNSW socket read timeout (&gt; 500ms)</td>
-                <td className="p-3 text-[#64748B]">BM25 BM25-Okapi keyword match fallback invoked</td>
-                <td className="p-3 text-[#0F766E] font-bold">Resolved (38ms)</td>
+                <td className="p-3 font-medium text-[#0F172A]">Single-cell RNA FASTQ Seurat Pipeline</td>
+                <td className="p-3 text-[#D97706]">Qdrant HNSW socket read timeout (&gt; 500ms)</td>
+                <td className="p-3 text-[#64748B]">BM25-Okapi keyword match fallback invoked</td>
+                <td className="p-3 text-[#059669] font-semibold">Resolved (38ms)</td>
               </tr>
-              <tr className="hover:bg-[#F4F8FF]/40 transition-colors">
+              <tr className="hover:bg-[#F8FAFC] transition-colors">
                 <td className="p-3 font-mono text-[#64748B]">2026-11-06 09:30:19</td>
-                <td className="p-3 font-medium text-[#334155]">FPGA Zynq CNN Quantization Inference</td>
-                <td className="p-3 text-amber-600">Vector node garbage collection pause</td>
+                <td className="p-3 font-medium text-[#0F172A]">FPGA Zynq CNN Quantization Inference</td>
+                <td className="p-3 text-[#D97706]">Vector node garbage collection pause</td>
                 <td className="p-3 text-[#64748B]">BM25 fallback served to client with warning flag</td>
-                <td className="p-3 text-[#0F766E] font-bold">Resolved (44ms)</td>
+                <td className="p-3 text-[#059669] font-semibold">Resolved (44ms)</td>
               </tr>
             </tbody>
           </table>
@@ -165,16 +165,16 @@ export const SystemHealth: React.FC = () => {
       </div>
 
       {/* MFA-Protected Admin Area */}
-      <div className="card p-6 border border-[#E2E8F0] bg-white shadow-sm rounded-3xl space-y-4">
+      <div className="card p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <Lock size={18} className="text-[#8AB4F8]" />
-          <h2 className="text-base font-bold text-[#334155]">
+          <Lock size={18} className="text-[#2563EB]" />
+          <h2 className="text-base font-bold text-[#0F172A]">
             MFA-Protected Administrative Operations
           </h2>
         </div>
 
         {!mfaUnlocked ? (
-          <form onSubmit={handleUnlockMfa} className="p-4 bg-[#F4F8FF] rounded-2xl border border-[#E2E8F0] max-w-md space-y-3">
+          <form onSubmit={handleUnlockMfa} className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] max-w-md space-y-3">
             <p className="text-xs text-[#64748B] leading-relaxed">
               Destructive cluster commands (Database Flush, Vector Store Purge, System Freeze) require hardware TOTP token re-authentication.
             </p>
@@ -184,36 +184,36 @@ export const SystemHealth: React.FC = () => {
                 placeholder="Enter 6-digit TOTP (Demo: 123456)"
                 value={totpCode}
                 onChange={(e) => setTotpCode(e.target.value)}
-                className="input text-xs font-mono border-[#E2E8F0] bg-white text-[#334155]"
+                className="input text-xs font-mono"
                 maxLength={6}
                 required
               />
-              <button type="submit" className="btn-primary text-xs shrink-0 font-semibold px-4 py-2">
+              <button type="submit" className="btn-primary text-xs shrink-0 px-4 py-2">
                 Unlock Operations
               </button>
             </div>
           </form>
         ) : (
-          <div className="p-4 bg-[#A7E8D0]/20 border border-[#A7E8D0]/60 rounded-2xl space-y-3">
-            <div className="flex items-center gap-2 text-[#0F766E] text-xs font-bold">
+          <div className="p-4 bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl space-y-3">
+            <div className="flex items-center gap-2 text-[#059669] text-xs font-bold">
               <CheckCircle2 size={16} /> Authenticated via TOTP Hardware Key
             </div>
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={() => toast.success('Vector database snapshot taken.')}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#334155] bg-white hover:bg-[#F4F8FF] border border-[#E2E8F0] transition-colors"
+                className="btn-secondary text-xs px-3.5 py-1.5"
               >
                 Snapshot Qdrant Vectors
               </button>
               <button
                 onClick={() => toast.success('Celery job queue purged.')}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#334155] bg-white hover:bg-[#F4F8FF] border border-[#E2E8F0] transition-colors"
+                className="btn-secondary text-xs px-3.5 py-1.5"
               >
                 Purge Ingest Queues
               </button>
               <button
                 onClick={() => setMfaUnlocked(false)}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#64748B] bg-white hover:bg-[#F4F8FF] border border-[#E2E8F0] transition-colors"
+                className="btn-secondary text-xs px-3.5 py-1.5 text-[#64748B]"
               >
                 Lock Session
               </button>

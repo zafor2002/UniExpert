@@ -54,8 +54,8 @@ export const RBACManagement: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-24">
       <div>
-        <h1 className="text-xl font-bold text-[#334155] flex items-center gap-2">
-          <Shield className="text-[#8AB4F8]" size={22} />
+        <h1 className="text-xl font-bold text-[#0F172A] flex items-center gap-2">
+          <Shield className="text-[#2563EB]" size={22} />
           Role-Based Access Control (RBAC) & Accounts
         </h1>
         <p className="text-xs text-[#64748B] mt-0.5">
@@ -64,7 +64,7 @@ export const RBACManagement: React.FC = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="card p-4 bg-white border border-[#E2E8F0] shadow-sm rounded-2xl flex flex-wrap items-center justify-between gap-4 text-xs">
+      <div className="card p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
         <div className="flex items-center gap-2 flex-1 max-w-md">
           <Search size={14} className="text-[#64748B]" />
           <input
@@ -72,16 +72,16 @@ export const RBACManagement: React.FC = () => {
             placeholder="Search by name, institutional email, or ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="input text-xs py-1.5 border-[#E2E8F0] bg-white text-[#334155] focus:border-[#8AB4F8]"
+            className="input text-xs py-1.5"
           />
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="font-semibold text-[#334155]">Filter Role:</span>
+          <span className="font-semibold text-[#0F172A]">Filter Role:</span>
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="input text-xs py-1 w-40 border-[#E2E8F0] bg-white text-[#334155]"
+            className="input text-xs py-1.5 w-44"
           >
             <option value="ALL">All Roles ({users.length})</option>
             <option value="student">Student</option>
@@ -95,10 +95,10 @@ export const RBACManagement: React.FC = () => {
       </div>
 
       {/* Users Table */}
-      <div className="card overflow-x-auto shadow-sm bg-white border border-[#E2E8F0] rounded-3xl">
+      <div className="card overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="border-b border-[#E2E8F0] bg-[#F4F8FF]/80 text-[#64748B] uppercase font-mono">
+            <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] font-semibold">
               <th className="p-4">User</th>
               <th className="p-4">Assigned Role</th>
               <th className="p-4">Account Status</th>
@@ -108,9 +108,9 @@ export const RBACManagement: React.FC = () => {
           </thead>
           <tbody className="divide-y divide-[#E2E8F0]">
             {filtered.map((u) => (
-              <tr key={u.id} className="hover:bg-[#F4F8FF]/50 transition-colors">
+              <tr key={u.id} className="hover:bg-[#F8FAFC] transition-colors">
                 <td className="p-4">
-                  <span className="font-bold text-[#334155] block">{u.name}</span>
+                  <span className="font-semibold text-[#0F172A] block">{u.name}</span>
                   <span className="font-mono text-[11px] text-[#64748B]">{u.email}</span>
                 </td>
 
@@ -118,7 +118,7 @@ export const RBACManagement: React.FC = () => {
                   <select
                     value={u.role}
                     onChange={(e) => handleRoleChange(u.id, e.target.value as UserRole)}
-                    className="input text-xs py-1 font-semibold capitalize border-[#E2E8F0] bg-white text-[#334155]"
+                    className="input text-xs py-1 font-medium capitalize"
                   >
                     <option value="student">Student</option>
                     <option value="faculty">Faculty</option>
@@ -131,15 +131,15 @@ export const RBACManagement: React.FC = () => {
 
                 <td className="p-4">
                   <span
-                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                    className={
                       u.status === 'active'
-                        ? 'bg-[#A7E8D0]/30 text-[#0F766E] border border-[#A7E8D0]/60'
+                        ? 'status-badge-available capitalize'
                         : u.status === 'locked'
-                        ? 'bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]'
-                        : 'bg-rose-50 text-rose-700 border border-rose-200'
-                    }`}
+                        ? 'status-badge-warning capitalize'
+                        : 'status-badge-danger capitalize'
+                    }
                   >
-                    {u.status.toUpperCase()}
+                    {u.status}
                   </span>
                 </td>
 
@@ -148,11 +148,11 @@ export const RBACManagement: React.FC = () => {
                 <td className="p-4 text-right space-x-2">
                   <button
                     onClick={() => toggleLock(u.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                    className={
                       u.status === 'locked'
-                        ? 'bg-[#8AB4F8] text-[#1E293B] hover:bg-[#72A3F6]'
-                        : 'bg-[#F4F8FF] text-[#334155] border border-[#E2E8F0] hover:bg-[#EAF2FF]'
-                    }`}
+                        ? 'btn-primary text-xs px-3 py-1.5'
+                        : 'btn-secondary text-xs px-3 py-1.5'
+                    }
                   >
                     {u.status === 'locked' ? (
                       <>

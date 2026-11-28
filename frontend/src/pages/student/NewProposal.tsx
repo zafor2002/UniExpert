@@ -4,6 +4,7 @@ import { FileText, Zap, Lock, AlertCircle, CheckCircle, AlertTriangle } from 'lu
 import { useApp } from '../../context/AppContext';
 import { mockECGProblemStatement } from '../../data/mockData';
 import { api } from '../../api/client';
+import PageHeader from '../../components/shared/PageHeader';
 
 const MAX_CHARS = 5000;
 const MIN_CHARS = 50;
@@ -79,25 +80,18 @@ const NewProposal: React.FC = () => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto py-8 px-4">
-      {/* Page header */}
-      <div className="flex items-center gap-3 mb-6">
-        <div className="p-2.5 bg-[#EAF2FF] border border-[#E2E8F0] rounded-xl">
-          <FileText size={22} className="text-[#334155]" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-[#1E293B]">New Proposal</h1>
-          <p className="text-sm text-[#64748B]">
-            Describe your capstone problem to find the best-matched advisors.
-          </p>
-        </div>
-      </div>
+    <div className="max-w-3xl mx-auto space-y-6 pb-12">
+      <PageHeader
+        title="New Proposal"
+        description="Describe your capstone problem in plain language to extract prerequisite skills and match advisors."
+        icon={<FileText size={20} />}
+      />
 
-      <div className="card p-6 md:p-8 space-y-6 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
+      <div className="card p-5 sm:p-6 space-y-5 bg-white border border-[#E2E8F0] rounded-2xl">
         {/* Title */}
         <div>
-          <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
-            Project Title <span className="text-slate-400 font-normal">(optional)</span>
+          <label className="label">
+            Project Title <span className="text-[#94A3B8] font-normal">(optional)</span>
           </label>
           <input
             type="text"
@@ -110,20 +104,19 @@ const NewProposal: React.FC = () => {
 
         {/* Problem statement */}
         <div>
-          <div className="flex items-center justify-between mb-1">
-            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
-              Problem Statement <span className="text-red-500">*</span>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="label mb-0">
+              Problem Statement <span className="text-[#DC2626]">*</span>
             </label>
-            {/* Character counter */}
             <span
-              className={`text-xs font-mono font-semibold ${
+              className={`text-xs font-mono font-medium ${
                 charCount >= MAX_CHARS
-                  ? 'text-red-600'
+                  ? 'text-[#DC2626]'
                   : charCount >= WARN_CHARS
-                  ? 'text-amber-600'
+                  ? 'text-[#D97706]'
                   : charCount >= MIN_CHARS
-                  ? 'text-green-600'
-                  : 'text-slate-400'
+                  ? 'text-[#059669]'
+                  : 'text-[#94A3B8]'
               }`}
             >
               {charCount.toLocaleString()} / {MAX_CHARS.toLocaleString()} characters
@@ -135,30 +128,28 @@ const NewProposal: React.FC = () => {
             onChange={(e) => {
               if (e.target.value.length <= MAX_CHARS) setProblem(e.target.value);
             }}
-            rows={12}
+            rows={10}
             placeholder="Describe your capstone problem in detail. Include the technical context, goals, constraints, and required expertise areas..."
             className="input w-full resize-none font-mono text-sm leading-relaxed"
           />
 
-          {/* Progress bar */}
           <div className="mt-2">
-            <div className="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div className="h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-300 ${
                   charCount >= MAX_CHARS
-                    ? 'bg-red-500'
+                    ? 'bg-[#DC2626]'
                     : charCount >= WARN_CHARS
-                    ? 'bg-amber-500'
+                    ? 'bg-[#D97706]'
                     : charCount >= MIN_CHARS
-                    ? 'bg-green-500'
-                    : 'bg-slate-400'
+                    ? 'bg-[#059669]'
+                    : 'bg-[#94A3B8]'
                 }`}
                 style={{ width: `${barWidth}%` }}
               />
             </div>
           </div>
 
-          {/* Indicator message */}
           {indicator?.msg && (
             <div className="flex items-center gap-1.5 mt-2">
               {indicator.icon}
@@ -167,8 +158,8 @@ const NewProposal: React.FC = () => {
           )}
           {charCount >= MIN_CHARS && charCount < WARN_CHARS && (
             <div className="flex items-center gap-1.5 mt-2">
-              <CheckCircle size={14} className="text-green-600" />
-              <span className="text-xs font-medium text-green-600">Good length</span>
+              <CheckCircle size={14} className="text-[#059669]" />
+              <span className="text-xs font-medium text-[#059669]">Good length</span>
             </div>
           )}
         </div>
@@ -178,18 +169,18 @@ const NewProposal: React.FC = () => {
           <button
             type="button"
             onClick={handleLoadSample}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#E2E8F0] text-sm text-[#334155] bg-[#F4F8FF] hover:bg-[#EAF2FF] transition-colors font-medium"
+            className="btn-secondary text-xs px-4 py-2"
           >
-            <Zap size={15} className="text-[#8AB4F8]" />
+            <Zap size={14} className="text-[#2563EB]" />
             Load Sample Problem (ECG Healthcare)
           </button>
         </div>
 
         {/* Privacy note */}
-        <div className="flex items-start gap-2.5 p-3.5 bg-[#EAF2FF] border border-[#E2E8F0] rounded-xl">
+        <div className="flex items-start gap-2.5 p-3.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
           <Lock size={15} className="text-[#64748B] mt-0.5 shrink-0" />
-          <p className="text-sm text-[#334155]">
-            <span className="font-semibold text-[#1E293B]">Privacy note:</span> Proposals remain private until you submit them to an expert.
+          <p className="text-xs text-[#475569] leading-relaxed">
+            <span className="font-semibold text-[#0F172A]">Privacy note:</span> Proposals remain private until you submit them to an expert.
           </p>
         </div>
 
@@ -199,17 +190,12 @@ const NewProposal: React.FC = () => {
             type="button"
             onClick={handleAnalyze}
             disabled={!isValid || loading}
-            className={`w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm transition-all duration-200 ${
-              isValid && !loading
-                ? 'bg-[#8AB4F8] hover:bg-[#72A3F6] text-[#1E293B] shadow-sm hover:shadow-md'
-                : 'bg-slate-100 text-slate-400 border border-[#E2E8F0] cursor-not-allowed'
-            }`}
+            className="btn-primary w-full py-3 text-sm"
           >
             {loading ? (
               <>
-                {/* Spinner */}
                 <svg
-                  className="animate-spin h-4 w-4 text-[#1E293B]"
+                  className="animate-spin h-4 w-4 text-white"
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
@@ -221,7 +207,7 @@ const NewProposal: React.FC = () => {
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                   />
                 </svg>
-                <span className="text-[#1E293B]">Analyzing problem formulation…</span>
+                <span>Analyzing problem formulation…</span>
               </>
             ) : !isValid ? (
               <span>Need at least 50 characters</span>
@@ -233,12 +219,11 @@ const NewProposal: React.FC = () => {
             )}
           </button>
 
-          {/* Skeleton preview while loading */}
           {loading && (
             <div className="mt-4 space-y-2 animate-pulse">
-              <div className="h-3 bg-slate-200 dark:bg-slate-700 rounded w-3/4" />
-              <div className="h-3 bg-slate-200 dark:bg-slate-700 rounded w-1/2" />
-              <div className="h-3 bg-slate-200 dark:bg-slate-700 rounded w-5/6" />
+              <div className="h-3 bg-[#E2E8F0] rounded w-3/4" />
+              <div className="h-3 bg-[#E2E8F0] rounded w-1/2" />
+              <div className="h-3 bg-[#E2E8F0] rounded w-5/6" />
             </div>
           )}
         </div>

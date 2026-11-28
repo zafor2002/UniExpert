@@ -48,23 +48,23 @@ export const AllocationDashboard: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-24">
       {/* Top Banner */}
-      <div className="card p-6 md:p-8 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="card p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-[#EAF2FF] text-[#1E293B] border border-[#8AB4F8]/50">
+            <span className="status-badge-primary">
               Institutional Administration
             </span>
             <span className="text-xs text-[#64748B]">· Department Coordinator Workspace</span>
           </div>
-          <h1 className="text-xl font-bold text-[#1E293B]">Capstone Supervisory Allocation Heatmap</h1>
+          <h1 className="text-xl font-bold text-[#0F172A]">Capstone Supervisory Allocation Heatmap</h1>
           <p className="text-xs text-[#64748B] mt-0.5">
             Balancing advisor quotas and resolving multidisciplinary student team deficits
           </p>
         </div>
 
         {/* 60s Auto-refresh indicator */}
-        <div className="flex items-center gap-2 bg-[#F4F8FF] px-4 py-2.5 rounded-2xl border border-[#E2E8F0] text-xs font-mono text-[#334155]">
-          <RefreshCw size={14} className="text-[#8AB4F8] animate-spin" />
+        <div className="flex items-center gap-2 bg-[#F8FAFC] px-4 py-2 rounded-xl border border-[#E2E8F0] text-xs font-mono text-[#334155]">
+          <RefreshCw size={14} className="text-[#2563EB] animate-spin" />
           <span>Auto-refreshing in: <strong>{countdown}s</strong></span>
         </div>
       </div>
@@ -115,10 +115,10 @@ export const AllocationDashboard: React.FC = () => {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="card p-4 bg-white border border-[#E2E8F0] rounded-2xl shadow-sm flex flex-wrap items-center gap-4 text-xs">
+      <div className="card p-4 flex flex-wrap items-center gap-4 text-xs">
         <div className="flex items-center gap-2">
           <Filter size={14} className="text-[#64748B]" />
-          <span className="font-bold text-[#1E293B]">Filter Scope:</span>
+          <span className="font-semibold text-[#0F172A]">Filter Scope:</span>
         </div>
 
         <div>
@@ -149,9 +149,9 @@ export const AllocationDashboard: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Load Distribution Heatmap Chart */}
-        <div className="card p-6 md:p-8 space-y-4 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
+        <div className="card p-6 md:p-8 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#1E293B]">
+            <h2 className="text-base font-bold text-[#0F172A]">
               Faculty Supervisory Load Heatmap
             </h2>
             <span className="text-[11px] text-[#64748B] font-mono">Capacity vs Assigned</span>
@@ -160,14 +160,14 @@ export const AllocationDashboard: React.FC = () => {
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={facultyLoadData} layout="vertical" margin={{ left: 20 }}>
-                <XAxis type="number" domain={[0, 6]} tick={{ fontSize: 11, fill: '#64748b' }} />
+                <XAxis type="number" domain={[0, 6]} tick={{ fontSize: 11, fill: '#64748B' }} />
                 <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: '#334155' }} width={90} />
                 <Tooltip />
                 <Bar dataKey="load" radius={[0, 6, 6, 0]}>
                   {facultyLoadData.map((entry, index) => (
                     <Cell
                       key={`cell-${index}`}
-                      fill={entry.status === 'overload' ? '#F87171' : entry.status === 'nearing' ? '#FBBF24' : '#A7E8D0'}
+                      fill={entry.status === 'overload' ? '#EF4444' : entry.status === 'nearing' ? '#F59E0B' : '#059669'}
                     />
                   ))}
                 </Bar>
@@ -177,28 +177,28 @@ export const AllocationDashboard: React.FC = () => {
 
           <div className="flex justify-center gap-6 text-xs text-[#64748B] pt-2">
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-[#A7E8D0] border border-emerald-400" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#059669]" />
               <span>Available (&lt; 3)</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-amber-400" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" />
               <span>Nearing Cap (3-4)</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-red-400" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]" />
               <span>Quota Reached (5/5)</span>
             </div>
           </div>
         </div>
 
         {/* Unallocated Student Teams Queue */}
-        <div className="card p-6 md:p-8 space-y-4 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
+        <div className="card p-6 md:p-8 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#1E293B] flex items-center gap-2">
-              <Users size={18} className="text-[#8AB4F8]" />
+            <h2 className="text-base font-bold text-[#0F172A] flex items-center gap-2">
+              <Users size={18} className="text-[#2563EB]" />
               Unallocated Student Teams
             </h2>
-            <span className="text-xs font-mono font-bold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+            <span className="status-badge-warning font-mono">
               16 Pending Ingest
             </span>
           </div>
@@ -207,11 +207,11 @@ export const AllocationDashboard: React.FC = () => {
             {unallocatedTeams.map((team) => (
               <div
                 key={team.id}
-                className="p-4 rounded-2xl border border-[#E2E8F0] bg-[#F4F8FF] flex items-start justify-between gap-3 text-xs"
+                className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-start justify-between gap-3 text-xs"
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-[#1E293B]">{team.name}</span>
+                    <span className="font-bold text-[#0F172A]">{team.name}</span>
                     <span className="text-[10px] text-[#64748B]">({team.size} Members)</span>
                   </div>
                   <p className="text-[#64748B] mt-0.5">{team.topic}</p>
@@ -219,7 +219,7 @@ export const AllocationDashboard: React.FC = () => {
 
                 <button
                   onClick={() => handleAssignCoAdvisor(team.name)}
-                  className="btn-primary text-[11px] py-1.5 px-3.5 shrink-0 rounded-xl font-semibold shadow-sm"
+                  className="btn-primary text-[11px] py-1.5 px-3 shrink-0"
                 >
                   <UserPlus size={12} /> Assign Co-Advisor
                 </button>

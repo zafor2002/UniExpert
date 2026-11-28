@@ -88,28 +88,28 @@ END:VCALENDAR`;
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-24">
+    <div className="max-w-4xl mx-auto space-y-6 pb-16">
       {/* Header */}
       <div>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <Calendar className="text-primary-600" size={22} />
+        <h1 className="text-xl font-semibold text-[#0F172A] flex items-center gap-2">
+          <Calendar className="text-[#2563EB]" size={20} />
           Faculty Office Hours & Consultation Scheduler
         </h1>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Atomic 30-minute calendar reservation directly synchronized with academic availability
+        <p className="text-xs text-[#64748B] mt-0.5">
+          Atomic 30-minute calendar reservation synchronized with academic availability
         </p>
       </div>
 
       {/* Target Advisor Card */}
-      <div className="card p-6 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-[#EAF2FF] border border-[#8AB4F8]/50 flex items-center justify-center font-bold text-lg text-[#1E293B]">
-            FR
+          <div className="w-13 h-13 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center font-bold text-base text-[#1D4ED8] shrink-0">
+            {advisor.name.split(' ').slice(0, 2).map((n) => n[0]).join('')}
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-[#1E293B]">{advisor.name}</h2>
-              <span className="text-[10px] px-2.5 py-0.5 rounded-full font-semibold bg-[#EAF2FF] text-[#1E293B] border border-[#8AB4F8]/40">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-base font-semibold text-[#0F172A]">{advisor.name}</h2>
+              <span className="status-badge-primary">
                 Tier {advisor.tier} Verified
               </span>
             </div>
@@ -117,51 +117,54 @@ END:VCALENDAR`;
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-[#334155] bg-[#F4F8FF] px-3.5 py-2 rounded-2xl border border-[#E2E8F0]">
-          <Clock size={16} className="text-[#8AB4F8]" />
-          <span>Max 3 Daily Consultations · 30-min Atomic Slot</span>
+        <div className="flex items-center gap-2 text-xs text-[#334155] bg-[#F8FAFC] px-3.5 py-2 rounded-xl border border-[#E2E8F0] shrink-0">
+          <Clock size={15} className="text-[#2563EB]" />
+          <span>Max 3 Daily · 30-min Slots</span>
         </div>
       </div>
 
       {isBookedSuccess ? (
-        <div className="card p-8 text-center space-y-5 border border-[#A7E8D0] bg-[#A7E8D0]/15 rounded-3xl animate-in fade-in">
-          <div className="w-16 h-16 rounded-full bg-[#A7E8D0] text-[#1E293B] flex items-center justify-center mx-auto">
-            <CheckCircle2 size={36} />
+        <div className="card p-8 text-center space-y-5 border border-[#A7F3D0] bg-[#ECFDF5]/60 rounded-2xl animate-in fade-in">
+          <div className="w-14 h-14 rounded-2xl bg-[#059669] text-white flex items-center justify-center mx-auto">
+            <CheckCircle2 size={28} />
           </div>
-          <h2 className="text-xl font-bold text-[#1E293B]">Office Hour Booking Confirmed!</h2>
+          <h2 className="text-xl font-semibold text-[#0F172A]">Office Hour Booking Confirmed</h2>
           <p className="text-sm text-[#334155] max-w-md mx-auto">
-            Your appointment with <strong>Md. Shohel Arman</strong> has been confirmed for <strong>{selectedSlot?.day} at {selectedSlot?.startTime} - {selectedSlot?.endTime}</strong>.
+            Your appointment with <strong>{advisor.name}</strong> has been confirmed for <strong>{selectedSlot?.day} at {selectedSlot?.startTime} – {selectedSlot?.endTime}</strong>.
           </p>
 
-          <div className="p-5 rounded-2xl bg-white border border-[#E2E8F0] max-w-md mx-auto text-left space-y-3 shadow-2xs">
-            <div className="flex items-center justify-between text-xs pb-2 border-b border-[#E2E8F0]">
-              <span className="text-[#64748B]">Virtual Room:</span>
-              <span className="font-mono font-semibold text-[#1E293B] flex items-center gap-1">
-                <Video size={13} className="text-[#8AB4F8]" /> https://diu.zoom.us/j/9402135331
+          <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] max-w-md mx-auto text-left space-y-2.5">
+            <div className="flex items-center justify-between text-xs pb-2 border-b border-[#F1F5F9]">
+              <span className="text-[#64748B]">Virtual Room</span>
+              <span className="font-mono font-medium text-[#0F172A] flex items-center gap-1">
+                <Video size={13} className="text-[#2563EB]" /> meet.diu.edu/uex-9402
               </span>
             </div>
             <div className="text-xs">
-              <span className="text-[#64748B] block mb-0.5">Submitted Agenda:</span>
-              <p className="text-[#1E293B] font-medium">{agenda}</p>
+              <span className="text-[#64748B] block mb-0.5">Submitted Agenda</span>
+              <p className="text-[#0F172A] font-medium">{agenda}</p>
             </div>
           </div>
 
           <div className="pt-2 flex flex-wrap justify-center gap-3">
             <button
+              type="button"
               onClick={() => setIsLiveMeetingOpen(true)}
-              className="btn-primary text-xs px-5 py-2.5 rounded-xl shadow-sm bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 font-bold"
+              className="btn-accent text-xs px-5 py-2.5"
             >
               <Video size={14} /> Join Live Consultation Room
             </button>
             <button
+              type="button"
               onClick={downloadICS}
-              className="btn-secondary text-xs px-5 py-2.5 rounded-xl shadow-sm"
+              className="btn-secondary text-xs px-4 py-2.5"
             >
-              <Download size={14} /> Download .ics Calendar File
+              <Download size={14} /> Download .ics Calendar
             </button>
             <button
+              type="button"
               onClick={() => setIsBookedSuccess(false)}
-              className="btn-secondary text-xs px-5 py-2.5 rounded-xl"
+              className="btn-secondary text-xs px-4 py-2.5"
             >
               Book Another Slot
             </button>
@@ -170,10 +173,10 @@ END:VCALENDAR`;
       ) : (
         <form onSubmit={handleBookConsultation} className="space-y-6">
           {/* Weekly Available Slots Grid */}
-          <div className="card p-6 md:p-8 space-y-5 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
-            <div className="flex items-center justify-between">
+          <div className="card p-5 sm:p-6 space-y-4 bg-white border border-[#E2E8F0] rounded-2xl">
+            <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
-                <h3 className="text-base font-bold text-[#1E293B]">
+                <h3 className="text-base font-semibold text-[#0F172A]">
                   1. Select a 30-Minute Office Hour Window
                 </h3>
                 <p className="text-xs text-[#64748B]">
@@ -183,9 +186,9 @@ END:VCALENDAR`;
               <button
                 type="button"
                 onClick={triggerSlotConflictError}
-                className="text-xs text-amber-800 border border-amber-200 bg-amber-50 px-3 py-1.5 rounded-xl flex items-center gap-1.5 font-medium hover:bg-amber-100 transition-colors"
+                className="text-xs text-[#92400E] border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1.5 rounded-xl flex items-center gap-1.5 font-medium hover:bg-[#FEF3C7] transition-colors"
               >
-                <AlertTriangle size={12} className="text-amber-600" /> Test Slot Conflict Error
+                <AlertTriangle size={12} className="text-[#D97706]" /> Test Conflict Error
               </button>
             </div>
 
@@ -198,28 +201,24 @@ END:VCALENDAR`;
                     type="button"
                     disabled={slot.isBooked}
                     onClick={() => setSelectedSlot(slot)}
-                    className={`p-4 rounded-2xl border text-left transition-all relative ${
+                    className={`p-3.5 rounded-xl border text-left transition-all ${
                       slot.isBooked
-                        ? 'bg-slate-50 border-[#E2E8F0] text-slate-400 cursor-not-allowed'
+                        ? 'bg-[#F8FAFC] border-[#E2E8F0] text-[#94A3B8] cursor-not-allowed'
                         : isSelected
-                        ? 'bg-[#EAF2FF] border-2 border-[#8AB4F8] text-[#1E293B] ring-2 ring-[#8AB4F8]/20'
-                        : 'bg-white border-[#E2E8F0] hover:bg-[#F4F8FF] text-[#334155]'
+                        ? 'bg-[#EFF6FF] border-[#2563EB] ring-2 ring-[#2563EB]/15'
+                        : 'bg-white border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#334155]'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs font-bold text-[#1E293B]">{slot.day}</span>
+                      <span className="text-xs font-semibold text-[#0F172A]">{slot.day}</span>
                       {slot.isBooked ? (
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-[#E2E8F0]">
-                          Booked
-                        </span>
+                        <span className="status-badge-neutral font-mono text-[11px]">Booked</span>
                       ) : (
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#A7E8D0]/30 text-[#1E293B] border border-[#A7E8D0]">
-                          Open
-                        </span>
+                        <span className="status-badge-available font-mono text-[11px]">Open</span>
                       )}
                     </div>
-                    <div className="text-xs font-mono font-medium text-[#64748B]">
-                      {slot.startTime} - {slot.endTime}
+                    <div className="text-xs font-mono text-[#64748B]">
+                      {slot.startTime} – {slot.endTime}
                     </div>
                   </button>
                 );
@@ -228,13 +227,15 @@ END:VCALENDAR`;
           </div>
 
           {/* Agenda Field */}
-          <div className="card p-6 md:p-8 space-y-5 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
-            <h3 className="text-base font-bold text-[#1E293B]">
-              2. Mandatory Consultation Agenda
-            </h3>
-            <p className="text-xs text-[#64748B]">
-              Department policy requires pre-formulated discussion topics for time-efficient advising
-            </p>
+          <div className="card p-5 sm:p-6 space-y-4 bg-white border border-[#E2E8F0] rounded-2xl">
+            <div>
+              <h3 className="text-base font-semibold text-[#0F172A]">
+                2. Mandatory Consultation Agenda
+              </h3>
+              <p className="text-xs text-[#64748B] mt-0.5">
+                Department policy requires pre-formulated discussion topics for advising sessions
+              </p>
+            </div>
             <textarea
               rows={3}
               value={agenda}
@@ -244,47 +245,45 @@ END:VCALENDAR`;
               required
             />
 
-            {/* Document Attach (25MB validation) */}
-            <div className="pt-2">
-              <label className="label text-[#334155] font-semibold">Attach Draft Documents / Slides (Optional, max 25 MB)</label>
+            <div className="pt-1">
+              <label className="label">Attach Draft Documents / Slides (Optional, max 25 MB)</label>
               {attachedDoc ? (
-                <div className="p-3.5 rounded-2xl bg-[#F4F8FF] border border-[#E2E8F0] flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#1E293B] flex items-center gap-2">
-                    <FileText size={14} className="text-[#8AB4F8]" />
+                <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between">
+                  <span className="text-xs font-medium text-[#0F172A] flex items-center gap-2">
+                    <FileText size={14} className="text-[#2563EB]" />
                     {attachedDoc}
                   </span>
                   <button
                     type="button"
                     onClick={() => setAttachedDoc(null)}
-                    className="text-xs text-red-600 font-semibold hover:underline"
+                    className="text-xs text-[#DC2626] font-medium hover:underline"
                   >
                     Remove
                   </button>
                 </div>
               ) : (
-                <div className="border-2 border-dashed border-[#E2E8F0] rounded-2xl p-5 text-center hover:bg-[#F4F8FF] transition-colors relative cursor-pointer">
+                <div className="border-2 border-dashed border-[#E2E8F0] rounded-xl p-5 text-center hover:border-[#2563EB] hover:bg-[#EFF6FF]/30 transition-colors relative cursor-pointer">
                   <input
                     type="file"
                     onChange={handleFileUpload}
                     className="absolute inset-0 opacity-0 cursor-pointer"
                   />
                   <div className="flex items-center justify-center gap-2 text-xs text-[#64748B]">
-                    <Upload size={14} className="text-[#8AB4F8]" /> Click to browse PDF, DOCX, ZIP (Max 25 MB)
+                    <Upload size={14} className="text-[#2563EB]" /> Click to browse PDF, DOCX, ZIP (Max 25 MB)
                   </div>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Submit button */}
           <div className="flex justify-end">
             <button
               type="submit"
               disabled={isBooking}
-              className="btn-primary text-xs px-6 py-3 font-bold rounded-xl shadow-sm"
+              className="btn-primary text-xs px-5 py-2.5"
             >
               <UserCheck size={14} />
-              {isBooking ? 'Verifying Availability...' : 'Confirm Atomic Office Hour Slot'}
+              {isBooking ? 'Verifying Availability...' : 'Confirm Office Hour Slot'}
             </button>
           </div>
         </form>

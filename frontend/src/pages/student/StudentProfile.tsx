@@ -58,22 +58,22 @@ export const StudentProfile: React.FC = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-20">
+    <div className="max-w-5xl mx-auto space-y-6 pb-12">
       {/* Top Banner / Header */}
-      <div className="card p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl">
-        <div className="flex items-center gap-5">
-          <div className="w-20 h-20 rounded-2xl bg-[#EAF2FF] border border-[#E2E8F0] flex items-center justify-center text-2xl font-bold tracking-wider text-[#334155]">
+      <div className="card p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 bg-white border border-[#E2E8F0] rounded-2xl">
+        <div className="flex items-center gap-4">
+          <div className="w-16 h-16 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-xl font-bold text-[#1D4ED8] shrink-0">
             AZ
           </div>
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-[#1E293B]">{student?.name || 'Abu Zafor'}</h1>
-              <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-[#A7E8D0]/40 text-[#1E293B] border border-[#A7E8D0]">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A]">{student?.name || 'Abu Zafor'}</h1>
+              <span className="status-badge-available">
                 Active Student
               </span>
             </div>
-            <p className="text-sm text-[#64748B] mt-1">
-              Student ID: <span className="font-mono font-medium text-[#334155]">{student?.studentId || '232-35-331'}</span> · Batch {student?.batch || 41} (Section {student?.section || 'A'})
+            <p className="text-xs text-[#475569] mt-1">
+              Student ID: <span className="font-mono font-medium text-[#0F172A]">{student?.studentId || '232-35-331'}</span> · Batch {student?.batch || 41} (Section {student?.section || 'A'})
             </p>
             <p className="text-xs text-[#64748B] mt-0.5">
               Department of {student?.department || 'Software Engineering'} · Daffodil International University
@@ -81,11 +81,11 @@ export const StudentProfile: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-4 bg-[#F4F8FF] p-3 rounded-2xl border border-[#E2E8F0]">
-          <ScoreRing score={student?.profileCompletion || 78} size={64} strokeWidth={6} />
+        <div className="flex items-center gap-4 bg-[#F8FAFC] p-3.5 rounded-xl border border-[#E2E8F0]">
+          <ScoreRing score={student?.profileCompletion || 78} size={60} strokeWidth={6} />
           <div>
-            <span className="text-xs text-[#64748B] uppercase tracking-wider font-semibold block">Profile Score</span>
-            <span className="text-sm font-bold text-[#1E293B]">78% Complete</span>
+            <span className="text-xs text-[#64748B] font-medium block">Profile Score</span>
+            <span className="text-sm font-semibold text-[#0F172A]">78% Complete</span>
             <span className="text-[11px] text-[#64748B] block">Add IEEE/ACM links to reach 100%</span>
           </div>
         </div>
@@ -93,48 +93,48 @@ export const StudentProfile: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Left Column: Academic Credentials */}
-        <div className="card p-6 md:p-8 space-y-5 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl">
-          <h2 className="text-base font-bold text-[#1E293B] flex items-center gap-2">
-            <Award size={18} className="text-[#8AB4F8]" />
+        <div className="card p-5 sm:p-6 space-y-5 bg-white border border-[#E2E8F0] rounded-2xl">
+          <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
+            <Award size={17} className="text-[#2563EB]" />
             Academic Details
           </h2>
 
           <div className="space-y-3.5 text-sm">
             <div>
-              <label className="text-xs font-semibold text-[#64748B]">Degree Program</label>
-              <div className="font-medium text-[#334155] mt-0.5">
+              <label className="text-xs font-medium text-[#64748B]">Degree Program</label>
+              <div className="font-medium text-[#0F172A] mt-0.5 text-xs">
                 {student?.degree || 'B.Sc. in Software Engineering'}
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-[#64748B]">Institutional Email</label>
-              <div className="font-mono text-xs text-[#334155] mt-0.5 flex items-center gap-1.5">
+              <label className="text-xs font-medium text-[#64748B]">Institutional Email</label>
+              <div className="font-mono text-xs text-[#0F172A] mt-0.5 flex items-center gap-1.5">
                 <Mail size={13} className="text-[#64748B]" />
                 {student?.email || 'abu.zafor@diu.edu.bd'}
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-[#64748B]">Current Semester</label>
-              <div className="font-medium text-[#334155] mt-0.5">
+              <label className="text-xs font-medium text-[#64748B]">Current Semester</label>
+              <div className="font-medium text-[#0F172A] mt-0.5 text-xs">
                 Fall 2026 (Final Capstone Term)
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-[#64748B]">Capstone Project Track</label>
-              <div className="font-medium text-[#334155] mt-0.5">
+              <label className="text-xs font-medium text-[#64748B]">Capstone Project Track</label>
+              <div className="font-medium text-[#0F172A] mt-0.5 text-xs">
                 Embedded AI & Healthcare Telemetry
               </div>
             </div>
           </div>
 
-          <hr className="border-[#E2E8F0]" />
+          <hr className="border-[#F1F5F9]" />
 
           {/* Online Profiles */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-[#1E293B] uppercase tracking-wider">
+            <h3 className="text-xs font-semibold text-[#0F172A]">
               Developer Portfolios
             </h3>
 
@@ -147,14 +147,14 @@ export const StudentProfile: React.FC = () => {
                   type="text"
                   value={github}
                   onChange={(e) => setGithub(e.target.value)}
-                  className="input text-xs border-[#E2E8F0] bg-white text-[#334155]"
+                  className="input text-xs"
                 />
               ) : (
                 <a
                   href={`https://github.com/${github}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-mono text-[#2563EB] hover:underline flex items-center gap-1 font-semibold"
+                  className="text-xs font-mono text-[#2563EB] hover:underline flex items-center gap-1 font-medium"
                 >
                   github.com/{github}
                 </a>
@@ -170,14 +170,14 @@ export const StudentProfile: React.FC = () => {
                   type="text"
                   value={linkedin}
                   onChange={(e) => setLinkedin(e.target.value)}
-                  className="input text-xs border-[#E2E8F0] bg-white text-[#334155]"
+                  className="input text-xs"
                 />
               ) : (
                 <a
                   href={`https://linkedin.com/in/${linkedin}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-mono text-[#2563EB] hover:underline flex items-center gap-1 font-semibold"
+                  className="text-xs font-mono text-[#2563EB] hover:underline flex items-center gap-1 font-medium"
                 >
                   linkedin.com/in/{linkedin}
                 </a>
@@ -185,13 +185,13 @@ export const StudentProfile: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-2">
+          <div className="pt-1">
             {isEditing ? (
-              <button onClick={handleSaveProfile} className="btn-primary w-full text-xs justify-center py-2.5 font-semibold">
+              <button type="button" onClick={handleSaveProfile} className="btn-primary w-full text-xs justify-center py-2.5">
                 Save Information
               </button>
             ) : (
-              <button onClick={() => setIsEditing(true)} className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#334155] bg-[#F4F8FF] hover:bg-[#EAF2FF] border border-[#E2E8F0] w-full justify-center transition-colors">
+              <button type="button" onClick={() => setIsEditing(true)} className="btn-secondary w-full text-xs justify-center py-2.5">
                 Edit Profiles
               </button>
             )}
@@ -201,18 +201,18 @@ export const StudentProfile: React.FC = () => {
         {/* Center & Right Column: Skills & CV Upload */}
         <div className="md:col-span-2 space-y-6">
           {/* Technical Skills Portfolio */}
-          <div className="card p-6 md:p-8 space-y-4 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl">
-            <div className="flex items-center justify-between">
+          <div className="card p-5 sm:p-6 space-y-4 bg-white border border-[#E2E8F0] rounded-2xl">
+            <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-bold text-[#1E293B] flex items-center gap-2">
-                  <BookOpen size={18} className="text-[#8AB4F8]" />
+                <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
+                  <BookOpen size={17} className="text-[#2563EB]" />
                   Verified Student Skill Matrix
                 </h2>
                 <p className="text-xs text-[#64748B] mt-0.5">
-                  Used by the vector matching engine to compute team competency overlap
+                  Used by the matching engine to compute team competency overlap
                 </p>
               </div>
-              <span className="text-xs font-bold font-mono px-2.5 py-1 rounded-xl bg-[#F4F8FF] text-[#1E293B] border border-[#E2E8F0]">
+              <span className="status-badge-neutral font-mono">
                 {skills.length} Registered
               </span>
             </div>
@@ -228,56 +228,53 @@ export const StudentProfile: React.FC = () => {
               ))}
             </div>
 
-            {/* Add skill input */}
             <form onSubmit={handleAddSkill} className="flex gap-2 pt-2">
               <input
                 type="text"
                 placeholder="Add a new skill (e.g. FreeRTOS, TinyML, Docker)..."
                 value={newSkill}
                 onChange={(e) => setNewSkill(e.target.value)}
-                className="input text-xs flex-1 border-[#E2E8F0] bg-white text-[#334155]"
+                className="input text-xs flex-1"
               />
-              <button type="submit" className="px-4 py-2 rounded-xl text-xs font-semibold text-[#334155] bg-[#F4F8FF] hover:bg-[#EAF2FF] border border-[#E2E8F0] shrink-0 transition-colors">
+              <button type="submit" className="btn-secondary text-xs px-4 py-2 shrink-0">
                 Add Skill
               </button>
             </form>
           </div>
 
           {/* Curriculum Vitae (PDF Upload with 5MB validation) */}
-          <div className="card p-6 md:p-8 space-y-4 bg-white border border-[#E2E8F0] shadow-sm rounded-3xl">
-            <div className="flex items-center justify-between">
+          <div className="card p-5 sm:p-6 space-y-4 bg-white border border-[#E2E8F0] rounded-2xl">
+            <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-bold text-[#1E293B] flex items-center gap-2">
-                  <FileText size={18} className="text-[#8AB4F8]" />
+                <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
+                  <FileText size={17} className="text-[#2563EB]" />
                   Academic Curriculum Vitae (CV)
                 </h2>
                 <p className="text-xs text-[#64748B] mt-0.5">
-                  Extracted by zero-shot NLP parsers for candidate research indexing
+                  Parsed automatically for candidate research indexing
                 </p>
               </div>
-              <span className="text-xs text-[#64748B]">PDF only · Max 5.0 MB</span>
+              <span className="text-xs text-[#64748B]">PDF · Max 5.0 MB</span>
             </div>
 
             {cvName && (
-              <div className="p-4 rounded-2xl bg-[#DCFCEE]/60 border border-[#A7E8D0] flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-[#A7E8D0] text-[#13533E]">
-                    <FileText size={20} />
+              <div className="p-4 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="p-2 rounded-lg bg-white border border-[#A7F3D0] text-[#059669]">
+                    <FileText size={18} />
                   </div>
-                  <div>
-                    <span className="text-sm font-bold text-[#1E293B] block">{cvName}</span>
-                    <span className="text-xs text-[#64748B]">2.4 MB · Uploaded Nov 2, 2026 · Parsed by Qdrant</span>
+                  <div className="min-w-0">
+                    <span className="text-sm font-semibold text-[#0F172A] block truncate">{cvName}</span>
+                    <span className="text-xs text-[#475569]">2.4 MB · Indexed for matching</span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-[#13533E] flex items-center gap-1 bg-white px-2.5 py-1 rounded-full border border-[#A7E8D0] shadow-xs">
-                    <CheckCircle2 size={14} className="text-[#0F766E]" /> Indexed
-                  </span>
-                </div>
+                <span className="status-badge-available shrink-0">
+                  <CheckCircle2 size={13} /> Indexed
+                </span>
               </div>
             )}
 
-            <div className="border-2 border-dashed border-[#E2E8F0] rounded-2xl p-8 text-center hover:bg-[#F4F8FF] transition-colors cursor-pointer relative">
+            <div className="border-2 border-dashed border-[#E2E8F0] rounded-xl p-7 text-center hover:border-[#2563EB] hover:bg-[#EFF6FF]/30 transition-colors cursor-pointer relative">
               <input
                 type="file"
                 accept=".pdf"
@@ -285,12 +282,12 @@ export const StudentProfile: React.FC = () => {
                 className="absolute inset-0 opacity-0 cursor-pointer"
                 aria-label="Upload PDF CV"
               />
-              <Upload size={32} className="mx-auto text-[#8AB4F8] mb-2" />
-              <p className="text-sm font-semibold text-[#1E293B]">
+              <Upload size={28} className="mx-auto text-[#2563EB] mb-2" />
+              <p className="text-sm font-medium text-[#0F172A]">
                 Click to browse or drag and drop your updated CV
               </p>
               <p className="text-xs text-[#64748B] mt-1">
-                Strict institutional validation: Max 5 MB, strictly .pdf format
+                Max 5 MB, strictly .pdf format
               </p>
             </div>
           </div>

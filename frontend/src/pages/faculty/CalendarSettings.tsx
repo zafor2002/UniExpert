@@ -46,11 +46,11 @@ export const CalendarSettings: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-24">
+    <div className="max-w-4xl mx-auto space-y-6 pb-16">
       <div>
-        <h1 className="text-xl font-bold text-[#1E293B] flex items-center gap-2">
-          <Calendar className="text-[#334155]" size={22} />
-          Advisory Calendar & Office Hours Settings
+        <h1 className="text-xl font-semibold text-[#0F172A] flex items-center gap-2">
+          <Calendar className="text-[#2563EB]" size={20} />
+          Advisory Calendar & Office Hours
         </h1>
         <p className="text-xs text-[#64748B] mt-0.5">
           Configure recurring 30-minute student consultation blocks for Fall 2026
@@ -58,15 +58,15 @@ export const CalendarSettings: React.FC = () => {
       </div>
 
       {/* Max daily consultations limit */}
-      <div className="card p-6 md:p-8 space-y-4 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
-        <h2 className="text-base font-bold text-[#1E293B] flex items-center gap-2">
-          <Clock size={18} className="text-[#8AB4F8]" />
+      <div className="card p-5 sm:p-6 space-y-4 bg-white border border-[#E2E8F0] rounded-2xl">
+        <h2 className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
+          <Clock size={17} className="text-[#2563EB]" />
           Daily Workload Governor
         </h2>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 flex-wrap">
           <div>
-            <label className="label text-[#334155] font-semibold">Maximum Consultations Per Day</label>
+            <label className="label">Maximum Consultations Per Day</label>
             <input
               type="number"
               min={1}
@@ -76,26 +76,26 @@ export const CalendarSettings: React.FC = () => {
               className="input text-xs w-28 font-mono"
             />
           </div>
-          <p className="text-xs text-[#64748B] mt-4">
-            System automatically prevents students from booking more than {maxDaily} sessions in a single day
+          <p className="text-xs text-[#64748B] pt-4">
+            Prevents students from booking more than {maxDaily} sessions in a single day
           </p>
         </div>
       </div>
 
       {/* Weekly recurring office hour blocks */}
-      <div className="card p-6 md:p-8 space-y-5 bg-white border border-[#E2E8F0] rounded-3xl shadow-sm">
+      <div className="card p-5 sm:p-6 space-y-5 bg-white border border-[#E2E8F0] rounded-2xl">
         <div>
-          <h2 className="text-base font-bold text-[#1E293B]">
+          <h2 className="text-base font-semibold text-[#0F172A]">
             Weekly Recurring Consultation Blocks
           </h2>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-[#64748B] mt-0.5">
             Each block is automatically sliced into 30-minute bookable calendar slots
           </p>
         </div>
 
         <form onSubmit={handleAddSlot} className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
-            <label className="label text-[#334155] font-semibold">Day of Week</label>
+            <label className="label">Day of Week</label>
             <select
               value={newDay}
               onChange={(e) => setNewDay(e.target.value)}
@@ -112,7 +112,7 @@ export const CalendarSettings: React.FC = () => {
           </div>
 
           <div>
-            <label className="label text-[#334155] font-semibold">Start Time</label>
+            <label className="label">Start Time</label>
             <input
               type="time"
               value={newStart}
@@ -123,7 +123,7 @@ export const CalendarSettings: React.FC = () => {
           </div>
 
           <div>
-            <label className="label text-[#334155] font-semibold">End Time</label>
+            <label className="label">End Time</label>
             <input
               type="time"
               value={newEnd}
@@ -134,33 +134,33 @@ export const CalendarSettings: React.FC = () => {
           </div>
 
           <div className="flex items-end">
-            <button type="submit" className="btn-secondary text-xs w-full justify-center py-2.5 rounded-xl">
+            <button type="submit" className="btn-secondary text-xs w-full justify-center py-2.5">
               <Plus size={14} /> Add Block
             </button>
           </div>
         </form>
 
-        <div className="space-y-2 pt-2">
+        <div className="space-y-2 pt-1">
           {slots.map((s) => (
             <div
               key={s.id}
-              className="p-4 rounded-2xl border border-[#E2E8F0] bg-[#F4F8FF] flex items-center justify-between text-xs"
+              className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between text-xs"
             >
-              <div className="flex items-center gap-4">
-                <span className="font-bold text-[#1E293B] w-24">
+              <div className="flex items-center gap-4 flex-wrap">
+                <span className="font-semibold text-[#0F172A] w-24">
                   {s.day}
                 </span>
-                <span className="font-mono text-[#334155] font-semibold">
-                  {s.startTime} - {s.endTime}
+                <span className="font-mono text-[#334155] font-medium">
+                  {s.startTime} – {s.endTime}
                 </span>
                 <span className="text-[#64748B]">
-                  (4 atomic 30-min slots generated)
+                  (30-min slots generated)
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => handleRemoveSlot(s.id)}
-                className="text-[#64748B] hover:text-red-600 p-1 rounded-lg hover:bg-white"
+                className="text-[#64748B] hover:text-[#DC2626] p-1 rounded-lg hover:bg-white transition-colors"
                 title="Remove slot"
               >
                 <Trash2 size={14} />
@@ -171,7 +171,7 @@ export const CalendarSettings: React.FC = () => {
       </div>
 
       <div className="flex justify-end">
-        <button onClick={handleSave} className="btn-primary text-xs px-6 py-3 font-bold rounded-xl shadow-sm">
+        <button type="button" onClick={handleSave} className="btn-primary text-xs px-5 py-2.5">
           <CheckCircle2 size={14} /> Update Consultation Calendar
         </button>
       </div>
