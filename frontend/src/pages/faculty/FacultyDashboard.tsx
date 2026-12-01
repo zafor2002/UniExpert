@@ -122,14 +122,14 @@ export const FacultyDashboard: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-16">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
       {/* Top Banner with Quota Meter */}
       <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 min-w-0">
           <div className="w-14 h-14 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-lg font-bold text-[#1D4ED8] shrink-0">
             {faculty.name.split(' ').filter((n) => !n.endsWith('.')).slice(0, 2).map((n) => n[0]).join('')}
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl font-semibold text-[#0F172A]">{faculty.name}</h1>
               <span className="status-badge-primary">

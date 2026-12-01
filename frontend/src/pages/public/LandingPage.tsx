@@ -218,9 +218,9 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-5">
+          <div className="grid md:grid-cols-3 gap-5 items-stretch">
             {steps.map((step) => (
-              <div key={step.num} className="bg-[#F8FAFC] rounded-2xl p-6 border border-[#E2E8F0] flex flex-col justify-between">
+              <div key={step.num} className="bg-[#F8FAFC] rounded-2xl p-6 border border-[#E2E8F0] flex flex-col justify-between h-full">
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <span className="font-mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-white text-[#1D4ED8] border border-[#BFDBFE]">
@@ -234,7 +234,7 @@ export default function LandingPage() {
                     {step.icon}
                   </div>
                   <h3 className="font-semibold text-[#0F172A] text-base mb-1.5">{step.title}</h3>
-                  <p className="text-sm text-[#475569] leading-relaxed">{step.desc}</p>
+                  <p className="text-sm text-[#475569] leading-relaxed text-justify">{step.desc}</p>
                 </div>
               </div>
             ))}
@@ -257,11 +257,11 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
             {features.map((f) => (
-              <div key={f.title} className="bg-white p-6 rounded-2xl border border-[#E2E8F0] shadow-card transition-all hover:shadow-card-hover">
+              <div key={f.title} className="bg-white p-6 rounded-2xl border border-[#E2E8F0] shadow-card transition-all hover:shadow-card-hover flex flex-col h-full">
                 <div className="flex items-center justify-between mb-4">
-                  <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${f.iconBg}`}>
+                  <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${f.iconBg}`}>
                     {f.icon}
                   </div>
                   <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569] font-medium">
@@ -269,7 +269,7 @@ export default function LandingPage() {
                   </span>
                 </div>
                 <h3 className="font-semibold text-base text-[#0F172A] mb-1.5">{f.title}</h3>
-                <p className="text-sm text-[#475569] leading-relaxed">{f.desc}</p>
+                <p className="text-sm text-[#475569] leading-relaxed text-justify">{f.desc}</p>
               </div>
             ))}
           </div>
@@ -291,15 +291,15 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
             {roles.map((r) => (
-              <div key={r.title} className="bg-[#F8FAFC] p-5 rounded-2xl border border-[#E2E8F0] flex items-start gap-3.5">
-                <div className={`p-2.5 rounded-xl border ${r.bg} flex-shrink-0`}>
+              <div key={r.title} className="bg-[#F8FAFC] p-5 rounded-2xl border border-[#E2E8F0] flex items-start gap-3.5 h-full">
+                <div className={`p-2.5 rounded-xl border ${r.bg} shrink-0`}>
                   {r.icon}
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-semibold text-sm text-[#0F172A] mb-1">{r.title}</h3>
-                  <p className="text-xs text-[#475569] leading-relaxed">{r.desc}</p>
+                  <p className="text-xs text-[#475569] leading-relaxed text-justify">{r.desc}</p>
                 </div>
               </div>
             ))}

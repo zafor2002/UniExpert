@@ -44,7 +44,7 @@ export const QuotaPolicy: React.FC = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-24">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
       <div>
         <h1 className="text-xl font-bold text-[#0F172A] flex items-center gap-2">
           <Shield className="text-[#2563EB]" size={22} />
@@ -55,9 +55,9 @@ export const QuotaPolicy: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
         {/* Left Column: Global Cap Policy */}
-        <div className="card p-6 space-y-4">
+        <div className="card p-6 space-y-4 flex flex-col justify-between h-full">
           <h2 className="text-base font-bold text-[#0F172A]">
             Default Department Baseline
           </h2>

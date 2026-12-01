@@ -60,7 +60,7 @@ export const FacultyVerification: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-24">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
       <div>
         <h1 className="text-xl font-bold text-[#0F172A] flex items-center gap-2">
           <Award className="text-[#2563EB]" size={22} />
@@ -71,7 +71,7 @@ export const FacultyVerification: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
         {/* Left Column: Pending List */}
         <div className="card p-6 space-y-4">
           <h2 className="text-base font-bold text-[#0F172A]">

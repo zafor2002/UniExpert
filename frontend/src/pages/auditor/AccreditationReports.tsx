@@ -108,10 +108,10 @@ export const AccreditationReports: React.FC = () => {
   }));
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-24">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-xl font-bold text-[#1E293B] flex items-center gap-2">
             <FileText className="text-[#2563EB]" size={22} />
             Accreditation & Institutional Governance Reports
@@ -130,8 +130,8 @@ export const AccreditationReports: React.FC = () => {
       </div>
 
       {/* Control Card */}
-      <form onSubmit={handleGenerate} className="card p-6 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <form onSubmit={handleGenerate} className="card p-5 sm:p-6 space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
           <div>
             <label className="label">Report Formulation</label>
             <select

@@ -49,7 +49,7 @@ export const PostEvaluation: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-16">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
       <button
         type="button"
         onClick={() => navigate(-1)}
@@ -70,12 +70,12 @@ export const PostEvaluation: React.FC = () => {
         </div>
         <div className="flex items-center gap-2 bg-[#F8FAFC] px-4 py-2 rounded-xl border border-[#E2E8F0] shrink-0">
           <Star className="text-amber-500 fill-amber-500" size={17} />
-          <span className="text-sm font-bold text-[#0F172A]">{((responsiveness + technicalDepth + milestoneAdherence + clarity + overallSatisfaction) / 5).toFixed(1)} / 5.0</span>
+          <span className="text-sm font-bold text-[#0F172A] tabular-nums">{((responsiveness + technicalDepth + milestoneAdherence + clarity + overallSatisfaction) / 5).toFixed(1)} / 5.0</span>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           {/* Rubric Sliders Card */}
           <div className="card p-5 sm:p-6 space-y-4 bg-white border border-[#E2E8F0] rounded-2xl">
             <h2 className="text-base font-semibold text-[#0F172A]">

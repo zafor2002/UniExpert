@@ -194,7 +194,7 @@ const AdvisorDiscovery: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5 pb-20">
+    <div className="max-w-6xl mx-auto w-full space-y-5 pb-12">
       {/* BM25 banner */}
       {!vectorSearchOnline && (
         <div className="flex items-center gap-2.5 px-4 py-3 bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl">
@@ -402,7 +402,7 @@ const AdvisorDiscovery: React.FC = () => {
                   <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-start">
                     {/* Avatar */}
                     <div
-                      className={`${avatarColor} rounded-2xl w-13 h-13 sm:w-14 sm:h-14 flex items-center justify-center text-base font-bold shrink-0`}
+                      className={`${avatarColor} rounded-2xl w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center text-base font-bold shrink-0`}
                     >
                       {getInitials(expert.name)}
                     </div>

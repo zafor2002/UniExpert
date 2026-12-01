@@ -164,7 +164,7 @@ export const IncomingProposals: React.FC = () => {
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-16">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
       {/* Back button and Queue Summary */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <button

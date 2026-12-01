@@ -51,10 +51,10 @@ export const TaxonomyConsole: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-24">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
       {/* Top Header */}
-      <div className="card p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
+      <div className="card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1.5">
             <span className="status-badge-primary">
               Ontology Governance
@@ -96,13 +96,13 @@ export const TaxonomyConsole: React.FC = () => {
       {/* Cycle Detection Error Box */}
       <div className="p-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex items-start gap-3">
         <AlertTriangle className="text-[#DC2626] shrink-0 mt-0.5" size={18} />
-        <div className="text-xs text-[#7F1D1D] leading-relaxed">
+        <div className="text-xs text-[#7F1D1D] leading-relaxed text-justify">
           <span className="font-bold block mb-0.5">Taxonomy Validation Error</span>
           Circular dependency detected between domain nodes: <code className="bg-[#FEE2E2] text-[#991B1B] px-1.5 py-0.5 rounded font-mono">[Natural Language Processing] / [Machine Learning] / [NLP Transformer Architectures]</code>. Vector graph cycles prevent topological DAG sorting.
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         {/* Hierarchical Domain Tree */}
         <div className="card p-6 space-y-4">
           <div className="flex items-center justify-between">

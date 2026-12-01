@@ -239,7 +239,7 @@ const EntityReview: React.FC = () => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 pb-12">
+    <div className="max-w-4xl mx-auto w-full space-y-6 pb-12">
       <PageHeader
         title="Entity Review & AI Taxonomy"
         description="Review extracted domains and prerequisite technical skills before ranking advisors."

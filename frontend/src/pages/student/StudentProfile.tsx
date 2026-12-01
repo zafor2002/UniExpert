@@ -58,7 +58,7 @@ export const StudentProfile: React.FC = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-12">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
       {/* Top Banner / Header */}
       <div className="card p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 bg-white border border-[#E2E8F0] rounded-2xl">
         <div className="flex items-center gap-4">
@@ -91,9 +91,10 @@ export const StudentProfile: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
         {/* Left Column: Academic Credentials */}
-        <div className="card p-5 sm:p-6 space-y-5 bg-white border border-[#E2E8F0] rounded-2xl">
+        <div className="card p-5 sm:p-6 flex flex-col justify-between gap-5 bg-white border border-[#E2E8F0] rounded-2xl h-full">
+          <div className="space-y-5">
           <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
             <Award size={17} className="text-[#2563EB]" />
             Academic Details
@@ -185,6 +186,7 @@ export const StudentProfile: React.FC = () => {
             </div>
           </div>
 
+          </div>
           <div className="pt-1">
             {isEditing ? (
               <button type="button" onClick={handleSaveProfile} className="btn-primary w-full text-xs justify-center py-2.5">

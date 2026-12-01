@@ -120,7 +120,7 @@ export const ContributionTracker: React.FC = () => {
   const totalTasks   = CONTRIBUTIONS.filter(c => c.type === 'task').length;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5 pb-16">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
 
       {/* Header */}
       <div className="flex items-start justify-between flex-wrap gap-3">
@@ -168,9 +168,9 @@ export const ContributionTracker: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-1 items-stretch">
             {endorsement.ratings?.map((r: any, idx: number) => (
-              <div key={idx} className="bg-white p-3.5 rounded-xl border border-[#A7F3D0] space-y-1.5">
+              <div key={idx} className="bg-white p-3.5 rounded-xl border border-[#A7F3D0] space-y-1.5 flex flex-col justify-between h-full">
                 <div className="flex justify-between items-center">
                   <span className="text-xs font-semibold text-[#0F172A]">{r.member_name}</span>
                   <span className="status-badge-available font-semibold">

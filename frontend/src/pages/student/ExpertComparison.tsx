@@ -56,7 +56,7 @@ export const ExpertComparison: React.FC = () => {
   const isScoreDifferent = selectedExperts.some((e, _, arr) => (MATCH_SCORES[e.id] || 0) !== (MATCH_SCORES[arr[0].id] || 0));
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5 pb-12">
+    <div className="max-w-6xl mx-auto w-full space-y-5 pb-12">
       {/* Top action header */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <button

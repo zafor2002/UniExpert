@@ -80,7 +80,7 @@ const NewProposal: React.FC = () => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 pb-12">
+    <div className="max-w-4xl mx-auto w-full space-y-6 pb-12">
       <PageHeader
         title="New Proposal"
         description="Describe your capstone problem in plain language to extract prerequisite skills and match advisors."
@@ -179,7 +179,7 @@ const NewProposal: React.FC = () => {
         {/* Privacy note */}
         <div className="flex items-start gap-2.5 p-3.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
           <Lock size={15} className="text-[#64748B] mt-0.5 shrink-0" />
-          <p className="text-xs text-[#475569] leading-relaxed">
+          <p className="text-xs text-[#475569] leading-relaxed text-justify">
             <span className="font-semibold text-[#0F172A]">Privacy note:</span> Proposals remain private until you submit them to an expert.
           </p>
         </div>

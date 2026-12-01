@@ -135,7 +135,7 @@ export default function RegisterPage() {
         {/* Role selector */}
         <div>
           <label className="label">1. Select Institutional Role</label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 items-stretch">
             {ROLES.map((r) => {
               const isSelected = selectedRole === r.key;
               return (
@@ -143,7 +143,7 @@ export default function RegisterPage() {
                   key={r.key}
                   type="button"
                   onClick={() => setSelectedRole(r.key)}
-                  className={`flex flex-col items-center gap-1.5 p-3.5 rounded-xl border transition-all text-center ${
+                  className={`flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-xl border transition-all text-center h-full ${
                     isSelected
                       ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
                       : 'border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white hover:border-[#CBD5E1] text-[#475569]'
@@ -272,7 +272,7 @@ export default function RegisterPage() {
           )}
         </div>
 
-        <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#64748B] leading-relaxed">
+        <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#64748B] leading-relaxed text-justify">
           Proposals and institutional telemetry remain private until officially dispatched into the review queue.
         </div>
 

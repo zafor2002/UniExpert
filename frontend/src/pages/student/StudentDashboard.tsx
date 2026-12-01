@@ -184,7 +184,7 @@ export default function StudentDashboard() {
   );
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 max-w-6xl mx-auto w-full pb-12">
       {/* 1. Minimal Profile Header & Capstone Defense Countdown */}
       <StudentWelcomeHeader
         student={student}
@@ -485,7 +485,7 @@ export default function StudentDashboard() {
                   {negotiationProposal.projectTitle}
                 </h4>
                 {negotiationProposal.negotiationNote && (
-                  <div className="p-3 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#92400E] leading-relaxed">
+                  <div className="p-3 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#92400E] leading-relaxed text-justify">
                     "{negotiationProposal.negotiationNote}"
                   </div>
                 )}

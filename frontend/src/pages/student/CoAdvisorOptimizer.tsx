@@ -27,7 +27,7 @@ export default function CoAdvisorOptimizer() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-12">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-semibold text-[#0F172A]">Co-Advisor Optimizer</h1>
@@ -60,7 +60,7 @@ export default function CoAdvisorOptimizer() {
 
         {/* Advisor header */}
         <div className="flex items-center gap-4">
-          <div className="w-13 h-13 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#1D4ED8] font-bold text-lg flex-shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#1D4ED8] font-bold text-lg shrink-0">
             {drTanvir.name.charAt(0)}
           </div>
           <div className="flex-1 min-w-0">

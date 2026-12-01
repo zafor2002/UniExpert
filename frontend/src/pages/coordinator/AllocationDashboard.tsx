@@ -46,10 +46,10 @@ export const AllocationDashboard: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-24">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
       {/* Top Banner */}
-      <div className="card p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
+      <div className="card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1.5">
             <span className="status-badge-primary">
               Institutional Administration

@@ -40,7 +40,7 @@ export const MentorOnboarding: React.FC = () => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 pb-16">
+    <div className="max-w-4xl mx-auto w-full space-y-6 pb-12">
       {/* Header */}
       <div>
         <h1 className="text-xl font-semibold text-[#0F172A] flex items-center gap-2">

@@ -379,7 +379,7 @@ export const TeamChat: React.FC = () => {
   const pinnedMessages = messages.filter(m => m.pinned);
 
   return (
-    <div className="max-w-6xl mx-auto h-[calc(100vh-8.5rem)] flex gap-0 bg-white border border-[#E2E8F0] rounded-2xl shadow-card overflow-hidden">
+    <div className="max-w-6xl mx-auto w-full h-[calc(100vh-8.5rem)] flex gap-0 bg-white border border-[#E2E8F0] rounded-2xl shadow-card overflow-hidden">
 
       {/* ── Sidebar ───────────────────────────────────────────────────────── */}
       <aside className="w-56 shrink-0 bg-[#F8FAFC] border-r border-[#E2E8F0] flex flex-col">

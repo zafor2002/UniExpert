@@ -53,10 +53,10 @@ export const ResearchPortfolio: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-16">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
       {/* Top Banner */}
       <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1.5 flex-wrap">
             <span className="status-badge-primary">
               Scholar Registry

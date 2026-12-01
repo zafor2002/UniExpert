@@ -29,10 +29,10 @@ export const SystemHealth: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-24">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
       {/* Top Header */}
-      <div className="card p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
+      <div className="card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1.5">
             <span className="status-badge-available">
               Cluster Operational
@@ -52,38 +52,38 @@ export const SystemHealth: React.FC = () => {
       </div>
 
       {/* 4 Telemetry Metric Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 items-stretch">
         {/* Card 1: Uptime */}
-        <div className="card p-5 space-y-1">
+        <div className="card p-5 space-y-1 flex flex-col justify-between h-full">
           <span className="text-xs font-medium text-[#64748B] block">Cluster Availability</span>
-          <span className="text-2xl font-extrabold text-[#059669] block">
+          <span className="text-2xl font-extrabold text-[#059669] block tabular-nums">
             {mockSystemHealth.uptime}%
           </span>
           <span className="text-[11px] text-[#64748B] mt-1 block">Target: 99.50% SLA</span>
         </div>
 
         {/* Card 2: Latency */}
-        <div className="card p-5 space-y-1">
+        <div className="card p-5 space-y-1 flex flex-col justify-between h-full">
           <span className="text-xs font-medium text-[#64748B] block">Qdrant p95 Latency</span>
-          <span className="text-2xl font-extrabold text-[#2563EB] block">
+          <span className="text-2xl font-extrabold text-[#2563EB] block tabular-nums">
             {mockSystemHealth.qdrantLatency} ms
           </span>
           <span className="text-[11px] text-[#64748B] mt-1 block">Target: &lt; 200 ms</span>
         </div>
 
         {/* Card 3: Queue Depth */}
-        <div className="card p-5 space-y-1">
+        <div className="card p-5 space-y-1 flex flex-col justify-between h-full">
           <span className="text-xs font-medium text-[#64748B] block">NLP Queue Depth</span>
-          <span className="text-2xl font-extrabold text-[#0F172A] block">
+          <span className="text-2xl font-extrabold text-[#0F172A] block tabular-nums">
             {mockSystemHealth.queueDepth} Jobs
           </span>
           <span className="text-[11px] text-[#059669] font-medium mt-1 block">Zero Backlog Spill</span>
         </div>
 
         {/* Card 4: Last Backup */}
-        <div className="card p-5 space-y-1">
+        <div className="card p-5 space-y-1 flex flex-col justify-between h-full">
           <span className="text-xs font-medium text-[#64748B] block">Snapshot Backup</span>
-          <span className="text-lg font-bold text-[#0F172A] mt-1 block">
+          <span className="text-lg font-bold text-[#0F172A] mt-1 block tabular-nums">
             3 Hours Ago
           </span>
           <span className="text-[11px] text-[#059669] font-medium mt-1 block">SHA-256 Verified</span>

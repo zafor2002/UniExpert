@@ -84,7 +84,7 @@ export const MyRequests: React.FC = () => {
   const fsmProgressPct = `${Math.round((currentFsmIdx / (FSM_STEPS.length - 1)) * 100)}%`;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-16">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
       {/* Title & Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

@@ -46,7 +46,7 @@ export const CalendarSettings: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-16">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
       <div>
         <h1 className="text-xl font-semibold text-[#0F172A] flex items-center gap-2">
           <Calendar className="text-[#2563EB]" size={20} />

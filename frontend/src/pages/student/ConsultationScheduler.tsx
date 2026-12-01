@@ -88,7 +88,7 @@ END:VCALENDAR`;
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-16">
+    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
       {/* Header */}
       <div>
         <h1 className="text-xl font-semibold text-[#0F172A] flex items-center gap-2">
@@ -103,7 +103,7 @@ END:VCALENDAR`;
       {/* Target Advisor Card */}
       <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-13 h-13 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center font-bold text-base text-[#1D4ED8] shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center font-bold text-base text-[#1D4ED8] shrink-0">
             {advisor.name.split(' ').slice(0, 2).map((n) => n[0]).join('')}
           </div>
           <div>

@@ -45,7 +45,7 @@ export default function StudentWelcomeHeader({
     <div className="space-y-4">
       {/* Variation Switcher */}
       {showSwitcher && (
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#CBD5E1] p-2.5 px-4 rounded-2xl shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#CBD5E1] p-2.5 px-4 rounded-2xl shadow-soft">
           <div className="flex items-center gap-2">
             <Sliders size={14} className="text-[#4D90F0]" />
             <span className="text-xs font-bold uppercase tracking-wider text-[#334155]">
@@ -65,7 +65,7 @@ export default function StudentWelcomeHeader({
                   className={cn(
                     'px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5',
                     variation === v
-                      ? 'bg-[#DDE8FA] text-[#1E3A8A] border border-[#4D90F0]/50 shadow-2xs'
+                      ? 'bg-[#DDE8FA] text-[#1E3A8A] border border-[#4D90F0]/50 shadow-soft'
                       : 'text-[#334155] hover:text-[#0F172A] hover:bg-[#EDF2FB]'
                   )}
                 >
@@ -83,7 +83,7 @@ export default function StudentWelcomeHeader({
               className={cn(
                 'px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5',
                 variation === 'all'
-                  ? 'bg-[#4D90F0] text-white shadow-xs'
+                  ? 'bg-[#4D90F0] text-white shadow-soft'
                   : 'bg-[#EDF2FB] text-[#1E3A8A] border border-[#CBD5E1] hover:bg-[#DDE8FA]'
               )}
             >
@@ -202,7 +202,7 @@ export function Variation2Gradient({ student, daysLeft, targetDate }: VariationP
 
       {/* Left */}
       <div className="flex items-start sm:items-center gap-4 relative z-10">
-        <div className="p-[2px] rounded-2xl bg-gradient-to-tr from-[#4D90F0] via-[#7C8FF5] to-[#34C99A] shadow-xs shrink-0">
+        <div className="p-[2px] rounded-2xl bg-gradient-to-tr from-[#4D90F0] via-[#7C8FF5] to-[#34C99A] shadow-soft shrink-0">
           <div className="w-14 h-14 rounded-[14px] bg-white flex items-center justify-center text-lg font-extrabold text-[#1E3A8A]">
             {student.name?.slice(0, 2).toUpperCase() ?? 'AZ'}
           </div>
@@ -210,7 +210,7 @@ export function Variation2Gradient({ student, daysLeft, targetDate }: VariationP
 
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/90 px-2.5 py-0.5 rounded-full text-[#1E3A8A] border border-[#93C5FD] shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/90 px-2.5 py-0.5 rounded-full text-[#1E3A8A] border border-[#93C5FD] shadow-soft">
               <Sparkles size={11} className="text-[#4D90F0]" />
               Student Lead
             </span>
@@ -225,10 +225,10 @@ export function Variation2Gradient({ student, daysLeft, targetDate }: VariationP
           </h1>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="bg-white/90 border border-[#CBD5E1] text-xs font-semibold text-[#0F172A] px-2.5 py-0.5 rounded-lg shadow-2xs">
+            <span className="bg-white/90 border border-[#CBD5E1] text-xs font-semibold text-[#0F172A] px-2.5 py-0.5 rounded-lg shadow-soft">
               {student.studentId}
             </span>
-            <span className="bg-white/90 border border-[#CBD5E1] text-xs font-semibold text-[#0F172A] px-2.5 py-0.5 rounded-lg shadow-2xs">
+            <span className="bg-white/90 border border-[#CBD5E1] text-xs font-semibold text-[#0F172A] px-2.5 py-0.5 rounded-lg shadow-soft">
               Batch {student.batch} · §{student.section}
             </span>
             <span className="inline-flex items-center gap-1.5 bg-[#BBFBDE] text-[#065F46] border border-[#6EE7B7] text-xs font-bold px-2.5 py-0.5 rounded-lg">
