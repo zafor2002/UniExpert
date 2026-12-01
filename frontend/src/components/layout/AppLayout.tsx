@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
 import Footer from './Footer';
-import { Toaster } from '../shared/Toast';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -39,9 +38,6 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         </div>
         <Footer />
       </main>
-
-      {/* Toast notifications */}
-      <Toaster />
     </div>
   );
 };

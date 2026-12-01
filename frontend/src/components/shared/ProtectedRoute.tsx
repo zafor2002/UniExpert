@@ -18,25 +18,33 @@ const roleDashboards: Record<UserRole, string> = {
 };
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles }) => {
-  const { isAuthenticated, currentRole } = useApp();
+  const { isAuthenticated, mfaRequired, currentRole } = useApp();
   const location = useLocation();
 
-  // Check token in localStorage as immediate fallback to prevent any render-gap race condition
-  const hasToken = typeof window !== 'undefined' ? Boolean(localStorage.getItem('uniexpert_token')) : false;
-  const isAuthed = isAuthenticated || hasToken;
+  if (mfaRequired && !isAuthenticated) {
+    return <Navigate to="/mfa" replace />;
+  }
 
+  // Fallback check against complete stored session to prevent render-gap race conditions
+  let hasCompleteSession = false;
   let effectiveRole = currentRole;
   if (typeof window !== 'undefined') {
     try {
+      const token = localStorage.getItem('uniexpert_token');
       const savedUser = localStorage.getItem('uniexpert_user');
-      if (savedUser) {
+      if (token && savedUser) {
         const parsed = JSON.parse(savedUser);
-        if (parsed.role) effectiveRole = parsed.role;
+        if (parsed.role) {
+          effectiveRole = parsed.role;
+          hasCompleteSession = true;
+        }
       }
     } catch {
       // ignore
     }
   }
+
+  const isAuthed = isAuthenticated || hasCompleteSession;
 
   if (!isAuthed) {
     // Unauthenticated user -> redirect to /login saving attempted location

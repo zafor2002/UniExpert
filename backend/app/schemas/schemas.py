@@ -21,6 +21,24 @@ class Token(BaseModel):
     role: str
     user_id: str
     name: str
+    email: Optional[str] = None
+    department: Optional[str] = "Software Engineering"
+
+class SessionUserResponse(BaseModel):
+    user_id: str
+    name: str
+    email: str
+    role: str
+    department: str = "Software Engineering"
+    is_verified: bool = True
+    student_id: Optional[str] = None
+    batch: Optional[int] = None
+    section: Optional[str] = None
+    degree: Optional[str] = None
+    skills: List[str] = []
+    title: Optional[str] = None
+    slots_used: Optional[int] = None
+    slots_total: Optional[int] = None
 
 class MfaVerify(BaseModel):
     user_id: str

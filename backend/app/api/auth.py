@@ -1,25 +1,33 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from typing import Optional
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.models import User, StudentProfile, FacultyProfile
-from app.schemas.schemas import UserRegister, UserLogin, Token, MfaVerify
-from app.core.security import verify_password, get_password_hash, create_access_token, generate_totp_secret, verify_totp
+from app.schemas.schemas import UserRegister, UserLogin, Token, MfaVerify, SessionUserResponse
+from app.core.security import (
+    verify_password,
+    get_password_hash,
+    create_access_token,
+    decode_access_token,
+    generate_totp_secret,
+    verify_totp,
+)
 from app.core.config import settings
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 @router.post("/register", response_model=Token)
 def register(user_in: UserRegister, db: Session = Depends(get_db)):
+    email = user_in.email.strip().lower()
     # Verify academic domain
-    domain = user_in.email.split("@")[-1]
-    if domain != settings.ALLOWED_EMAIL_DOMAIN and not user_in.email.endswith("diu.edu.bd"):
+    if not (email.endswith(f"@{settings.ALLOWED_EMAIL_DOMAIN}") or email.endswith(".edu.bd") or email.endswith("@techbridge.io")):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Registration restricted to official institutional emails (*@{settings.ALLOWED_EMAIL_DOMAIN})"
         )
     
     # Check existing user
-    if db.query(User).filter(User.email == user_in.email).first():
+    if db.query(User).filter(User.email == email).first():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="An account with this email address already exists."
@@ -27,7 +35,7 @@ def register(user_in: UserRegister, db: Session = Depends(get_db)):
     
     totp_secret = generate_totp_secret()
     new_user = User(
-        email=user_in.email,
+        email=email,
         hashed_password=get_password_hash(user_in.password),
         name=user_in.name,
         role=user_in.role,
@@ -54,7 +62,9 @@ def register(user_in: UserRegister, db: Session = Depends(get_db)):
         token_type="bearer",
         role=new_user.role,
         user_id=new_user.id,
-        name=new_user.name
+        name=new_user.name,
+        email=new_user.email,
+        department=new_user.department,
     )
 
 @router.post("/login", response_model=Token)
@@ -74,7 +84,7 @@ def login(user_in: UserLogin, db: Session = Depends(get_db)):
                 role = "coordinator"
             elif "admin" in email:
                 role = "admin"
-            elif "mentor" in email:
+            elif "mentor" in email or "sakib" in email or "techbridge" in email:
                 role = "mentor"
             elif "audit" in email or "qa" in email:
                 role = "auditor"
@@ -115,8 +125,85 @@ def login(user_in: UserLogin, db: Session = Depends(get_db)):
         token_type="bearer",
         role=user.role,
         user_id=user.id,
-        name=user.name
+        name=user.name,
+        email=user.email,
+        department=user.department,
     )
+
+def get_current_user(
+    authorization: Optional[str] = Header(default=None, alias="Authorization"),
+    db: Session = Depends(get_db),
+) -> User:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing or invalid authentication token.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    token = authorization.split(" ", 1)[1].strip()
+    payload = decode_access_token(token)
+    if not payload or not payload.get("sub"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Session expired or invalid token.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    user = db.query(User).filter(User.id == str(payload["sub"])).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User session no longer exists.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return user
+
+@router.get("/me", response_model=SessionUserResponse)
+def get_me(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    skills: list[str] = []
+    student_id = None
+    batch = None
+    section = None
+    degree = None
+    title = None
+    slots_used = None
+    slots_total = None
+
+    if current_user.role == "student":
+        sp = db.query(StudentProfile).filter(StudentProfile.user_id == current_user.id).first()
+        if sp:
+            student_id = sp.student_id
+            batch = sp.batch
+            section = sp.section
+            degree = sp.degree
+            skills = [s.strip() for s in (sp.skills or "").split(",") if s.strip()]
+    elif current_user.role in ["faculty", "mentor"]:
+        fp = db.query(FacultyProfile).filter(FacultyProfile.user_id == current_user.id).first()
+        if fp:
+            title = fp.title
+            slots_used = fp.slots_used
+            slots_total = fp.slots_total
+            skills = [s.strip() for s in (fp.skills or "").split(",") if s.strip()]
+
+    return SessionUserResponse(
+        user_id=current_user.id,
+        name=current_user.name,
+        email=current_user.email,
+        role=current_user.role,
+        department=current_user.department or "Software Engineering",
+        is_verified=bool(current_user.is_verified),
+        student_id=student_id,
+        batch=batch,
+        section=section,
+        degree=degree,
+        skills=skills,
+        title=title,
+        slots_used=slots_used,
+        slots_total=slots_total,
+    )
+
+@router.post("/logout")
+def logout():
+    return {"success": True, "message": "Session terminated."}
 
 @router.post("/verify-mfa")
 def verify_mfa(mfa_in: MfaVerify, db: Session = Depends(get_db)):

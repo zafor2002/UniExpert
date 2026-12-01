@@ -1,7 +1,11 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
 import type { UserRole, Expert, Student, AdvisoryProposal, Notification } from '../types';
 import { mockStudents, mockExperts, mockProposals, mockNotifications, officeHoursTemplate } from '../data/mockData';
-import { api } from '../api/client';
+import { api, TOKEN_STORAGE_KEY } from '../api/client';
+
+const USER_STORAGE_KEY = 'uniexpert_user';
+const PENDING_MFA_KEY = 'uniexpert_pending_mfa';
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
 interface AppState {
   currentRole: UserRole;
@@ -31,9 +35,9 @@ interface AppContextType extends AppState {
   markAllNotificationsRead: () => void;
   addNotification: (n: Notification) => void;
   login: (email: string, _password: string, targetRole?: UserRole) => { success: boolean; message: string; requiresMfa?: boolean; role?: UserRole };
-  setAuthSession: (user: Student | Expert, role: UserRole, token?: string) => void;
+  setAuthSession: (user: Partial<Student | Expert> & { id: string; name: string; role: UserRole }, role: UserRole, token?: string) => void;
   logout: () => void;
-  submitMfa: (code: string) => { success: boolean; message: string };
+  submitMfa: (code: string) => { success: boolean; message: string; role?: UserRole };
   incrementLoginAttempts: () => void;
   resetLockout: () => void;
 }
@@ -49,45 +53,149 @@ const roleUserMap: Record<UserRole, Student | Expert> = {
   auditor: { id: 'audit-1', name: 'DIU Quality Assurance Cell', email: 'qa@diu.edu.bd', role: 'auditor', department: 'QA' } as unknown as Expert,
 };
 
-export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AppState>(() => {
-    let savedRole: UserRole = 'student';
-    let savedUser: Student | Expert = mockStudents[0];
-    let isAuth = false;
+function isTokenExpired(token: string, storedExpiresAt?: number): boolean {
+  if (!token) return true;
+  if (storedExpiresAt && Date.now() >= storedExpiresAt) {
+    return true;
+  }
+  if (token.startsWith('mock_jwt_')) {
+    return false;
+  }
+  try {
+    const parts = token.split('.');
+    // Support both standard 3-part JWT and backend 2-part HMAC payload.sig tokens
+    const payloadB64 = parts.length === 3 ? parts[1] : parts.length === 2 ? parts[0] : null;
+    if (!payloadB64) return false;
+    const normalized = payloadB64.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded));
+    if (typeof payload.exp === 'number') {
+      return Date.now() >= payload.exp * 1000;
+    }
+    if (typeof payload.exp === 'string') {
+      const expTime = new Date(payload.exp).getTime();
+      return !Number.isNaN(expTime) && Date.now() >= expTime;
+    }
+  } catch {
+    // Ignore decode errors for opaque tokens
+  }
+  return false;
+}
 
-    try {
-      const savedToken = typeof window !== 'undefined' ? localStorage.getItem('uniexpert_token') : null;
-      const savedUserStr = typeof window !== 'undefined' ? localStorage.getItem('uniexpert_user') : null;
-      if (savedToken && savedUserStr) {
-        const u = JSON.parse(savedUserStr);
-        if (u.role && roleUserMap[u.role as UserRole]) {
-          savedRole = u.role as UserRole;
-          savedUser = roleUserMap[savedRole] || mockStudents[0];
-          isAuth = true;
-        }
+function buildUserForRole(role: UserRole, overrides?: Record<string, any> | null): Student | Expert {
+  const base = roleUserMap[role] || mockStudents[0];
+  if (!overrides) return base;
+  const cleaned: Record<string, any> = {};
+  for (const [key, val] of Object.entries(overrides)) {
+    if (val !== undefined && val !== null && val !== '') {
+      if (Array.isArray(val) && val.length === 0) continue;
+      cleaned[key] = val;
+    }
+  }
+  return { ...base, ...cleaned, role } as Student | Expert;
+}
+
+function persistSession(user: Student | Expert, role: UserRole, token?: string) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (token) {
+      localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    }
+    localStorage.setItem(
+      USER_STORAGE_KEY,
+      JSON.stringify({
+        id: user.id,
+        role,
+        name: user.name,
+        email: user.email,
+        department: user.department,
+        studentId: (user as Student).studentId,
+        skills: (user as Student).skills,
+        expiresAt: Date.now() + SESSION_TTL_MS,
+      })
+    );
+    sessionStorage.removeItem(PENDING_MFA_KEY);
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function clearStoredSession() {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    localStorage.removeItem(USER_STORAGE_KEY);
+    sessionStorage.removeItem(PENDING_MFA_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+function readStoredSession(): { isAuth: boolean; role: UserRole; user: Student | Expert; mfaPending: boolean } {
+  let savedRole: UserRole = 'student';
+  let savedUser: Student | Expert = mockStudents[0];
+  let isAuth = false;
+  let mfaPending = false;
+
+  if (typeof window === 'undefined') {
+    return { isAuth, role: savedRole, user: savedUser, mfaPending };
+  }
+
+  try {
+    const savedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+    const savedUserStr = localStorage.getItem(USER_STORAGE_KEY);
+    if (savedToken && savedUserStr) {
+      const u = JSON.parse(savedUserStr);
+      if (u.role && roleUserMap[u.role as UserRole] && !isTokenExpired(savedToken, u.expiresAt)) {
+        savedRole = u.role as UserRole;
+        savedUser = buildUserForRole(savedRole, u);
+        isAuth = true;
+      } else {
+        clearStoredSession();
       }
-    } catch {
-      // ignore
+    } else if (savedToken && !savedUserStr) {
+      // Half-written token without user payload -> clean up stale state
+      clearStoredSession();
     }
 
+    if (!isAuth) {
+      const pendingStr = sessionStorage.getItem(PENDING_MFA_KEY);
+      if (pendingStr) {
+        const p = JSON.parse(pendingStr);
+        if (p.role && roleUserMap[p.role as UserRole]) {
+          savedRole = p.role as UserRole;
+          savedUser = buildUserForRole(savedRole, p.user);
+          mfaPending = true;
+        }
+      }
+    }
+  } catch {
+    clearStoredSession();
+  }
+
+  return { isAuth, role: savedRole, user: savedUser, mfaPending };
+}
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<AppState>(() => {
+    const initial = readStoredSession();
     return {
-      currentRole: savedRole,
-      currentUser: savedUser,
+      currentRole: initial.role,
+      currentUser: initial.user,
       darkMode: false,
       experts: mockExperts,
       proposals: mockProposals,
       notifications: mockNotifications,
       compareList: [],
-      isAuthenticated: isAuth,
-      mfaRequired: false,
+      isAuthenticated: initial.isAuth,
+      mfaRequired: initial.mfaPending,
       loginAttempts: 0,
       lockedUntil: null,
       vectorSearchOnline: true,
     };
   });
 
-  // Check saved session & sync proposals from backend
-  useEffect(() => {
+  const syncBackendData = useCallback(() => {
     // Fetch live 50 faculty profiles from backend SQLite
     api.getFaculty()
       .then((facList) => {
@@ -160,12 +268,87 @@ export function AppProvider({ children }: { children: ReactNode }) {
       });
   }, []);
 
+  // Validate saved backend session on startup & sync backend data
+  useEffect(() => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem(TOKEN_STORAGE_KEY) : null;
+    if (token && !token.startsWith('mock_jwt_')) {
+      api.getSession(token)
+        .then((sessionUser) => {
+          if (sessionUser && sessionUser.role && roleUserMap[sessionUser.role as UserRole]) {
+            const role = sessionUser.role as UserRole;
+            const hydratedUser = buildUserForRole(role, {
+              id: sessionUser.user_id,
+              name: sessionUser.name,
+              email: sessionUser.email,
+              department: sessionUser.department,
+              studentId: sessionUser.student_id,
+              batch: sessionUser.batch,
+              section: sessionUser.section,
+              degree: sessionUser.degree,
+              skills: sessionUser.skills,
+              title: sessionUser.title,
+              slotsUsed: sessionUser.slots_used,
+              slotsTotal: sessionUser.slots_total,
+            });
+            persistSession(hydratedUser, role, token);
+            setState(prev => ({
+              ...prev,
+              isAuthenticated: true,
+              currentRole: role,
+              currentUser: hydratedUser,
+            }));
+          }
+        })
+        .catch((err: any) => {
+          if (err?.message === 'SESSION_INVALID' || err?.status === 401 || err?.status === 403) {
+            clearStoredSession();
+            setState(prev => ({
+              ...prev,
+              isAuthenticated: false,
+              mfaRequired: false,
+              currentRole: 'student',
+              currentUser: mockStudents[0],
+            }));
+          }
+        });
+    }
+  }, []);
+
+  // Sync faculty & proposals initially and whenever user logs in
+  useEffect(() => {
+    syncBackendData();
+  }, [syncBackendData, state.isAuthenticated]);
+
+  // Keep auth session synchronized across browser tabs
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === TOKEN_STORAGE_KEY || e.key === USER_STORAGE_KEY) {
+        const next = readStoredSession();
+        setState(prev => ({
+          ...prev,
+          isAuthenticated: next.isAuth,
+          mfaRequired: next.mfaPending,
+          currentRole: next.role,
+          currentUser: next.user,
+        }));
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
   const setRole = useCallback((role: UserRole) => {
-    setState(prev => ({
-      ...prev,
-      currentRole: role,
-      currentUser: roleUserMap[role],
-    }));
+    const nextUser = roleUserMap[role];
+    setState(prev => {
+      if (prev.isAuthenticated) {
+        persistSession(nextUser, role);
+      }
+      return {
+        ...prev,
+        currentRole: role,
+        currentUser: nextUser,
+      };
+    });
   }, []);
 
   const toggleDarkMode = useCallback(() => {
@@ -241,22 +424,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState(prev => ({ ...prev, notifications: [n, ...prev.notifications] }));
   }, []);
 
-  const setAuthSession = useCallback((user: Student | Expert, role: UserRole, token?: string) => {
-    try {
-      if (token) localStorage.setItem('uniexpert_token', token);
-      localStorage.setItem('uniexpert_user', JSON.stringify({
-        id: user.id,
-        role: role,
-        name: user.name,
-      }));
-    } catch {
-      // ignore
-    }
+  const setAuthSession = useCallback((user: Partial<Student | Expert> & { id: string; name: string; role: UserRole }, role: UserRole, token?: string) => {
+    const mergedUser = buildUserForRole(role, user);
+    const activeToken = token || (typeof window !== 'undefined' ? localStorage.getItem(TOKEN_STORAGE_KEY) : null) || `mock_jwt_${role}_${Date.now()}`;
+    persistSession(mergedUser, role, activeToken);
     setState(prev => ({
       ...prev,
       isAuthenticated: true,
       currentRole: role,
-      currentUser: user,
+      currentUser: mergedUser,
       mfaRequired: false,
       loginAttempts: 0,
       lockedUntil: null,
@@ -264,29 +440,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback((email: string, _password: string, targetRole?: UserRole) => {
+    const normalizedEmail = email.trim().toLowerCase();
     // Permissive institutional check for seamless demo & test experience
-    const validDomain = email.includes('diu.edu.bd') || email.includes('.edu.bd') || email.includes('@techbridge.io') || email.includes('diu') || email.includes('student') || email.includes('faculty');
+    const validDomain =
+      normalizedEmail.includes('diu.edu.bd') ||
+      normalizedEmail.includes('.edu.bd') ||
+      normalizedEmail.includes('@techbridge.io') ||
+      normalizedEmail.includes('diu') ||
+      normalizedEmail.includes('student') ||
+      normalizedEmail.includes('faculty');
     if (validDomain) {
-      const requiresMfa = email.includes('admin') || email.includes('coord');
+      const requiresMfa = normalizedEmail.includes('admin') || normalizedEmail.includes('coord');
       const resolvedRole: UserRole = targetRole || (
-        email.includes('shohel') || email.includes('arman') || email.includes('faculty') ? 'faculty' :
-        email.includes('coord') ? 'coordinator' :
-        email.includes('admin') ? 'admin' :
-        email.includes('mentor') || email.includes('sakib') || email.includes('techbridge') ? 'mentor' :
-        email.includes('audit') || email.includes('qa') ? 'auditor' : 'student'
+        normalizedEmail.includes('shohel') || normalizedEmail.includes('arman') || normalizedEmail.includes('faculty') ? 'faculty' :
+        normalizedEmail.includes('coord') ? 'coordinator' :
+        normalizedEmail.includes('admin') ? 'admin' :
+        normalizedEmail.includes('mentor') || normalizedEmail.includes('sakib') || normalizedEmail.includes('techbridge') ? 'mentor' :
+        normalizedEmail.includes('audit') || normalizedEmail.includes('qa') ? 'auditor' : 'student'
       );
-      const user = roleUserMap[resolvedRole] || mockStudents[0];
-      const token = 'mock_jwt_' + resolvedRole + '_' + Date.now();
+      const user = buildUserForRole(resolvedRole, {
+        email: normalizedEmail,
+      });
 
-      try {
-        localStorage.setItem('uniexpert_token', token);
-        localStorage.setItem('uniexpert_user', JSON.stringify({
-          id: user.id,
-          role: resolvedRole,
-          name: user.name,
-        }));
-      } catch {
-        // ignore
+      if (requiresMfa) {
+        clearStoredSession();
+        try {
+          sessionStorage.setItem(PENDING_MFA_KEY, JSON.stringify({ role: resolvedRole, user }));
+        } catch {
+          // ignore
+        }
+      } else {
+        const token = 'mock_jwt_' + resolvedRole + '_' + Date.now();
+        persistSession(user, resolvedRole, token);
       }
 
       setState(prev => ({
@@ -309,12 +494,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(() => {
-    try {
-      localStorage.removeItem('uniexpert_token');
-      localStorage.removeItem('uniexpert_user');
-    } catch {
-      // ignore
-    }
+    api.logout();
+    clearStoredSession();
     setState(prev => ({
       ...prev,
       isAuthenticated: false,
@@ -326,23 +507,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const submitMfa = useCallback((code: string) => {
     if (code === '123456') {
-      setState(prev => {
-        try {
-          localStorage.setItem('uniexpert_token', 'mock_jwt_mfa_' + prev.currentRole + '_' + Date.now());
-          localStorage.setItem('uniexpert_user', JSON.stringify({
-            id: prev.currentRole + '-1',
-            role: prev.currentRole,
-            name: roleUserMap[prev.currentRole]?.name || prev.currentRole.toUpperCase()
-          }));
-        } catch {
-          // ignore
+      let resolvedRole: UserRole = state.currentRole;
+      let resolvedUser: Student | Expert = state.currentUser || roleUserMap[resolvedRole] || mockStudents[0];
+      try {
+        const pendingStr = sessionStorage.getItem(PENDING_MFA_KEY);
+        if (pendingStr) {
+          const parsed = JSON.parse(pendingStr);
+          if (parsed.role && roleUserMap[parsed.role as UserRole]) {
+            resolvedRole = parsed.role as UserRole;
+            resolvedUser = buildUserForRole(resolvedRole, parsed.user);
+          }
         }
-        return { ...prev, isAuthenticated: true, mfaRequired: false };
-      });
-      return { success: true, message: 'Authentication successful.' };
+      } catch {
+        // ignore
+      }
+
+      const token = 'mock_jwt_mfa_' + resolvedRole + '_' + Date.now();
+      persistSession(resolvedUser, resolvedRole, token);
+
+      setState(prev => ({
+        ...prev,
+        isAuthenticated: true,
+        mfaRequired: false,
+        currentRole: resolvedRole,
+        currentUser: resolvedUser,
+      }));
+      return { success: true, message: 'Authentication successful.', role: resolvedRole };
     }
     return { success: false, message: 'Invalid MFA code.' };
-  }, []);
+  }, [state.currentRole, state.currentUser]);
 
   const incrementLoginAttempts = useCallback(() => {
     setState(prev => {

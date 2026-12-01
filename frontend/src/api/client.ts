@@ -74,52 +74,136 @@ export interface ProposalPayload {
   co_advisor_id?: string;
 }
 
+export const TOKEN_STORAGE_KEY = 'uniexpert_token';
+
+export function getStoredToken(): string | null {
+  try {
+    return typeof window !== 'undefined' ? localStorage.getItem(TOKEN_STORAGE_KEY) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function authHeaders(extra: Record<string, string> = {}, tokenOverride?: string): Record<string, string> {
+  const token = tokenOverride ?? getStoredToken();
+  const headers: Record<string, string> = { ...extra };
+  if (token && !token.startsWith('mock_jwt_')) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  return headers;
+}
+
+async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}, timeoutMs = 5000): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } catch (e: any) {
+    if (e?.name === 'AbortError' || e?.name === 'TypeError' || String(e?.message).includes('fetch')) {
+      throw new Error('BACKEND_OFFLINE');
+    }
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export const api = {
   // Auth
   async login(payload: LoginPayload) {
-    try {
-      const res = await fetch(`${API_BASE}/auth/login`, {
+    const res = await fetchWithTimeout(
+      `${API_BASE}/auth/login`,
+      {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
-      });
-      if (!res.ok) {
-        let errMsg = 'Failed to login';
-        try {
-          const err = await res.json();
-          errMsg = err.detail || errMsg;
-        } catch (_) {}
-        // If server returned 500, 502, 504 (e.g. proxy couldn't reach backend), mark as offline
-        if (res.status >= 500) {
-          throw new Error('BACKEND_OFFLINE');
-        }
-        throw new Error(errMsg);
+      },
+      5000
+    );
+    if (!res.ok) {
+      let errMsg = 'Failed to login';
+      try {
+        const err = await res.json();
+        errMsg = err.detail || errMsg;
+      } catch {
+        // ignore JSON parse failure
       }
-      return res.json();
-    } catch (e: any) {
-      if (e.message !== 'BACKEND_OFFLINE' && (e.name === 'TypeError' || e.message.includes('fetch') || e.message.includes('Failed to fetch'))) {
+      // If server returned 500, 502, 504 (e.g. proxy couldn't reach backend), mark as offline
+      if (res.status >= 500 || res.status === 404) {
         throw new Error('BACKEND_OFFLINE');
       }
-      throw e;
+      const error = new Error(errMsg) as Error & { status?: number };
+      error.status = res.status;
+      throw error;
     }
+    return res.json();
   },
 
   async register(payload: RegisterPayload) {
-    const res = await fetch(`${API_BASE}/auth/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    const res = await fetchWithTimeout(
+      `${API_BASE}/auth/register`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      },
+      6000
+    );
     if (!res.ok) {
-      const err = await res.json();
+      if (res.status >= 500) throw new Error('BACKEND_OFFLINE');
+      const err = await res.json().catch(() => ({}));
       throw new Error(err.detail || 'Failed to register');
     }
     return res.json();
   },
 
+  async getSession(tokenOverride?: string) {
+    const token = tokenOverride ?? getStoredToken();
+    if (!token || token.startsWith('mock_jwt_')) {
+      return null;
+    }
+    const res = await fetchWithTimeout(
+      `${API_BASE}/auth/me`,
+      {
+        method: 'GET',
+        headers: authHeaders({}, token),
+      },
+      5000
+    );
+    if (res.status === 401 || res.status === 403) {
+      const error = new Error('SESSION_INVALID') as Error & { status?: number };
+      error.status = res.status;
+      throw error;
+    }
+    if (!res.ok) {
+      if (res.status >= 500 || res.status === 404) {
+        throw new Error('BACKEND_OFFLINE');
+      }
+      throw new Error('Failed to validate session');
+    }
+    return res.json();
+  },
+
+  async logout() {
+    try {
+      await fetchWithTimeout(
+        `${API_BASE}/auth/logout`,
+        {
+          method: 'POST',
+          headers: authHeaders(),
+        },
+        3000
+      );
+    } catch {
+      // Ignore offline/network errors on logout
+    }
+  },
+
   // Proposals
   async getProposals() {
-    const res = await fetch(`${API_BASE}/proposals/`);
+    const res = await fetch(`${API_BASE}/proposals/`, {
+      headers: authHeaders(),
+    });
     if (!res.ok) throw new Error('Failed to fetch proposals');
     return res.json();
   },
@@ -127,7 +211,7 @@ export const api = {
   async submitProposal(payload: ProposalPayload) {
     const res = await fetch(`${API_BASE}/proposals/`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(payload),
     });
     if (!res.ok) {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Eye,
   EyeOff,
@@ -27,6 +27,14 @@ const roleDashboards: Record<string, string> = {
   auditor: '/auditor/trail',
 };
 
+function resolvePostLoginPath(role: UserRole, fromPath?: string): string {
+  const defaultPath = roleDashboards[role] ?? '/student/dashboard';
+  if (!fromPath || !fromPath.startsWith(`/${role}`)) {
+    return defaultPath;
+  }
+  return fromPath;
+}
+
 function formatCountdown(ms: number) {
   if (ms <= 0) return '0:00';
   const totalSec = Math.ceil(ms / 1000);
@@ -37,20 +45,24 @@ function formatCountdown(ms: number) {
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { isAuthenticated, login, setAuthSession, incrementLoginAttempts, resetLockout, loginAttempts, lockedUntil, currentRole } = useApp();
 
-  // If already authenticated, redirect to appropriate role dashboard
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate(roleDashboards[currentRole] ?? '/student/dashboard', { replace: true });
-    }
-  }, [isAuthenticated, currentRole, navigate]);
+  const fromState = (location.state as { from?: { pathname?: string; search?: string } } | null)?.from;
+  const fromPath = fromState?.pathname ? `${fromState.pathname}${fromState.search || ''}` : undefined;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [countdown, setCountdown] = useState(0);
+
+  // If already authenticated, redirect to appropriate role dashboard
+  useEffect(() => {
+    if (isAuthenticated && !loading) {
+      navigate(resolvePostLoginPath(currentRole, fromPath), { replace: true });
+    }
+  }, [isAuthenticated, loading, currentRole, fromPath, navigate]);
 
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -105,26 +117,38 @@ export default function LoginPage() {
 
     try {
       // 1. Try real backend API first
-      const res = await api.login({ email, password });
+      const res = await api.login({ email: email.trim(), password });
       if (res && res.access_token) {
         const finalRole = (res.role || targetRole) as UserRole;
         const userObj: any = {
           id: res.user_id || `${finalRole}-1`,
           name: res.name || roleDisplayName[finalRole] || 'User',
           role: finalRole,
-          email: email
+          email: res.email || email.trim().toLowerCase(),
+          department: res.department,
         };
         setAuthSession(userObj, finalRole, res.access_token);
         setLoading(false);
         toast.success(`Welcome back, ${userObj.name}!`);
-        navigate(roleDashboards[finalRole] ?? '/student/dashboard', { replace: true });
+        navigate(resolvePostLoginPath(finalRole, fromPath), { replace: true });
         return;
       }
     } catch (err: any) {
-      console.warn('Backend API login notice:', err.message);
+      if (err?.message !== 'BACKEND_OFFLINE' && (err?.status === 401 || err?.status === 400 || err?.status === 403)) {
+        setLoading(false);
+        incrementLoginAttempts();
+        const remaining = 5 - (loginAttempts + 1);
+        if (remaining > 0) {
+          toast.error(`${err.message} (${remaining} attempt${remaining !== 1 ? 's' : ''} left)`);
+        } else {
+          toast.error('Account temporarily locked due to failed attempts.');
+        }
+        return;
+      }
+      console.warn('Backend API offline, using local fallback:', err?.message);
     }
 
-    // 2. Seamless local fallback for instant testing/demo
+    // 2. Seamless local fallback for instant testing/demo when backend is offline
     const result = login(email, password, targetRole);
     setLoading(false);
 
@@ -135,7 +159,7 @@ export default function LoginPage() {
         navigate('/mfa', { replace: true });
       } else {
         toast.success(`Signed in successfully as ${finalRole.toUpperCase()}.`);
-        navigate(roleDashboards[finalRole] ?? '/student/dashboard', { replace: true });
+        navigate(resolvePostLoginPath(finalRole, fromPath), { replace: true });
       }
     } else {
       incrementLoginAttempts();

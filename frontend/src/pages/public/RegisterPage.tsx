@@ -95,24 +95,21 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       // Call backend registration endpoint
-      const res = await api.register({
+      await api.register({
         name: fullName,
-        email,
+        email: email.trim().toLowerCase(),
         password,
         role: selectedRole,
         department: department || 'Software Engineering',
         student_id: selectedRole === 'student' ? '232-35-000' : undefined
       });
-      if (res.access_token) {
-        localStorage.setItem('uniexpert_token', res.access_token);
-      }
       setLoading(false);
-      toast.success('Account registered successfully with backend. Please verify your email.');
+      toast.success('Account registered successfully. Please verify your email.');
       navigate('/verify-email');
       return;
     } catch (err: any) {
       console.warn('Backend API registration:', err.message);
-      if (err.message && !err.message.includes('Failed to fetch') && !err.message.includes('NetworkError')) {
+      if (err.message && err.message !== 'BACKEND_OFFLINE' && !err.message.includes('Failed to fetch') && !err.message.includes('NetworkError')) {
         setLoading(false);
         toast.error(err.message);
         return;

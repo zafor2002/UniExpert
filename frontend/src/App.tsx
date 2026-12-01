@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import AppLayout from './components/layout/AppLayout';
 import ProtectedRoute from './components/shared/ProtectedRoute';
+import { Toaster } from './components/shared/Toast';
 
 // Public pages
 import LandingPage from './pages/public/LandingPage';
@@ -91,7 +92,8 @@ const AuditorRoute = ({ children }: { children: React.ReactNode }) => (
 
 export default function App() {
   return (
-    <Routes>
+    <>
+      <Routes>
       {/* Public Unauthenticated Routes */}
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
@@ -159,5 +161,7 @@ export default function App() {
       {/* Catch-all */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    <Toaster />
+  </>
   );
 }

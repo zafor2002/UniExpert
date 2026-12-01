@@ -163,23 +163,41 @@ export function EmailVerifyPage() {
 
 // ─── MFA Page ────────────────────────────────────────────────────────────────
 
+const roleDashboards: Record<string, string> = {
+  student: '/student/dashboard',
+  faculty: '/faculty/dashboard',
+  mentor: '/mentor/dashboard',
+  coordinator: '/coordinator/dashboard',
+  admin: '/admin/taxonomy',
+  auditor: '/auditor/trail',
+};
+
 export function MfaPage() {
   const navigate = useNavigate();
-  const { submitMfa, currentRole } = useApp();
+  const { submitMfa, currentRole, isAuthenticated, mfaRequired } = useApp();
 
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(roleDashboards[currentRole] || '/coordinator/dashboard', { replace: true });
+    } else if (!mfaRequired) {
+      navigate('/login', { replace: true });
+    }
+  }, [isAuthenticated, mfaRequired, currentRole, navigate]);
+
   async function handleVerify(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    await new Promise(r => setTimeout(r, 600));
+    await new Promise(r => setTimeout(r, 400));
     const result = submitMfa(code);
     setLoading(false);
 
     if (result.success) {
+      const targetRole = result.role || currentRole;
       toast.success('MFA verified. Authentication complete.');
-      navigate(currentRole === 'admin' ? '/admin/taxonomy' : '/coordinator/dashboard');
+      navigate(roleDashboards[targetRole] || '/coordinator/dashboard', { replace: true });
     } else {
       toast.error('Invalid MFA code. Try 123456 for demo.');
     }
