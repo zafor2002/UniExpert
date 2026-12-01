@@ -45,6 +45,7 @@ UniExpert replaces rigid keyword directories with a **problem-first discovery en
 - **Academic Term:** Fall 2026 (October — December 2026, 12 Weeks)
 - **Date of Submission:** October 14, 2026
 - **Agile Development Journal:** [**`JOURNAL.md`**](./JOURNAL.md) (Chronological Daily Activity Log)
+- **Project Kanban Board:** [**`KANBAN.md`**](./KANBAN.md) (Synced with Notion Tasks & Feature Readiness Trackers)
 
 ### 👨‍💻 Student Engineering Team & Contribution Breakdown
 
