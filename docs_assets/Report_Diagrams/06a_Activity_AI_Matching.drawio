@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-01T01:55:00.000Z" agent="UniExpert" version="24.0.0" type="device">
+  <diagram id="act_06a" name="Figure 9.4 - Activity AI Matching">
+    <mxGraphModel dx="1600" dy="1110" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1110" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+        <mxCell id="t_bg" value="" style="rounded=0;fillColor=#f3f4f6;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="20" y="20" width="1560" height="58" as="geometry"/></mxCell>
+        <mxCell id="t_txt" value="&lt;b&gt;&lt;font style=&quot;font-size:17px&quot; color=&quot;#000000&quot;&gt;Figure 9.4: Activity Diagram — NLP Extraction, Hybrid Matching &amp;amp; ΔK Set-Cover&lt;/font&gt;&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="20" y="20" width="1560" height="36" as="geometry"/></mxCell>
+        <mxCell id="t_sub" value="&lt;font style=&quot;font-size:11px&quot; color=&quot;#333333&quot;&gt;UML 2.x Swimlane Activity Diagram (nlp_extractor.py, semantic_matcher.py, ai_matcher.py &amp;amp; set_cover_optimizer.py)&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="20" y="52" width="1560" height="22" as="geometry"/></mxCell>
+
+        <mxCell id="sw1" value="&lt;b&gt;Student Project Lead&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1"><mxGeometry x="30" y="95" width="390" height="980" as="geometry"/></mxCell>
+        <mxCell id="sw2" value="&lt;b&gt;React Frontend (UI)&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1"><mxGeometry x="420" y="95" width="380" height="980" as="geometry"/></mxCell>
+        <mxCell id="sw3" value="&lt;b&gt;AI &amp;amp; NLP Engine (FastAPI)&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1"><mxGeometry x="800" y="95" width="400" height="980" as="geometry"/></mxCell>
+        <mxCell id="sw4" value="&lt;b&gt;Database &amp;amp; Vector Index&lt;/b&gt;" style="swimlane;startSize=32;fillColor=#ffffff;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1"><mxGeometry x="1200" y="95" width="370" height="980" as="geometry"/></mxCell>
+
+        <mxCell id="n_start" value="" style="ellipse;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="sw1"><mxGeometry x="181" y="50" width="28" height="28" as="geometry"/></mxCell>
+        <mxCell id="a1" value="Enter Title &amp;amp; Problem Statement" style="rounded=1;arcSize=35;whiteSpace=wrap;html=1;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;fontSize=11;fontStyle=1;" vertex="1" parent="sw1"><mxGeometry x="90" y="105" width="210" height="54" as="geometry"/></mxCell>
+        <mxCell id="a2" value="POST /api/matching/extract-entities" style="rounded=1;arcSize=35;whiteSpace=wrap;html=1;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;fontSize=11;fontStyle=1;" vertex="1" parent="sw2"><mxGeometry x="85" y="105" width="210" height="54" as="geometry"/></mxCell>
+        <mxCell id="a3" value="Extract Domains, K_req &amp;amp; Complexity Level (1–5)" style="rounded=1;arcSize=35;whiteSpace=wrap;html=1;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;fontSize=11;fontStyle=1;" vertex="1" parent="sw3"><mxGeometry x="85" y="105" width="230" height="54" as="geometry"/></mxCell>
+        <mxCell id="a4" value="Render Skill Chips &amp;amp; Filter Options" style="rounded=1;arcSize=35;whiteSpace=wrap;html=1;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;fontSize=11;fontStyle=1;" vertex="1" parent="sw2"><mxGeometry x="85" y="210" width="210" height="54" as="geometry"/></mxCell>
+        <mxCell id="d1" value="Refine Skills?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=10;fontStyle=1;" vertex="1" parent="sw1"><mxGeometry x="135" y="205" width="120" height="64" as="geometry"/></mxCell>
+        <mxCell id="a5" value="Adjust K_req / Team Skills" style="rounded=1;arcSize=35;whiteSpace=wrap;html=1;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;fontSize=11;fontStyle=1;" vertex="1" parent="sw1"><mxGeometry x="95" y="315" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="a6" value="POST /api/matching/discover" style="rounded=1;arcSize=35;whiteSpace=wrap;html=1;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;fontSize=11;fontStyle=1;" vertex="1" parent="sw2"><mxGeometry x="85" y="405" width="210" height="54" as="geometry"/></mxCell>
+        <mxCell id="a7" value="Load FacultyProfile &amp;amp; Publications Corpus" style="rounded=1;arcSize=35;whiteSpace=wrap;html=1;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;fontSize=11;fontStyle=1;" vertex="1" parent="sw4"><mxGeometry x="80" y="405" width="210" height="54" as="geometry"/></mxCell>
+        <mxCell id="a8" value="Fit Sublinear TF-IDF (1,3)-Gram &amp;amp; Cosine Sim (S_sem)" style="rounded=1;arcSize=35;whiteSpace=wrap;html=1;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;fontSize=11;fontStyle=1;" vertex="1" parent="sw3"><mxGeometry x="80" y="495" width="240" height="56" as="geometry"/></mxCell>
+        <mxCell id="a9" value="Compute 5-Factor Hybrid Score (0.40/0.25/0.15/0.10/0.10)" style="rounded=1;arcSize=35;whiteSpace=wrap;html=1;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;fontSize=11;fontStyle=1;" vertex="1" parent="sw3"><mxGeometry x="80" y="590" width="240" height="56" as="geometry"/></mxCell>
+        <mxCell id="a10" value="Display Ranked Matches &amp;amp; 5-Axis XAI Radar" style="rounded=1;arcSize=35;whiteSpace=wrap;html=1;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;fontSize=11;fontStyle=1;" vertex="1" parent="sw2"><mxGeometry x="85" y="685" width="210" height="54" as="geometry"/></mxCell>
+        <mxCell id="a10b" value="Inspect XAI Radar Breakdown" style="rounded=1;arcSize=35;whiteSpace=wrap;html=1;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;fontSize=11;fontStyle=1;" vertex="1" parent="sw1"><mxGeometry x="90" y="685" width="210" height="54" as="geometry"/></mxCell>
+        <mxCell id="d2" value="Gap ΔK Exists?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=10;fontStyle=1;" vertex="1" parent="sw1"><mxGeometry x="135" y="775" width="120" height="64" as="geometry"/></mxCell>
+        <mxCell id="a11" value="Greedy Set-Cover Optimizer (POST /optimize-coadvisor)" style="rounded=1;arcSize=35;whiteSpace=wrap;html=1;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;fontSize=11;fontStyle=1;" vertex="1" parent="sw3"><mxGeometry x="80" y="780" width="240" height="56" as="geometry"/></mxCell>
+        <mxCell id="a12" value="Select Primary Advisor &amp;amp; Optional Co-Advisor" style="rounded=1;arcSize=35;whiteSpace=wrap;html=1;fillColor=#ffffff;fontColor=#000000;strokeColor=#000000;fontSize=11;fontStyle=1;" vertex="1" parent="sw1"><mxGeometry x="90" y="875" width="210" height="52" as="geometry"/></mxCell>
+        <mxCell id="n_end" value="" style="ellipse;shape=doubleEllipse;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="sw1"><mxGeometry x="180" y="942" width="30" height="30" as="geometry"/></mxCell>
+
+        <mxCell id="e0" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="sw1" source="n_start" target="a1"/>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="a1" target="a2"/>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="a2" target="a3"/>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="a3" target="a4"/>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="a4" target="d1"/>
+        <mxCell id="e5" value="[Yes]" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;labelBackgroundColor=#ffffff;" edge="1" parent="sw1" source="d1" target="a5"/>
+        <mxCell id="e6" value="[No]" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d1" target="a6"/>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="a5" target="a6"/>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="a6" target="a7"/>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="a7" target="a8"/>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="sw3" source="a8" target="a9"/>
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="a9" target="a10"/>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="a10" target="a10b"/>
+        <mxCell id="e13" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="sw1" source="a10b" target="d2"/>
+        <mxCell id="e14" value="[Yes: ΔK &amp;gt; 0]" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d2" target="a11"/>
+        <mxCell id="e15" value="[No: ΔK = ∅]" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;labelBackgroundColor=#ffffff;" edge="1" parent="sw1" source="d2" target="a12"/>
+        <mxCell id="e16" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="a11" target="a12"/>
+        <mxCell id="e17" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="sw1" source="a12" target="n_end"/>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

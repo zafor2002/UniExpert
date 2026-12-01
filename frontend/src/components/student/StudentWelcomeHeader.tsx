@@ -129,47 +129,62 @@ interface VariationProps {
   targetDate: string;
 }
 
+function getInitials(name?: string): string {
+  const parts = (name || 'Abu Zafor').trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  }
+  return parts[0]?.slice(0, 2).toUpperCase() || 'AZ';
+}
+
 /* =========================================================================
    VARIATION 1: MINIMAL
-   Clean white card — high-contrast text, minimal labels
+   Clean white card — high-contrast text, balanced metadata, no duplicate KPI
    ========================================================================= */
 export function Variation1Minimal({ student, daysLeft, targetDate }: VariationProps) {
   return (
-    <div className="bg-white border border-[#E2E8F0] shadow-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-      {/* Profile */}
-      <div className="flex items-center gap-4">
-        <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-base font-bold text-[#1D4ED8] shrink-0">
-          {student.name?.slice(0, 2).toUpperCase() ?? 'AZ'}
+    <div className="bg-white border border-[#E2E8F0] shadow-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      {/* Identity & Academic Metadata */}
+      <div className="flex items-start sm:items-center gap-4 min-w-0">
+        <div className="w-12 h-12 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-sm font-bold text-[#1D4ED8] shrink-0">
+          {getInitials(student.name)}
         </div>
-        <div className="space-y-1">
-          <span className="inline-block text-xs font-medium text-[#1D4ED8] bg-[#EFF6FF] px-2.5 py-0.5 rounded-full border border-[#BFDBFE]">
-            Student Lead · Batch {student.batch}
-          </span>
-          <h1 className="text-xl font-semibold text-[#0F172A] tracking-tight">
-            Welcome back, {student.name}
-          </h1>
-          <div className="flex items-center gap-2 flex-wrap text-xs text-[#475569]">
-            <span className="font-mono font-medium">{student.studentId}</span>
-            <span className="text-[#CBD5E1]">·</span>
-            <span>Section {student.section}</span>
-            <span className="text-[#CBD5E1]">·</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] font-medium">
+        <div className="min-w-0 space-y-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-lg sm:text-xl font-semibold text-[#0F172A] tracking-tight">
+              Welcome back, {student.name}
+            </h1>
+            <span className="inline-flex items-center text-[11px] font-medium text-[#1D4ED8] bg-[#EFF6FF] px-2 py-0.5 rounded-md border border-[#BFDBFE]">
+              Student Lead
+            </span>
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#065F46] bg-[#ECFDF5] px-2 py-0.5 rounded-md border border-[#A7F3D0]">
               <ShieldCheck size={12} className="text-[#059669]" />
               BAETE Eligible
             </span>
           </div>
+
+          <div className="flex items-center gap-2 flex-wrap text-xs text-[#64748B]">
+            <span className="font-mono font-medium text-[#334155]">ID {student.studentId}</span>
+            <span className="text-[#CBD5E1]">·</span>
+            <span>Batch {student.batch}</span>
+            <span className="text-[#CBD5E1]">·</span>
+            <span>Section {student.section}</span>
+            <span className="text-[#CBD5E1]">·</span>
+            <span>B.Sc. Software Engineering</span>
+          </div>
         </div>
       </div>
 
-      {/* Countdown */}
-      <div className="flex items-center gap-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3 px-4 shrink-0 self-start lg:self-auto">
-        <div className="w-9 h-9 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shrink-0">
-          <Clock size={17} />
+      {/* Right Context Pill (concise term & defense schedule) */}
+      <div className="flex items-center gap-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-4 py-2.5 shrink-0 self-start lg:self-auto">
+        <div className="w-8 h-8 rounded-lg bg-white border border-[#E2E8F0] text-[#2563EB] flex items-center justify-center shrink-0">
+          <Calendar size={15} />
         </div>
-        <div>
-          <span className="text-xs font-medium text-[#64748B] block">Defense Target</span>
-          <span className="text-base font-bold text-[#0F172A] block leading-tight">{daysLeft} Days</span>
-          <span className="text-xs font-medium text-[#059669] block mt-0.5">{targetDate}</span>
+        <div className="text-xs">
+          <span className="font-medium text-[#0F172A] block">Fall 2026 Capstone</span>
+          <span className="text-[#64748B] block mt-0.5">
+            Defense: {targetDate} · <span className="font-mono text-[#334155]">T-{daysLeft}d</span>
+          </span>
         </div>
       </div>
     </div>
@@ -206,7 +221,7 @@ export function Variation2Gradient({ student, daysLeft, targetDate }: VariationP
           </div>
 
           <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A] tracking-tight">
-            Welcome back, {student.name} 👋
+            Welcome back, {student.name}
           </h1>
 
           <div className="flex items-center gap-2 flex-wrap">

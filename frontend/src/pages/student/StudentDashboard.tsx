@@ -138,6 +138,7 @@ export default function StudentDashboard() {
 
   const completedCount = milestones.filter((m) => m.completed).length;
   const progressPercent = Math.round((completedCount / milestones.length) * 100);
+  const activeMilestoneId = milestones.find((m) => !m.completed)?.id;
 
   const toggleMilestone = (id: string) => {
     setMilestones((prev) =>
@@ -274,33 +275,33 @@ export default function StudentDashboard() {
           label="Lifecycle Status"
           value="Stage 3 of 5"
           badge="In Progress"
-          subtext="Active supervision phase on schedule"
+          subtext="On schedule"
           variant="blue"
-          icon={<Layers size={17} />}
+          icon={<Layers size={16} />}
         />
         <MetricCard
           label="Primary Advisor Fit"
           value="94% Match"
-          badge="Md. Shohel Arman"
-          subtext="Associate Prof · Embedded AI"
+          badge="Embedded AI"
+          subtext="Md. Shohel Arman"
           variant="mint"
-          icon={<Zap size={17} />}
+          icon={<Zap size={16} />}
         />
         <MetricCard
           label="Team Skill Coverage"
           value="100% Core"
           badge="Balanced"
-          subtext="Prerequisites satisfied"
+          subtext="Prerequisites met"
           variant="lavender"
-          icon={<ShieldCheck size={17} />}
+          icon={<ShieldCheck size={16} />}
         />
         <MetricCard
           label="Defense SLA Clock"
           value={`${daysLeft} Days`}
           badge="Dec 20, 2026"
-          subtext="Formal departmental submission"
+          subtext="Final submission"
           variant="default"
-          icon={<Clock size={17} />}
+          icon={<Clock size={16} />}
         />
       </div>
 
@@ -309,13 +310,14 @@ export default function StudentDashboard() {
         {/* Left Column (2 spans): Active Project & Negotiation Banner */}
         <div className="lg:col-span-2 space-y-6">
           <div className="card p-5 sm:p-6 bg-white rounded-2xl border border-[#E2E8F0] space-y-5">
-            <div>
-              <div className="flex items-start justify-between gap-3 mb-2.5">
+            {/* Project Header */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
                 <span className="text-xs font-medium text-[#2563EB] flex items-center gap-1.5">
                   <Sparkles size={14} />
                   Active Capstone Project
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
                   Active Supervision
                 </span>
@@ -325,29 +327,33 @@ export default function StudentDashboard() {
                 EdgeShield: BLE-Based ECG Monitoring with TinyML Anomaly Detection
               </h3>
 
-              {/* Advisors and timeline chips */}
-              <div className="flex flex-wrap gap-2.5 text-xs text-[#475569] mt-3">
-                <span className="flex items-center gap-1.5 font-medium text-[#0F172A] bg-[#F8FAFC] px-2.5 py-1 rounded-lg border border-[#E2E8F0]">
-                  <GraduationCap size={14} className="text-[#2563EB]" />
-                  Lead: Md. Shohel Arman (SWE)
+              {/* Advisors and Weekly Sync Metadata Strip */}
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#475569]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#0F172A] bg-[#F8FAFC] px-2.5 py-1 rounded-lg border border-[#E2E8F0]">
+                  <GraduationCap size={14} className="text-[#2563EB] shrink-0" />
+                  <span>Lead: Md. Shohel Arman (SWE)</span>
                 </span>
-                <span className="flex items-center gap-1.5 font-medium text-[#0F172A] bg-[#F8FAFC] px-2.5 py-1 rounded-lg border border-[#E2E8F0]">
-                  <UserCheck size={14} className="text-[#4F46E5]" />
-                  Mentor: Engr. Sakib Al Hasan (TechBridge)
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#0F172A] bg-[#F8FAFC] px-2.5 py-1 rounded-lg border border-[#E2E8F0]">
+                  <UserCheck size={14} className="text-[#4F46E5] shrink-0" />
+                  <span>Mentor: Engr. Sakib Al Hasan (TechBridge)</span>
                 </span>
-                <span className="flex items-center gap-1.5 text-[#64748B] px-1.5 py-1">
-                  <Clock size={14} /> Weekly Sync: Tuesday 14:00
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#475569] bg-[#F8FAFC] px-2.5 py-1 rounded-lg border border-[#E2E8F0]">
+                  <Clock size={14} className="text-[#64748B] shrink-0" />
+                  <span>Weekly Sync: Tue 14:00</span>
                 </span>
               </div>
             </div>
 
-            {/* Milestone Progress Bar */}
-            <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] space-y-2">
-              <div className="flex justify-between items-center text-xs">
-                <span className="font-medium text-[#0F172A]">
-                  Roadmap Milestone Progress: {completedCount} of {milestones.length} Cleared
+            {/* Flat Embedded Milestone Progress Bar */}
+            <div className="pt-1 pb-2 space-y-2 border-t border-[#F1F5F9]">
+              <div className="flex justify-between items-center text-xs pt-3">
+                <span className="font-medium text-[#334155]">
+                  Roadmap Milestone Progress
+                  <span className="text-[#64748B] font-normal ml-1.5">
+                    ({completedCount} of {milestones.length} cleared)
+                  </span>
                 </span>
-                <span className="font-mono font-semibold text-[#065F46] bg-[#ECFDF5] px-2.5 py-0.5 rounded-full border border-[#A7F3D0]">
+                <span className="font-mono text-xs font-semibold text-[#1D4ED8] tabular-nums">
                   {progressPercent}%
                 </span>
               </div>
@@ -361,64 +367,76 @@ export default function StudentDashboard() {
 
             {/* Interactive Milestone Checklist */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
                 <span className="font-semibold text-[#0F172A]">Agreed Capstone Milestones</span>
-                <span className="text-[#64748B]">Click row to toggle completion</span>
+                <span className="text-[#64748B]">Click any milestone to toggle status</span>
               </div>
 
-              <div className="space-y-2">
-                {milestones.map((m, idx) => (
-                  <div
-                    key={m.id}
-                    onClick={() => toggleMilestone(m.id)}
-                    className={cn(
-                      'flex items-center gap-3.5 p-3.5 rounded-xl border transition-all cursor-pointer',
-                      m.completed
-                        ? 'bg-[#ECFDF5]/60 border-[#A7F3D0]'
-                        : idx === 1
-                        ? 'bg-white border-[#BFDBFE]'
-                        : 'bg-white border-[#E2E8F0] hover:bg-[#F8FAFC]'
-                    )}
-                  >
+              <div className="space-y-2.5">
+                {milestones.map((m, idx) => {
+                  const isActive = m.id === activeMilestoneId;
+                  return (
                     <div
+                      key={m.id}
+                      onClick={() => toggleMilestone(m.id)}
                       className={cn(
-                        'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-semibold transition-colors',
+                        'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border transition-all cursor-pointer',
                         m.completed
-                          ? 'bg-[#059669] text-white'
-                          : idx === 1
-                          ? 'bg-[#2563EB] text-white'
-                          : 'bg-[#F1F5F9] text-[#64748B]'
+                          ? 'bg-[#ECFDF5]/50 border-[#A7F3D0]'
+                          : isActive
+                          ? 'bg-[#EFF6FF]/35 border-[#BFDBFE] hover:border-[#93C5FD]'
+                          : 'bg-white border-[#E2E8F0] hover:bg-[#F8FAFC]'
                       )}
                     >
-                      {m.completed ? <Check size={14} strokeWidth={2.5} /> : idx + 1}
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <p
+                      <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                        <div
                           className={cn(
-                            'text-xs font-semibold truncate',
-                            m.completed ? 'text-[#065F46] line-through opacity-85' : 'text-[#0F172A]'
+                            'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-semibold transition-colors mt-0.5 sm:mt-0',
+                            m.completed
+                              ? 'bg-[#059669] text-white'
+                              : isActive
+                              ? 'bg-[#2563EB] text-white'
+                              : 'bg-[#F1F5F9] text-[#64748B]'
                           )}
                         >
-                          {m.title}
-                        </p>
-                        <span className="text-[11px] font-mono text-[#64748B] shrink-0">
-                          Due: {m.dueDate}
+                          {m.completed ? <Check size={14} strokeWidth={2.5} /> : idx + 1}
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className={cn(
+                              'text-xs font-semibold leading-snug',
+                              m.completed ? 'text-[#065F46] line-through opacity-85' : 'text-[#0F172A]'
+                            )}
+                          >
+                            {m.title}
+                          </p>
+                          <p className="text-[11px] text-[#64748B] mt-0.5 truncate">
+                            Deliverable: <span className="font-mono text-[#475569]">{m.deliverable}</span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-10 sm:pl-0">
+                        <span className="text-[11px] font-mono text-[#64748B] whitespace-nowrap">
+                          Due {m.dueDate}
+                        </span>
+                        <span
+                          className={cn(
+                            'inline-flex items-center justify-center min-w-[78px] text-[11px] font-medium px-2 py-0.5 rounded-md border whitespace-nowrap',
+                            m.completed
+                              ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]'
+                              : isActive
+                              ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]'
+                              : 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0]'
+                          )}
+                        >
+                          {m.completed ? 'Completed' : isActive ? 'In Progress' : 'Upcoming'}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#64748B] mt-0.5">
-                        Deliverable: <span className="font-mono">{m.deliverable}</span>
-                      </p>
                     </div>
-
-                    {idx === 1 && !m.completed && (
-                      <span className="text-[11px] font-medium text-[#1D4ED8] bg-[#EFF6FF] px-2 py-0.5 rounded-full border border-[#BFDBFE] shrink-0">
-                        In Progress
-                      </span>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -523,7 +541,7 @@ export default function StudentDashboard() {
               </button>
               <button
                 type="button"
-                onClick={() => navigate('/student/scheduler')}
+                onClick={() => navigate('/student/consultation')}
                 className="btn-secondary justify-start gap-2.5 py-2.5 px-3.5 text-xs"
               >
                 <Calendar size={15} className="text-[#059669]" /> Schedule Consultation Slot
@@ -532,50 +550,69 @@ export default function StudentDashboard() {
           </div>
 
           {/* Upcoming Consultations Card */}
-          <div className="card p-5 bg-white border border-[#E2E8F0] rounded-2xl space-y-3.5">
-            <div className="flex items-center justify-between">
+          <div className="card p-5 bg-white border border-[#E2E8F0] rounded-2xl space-y-3">
+            <div className="flex items-center justify-between pb-1">
               <h2 className="text-sm font-semibold text-[#0F172A]">
                 Upcoming Consultations
               </h2>
               <button
                 type="button"
-                onClick={() => navigate('/student/scheduler')}
+                onClick={() => navigate('/student/consultation')}
                 className="text-xs font-medium text-[#2563EB] hover:underline"
               >
                 Book Slot
               </button>
             </div>
 
-            <div className="space-y-2.5">
-              {consultations.map((c) => (
-                <div
-                  key={c.id}
-                  className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF6FF]/40 transition-colors space-y-1.5"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#0F172A]">{c.day}</span>
-                    <span className="status-badge-available">Confirmed</span>
-                  </div>
+            <div className="divide-y divide-[#F1F5F9]">
+              {consultations.map((c) => {
+                const [, dateLabel = c.day] = c.day.split(', ');
+                const [monthAbbr = 'NOV', dayNum = '17'] = dateLabel.split(' ');
+                return (
+                  <div
+                    key={c.id}
+                    className="py-3 first:pt-1 last:pb-1 flex items-start gap-3"
+                  >
+                    <div className="w-10 h-11 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col items-center justify-center shrink-0">
+                      <span className="text-[9px] font-semibold uppercase tracking-wider text-[#64748B] leading-none">
+                        {monthAbbr}
+                      </span>
+                      <span className="text-sm font-bold text-[#0F172A] leading-tight mt-0.5 tabular-nums">
+                        {dayNum}
+                      </span>
+                    </div>
 
-                  <p className="text-xs font-medium text-[#334155] leading-tight">
-                    {c.title}
-                  </p>
-
-                  <div className="text-[11px] text-[#64748B] space-y-0.5">
-                    <p className="flex items-center gap-1 font-mono">
-                      <Clock size={12} /> {c.time}
-                    </p>
-                    <p className="flex items-center gap-1">
-                      {c.type === 'virtual' ? (
-                        <Video size={12} className="text-[#2563EB]" />
-                      ) : (
-                        <MapPin size={12} className="text-[#059669]" />
-                      )}
-                      <span>{c.location}</span>
-                    </p>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-xs font-semibold text-[#0F172A] leading-snug">
+                          {c.title.split(' — ')[0]}
+                        </p>
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] shrink-0">
+                          Confirmed
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#475569] font-medium">
+                        {c.advisor}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[#64748B]">
+                        <span className="inline-flex items-center gap-1 font-mono">
+                          <Clock size={11} /> {c.time}
+                        </span>
+                        <span className="inline-flex items-center gap-1 min-w-0">
+                          {c.type === 'virtual' ? (
+                            <Video size={11} className="text-[#2563EB] shrink-0" />
+                          ) : (
+                            <MapPin size={11} className="text-[#059669] shrink-0" />
+                          )}
+                          <span className="truncate">
+                            {c.type === 'virtual' ? 'Google Meet Session' : 'Room 611, SE Building'}
+                          </span>
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 

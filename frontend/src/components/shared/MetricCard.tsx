@@ -58,36 +58,43 @@ export const MetricCard: React.FC<MetricCardProps> = ({
 
   return (
     <div
-      className={`p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-card transition-all duration-200 hover:shadow-card-hover flex flex-col justify-between ${className}`}
+      className={`p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-card transition-all duration-200 hover:shadow-card-hover hover:border-[#CBD5E1] flex flex-col justify-between h-full ${className}`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <span className="text-xs font-medium text-[#64748B]">
-          {label}
-        </span>
-        {icon && (
-          <div className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${styles.iconBox}`}>
-            {icon}
-          </div>
-        )}
-      </div>
+      <div>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-xs font-medium text-[#64748B]">
+            {label}
+          </span>
+          {icon && (
+            <div className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${styles.iconBox}`}>
+              {icon}
+            </div>
+          )}
+        </div>
 
-      <div className="mt-2.5">
-        <div className="flex items-baseline gap-2">
-          <span className={`text-2xl font-bold tracking-tight ${styles.value}`}>
+        <div className="mt-3">
+          <span className={`block text-2xl font-bold tracking-tight tabular-nums leading-tight ${styles.value}`}>
             {value}
           </span>
+        </div>
+      </div>
+
+      {(subtext || badge) && (
+        <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between gap-2 flex-wrap">
+          {subtext ? (
+            <span className="text-xs text-[#64748B] leading-snug">
+              {subtext}
+            </span>
+          ) : (
+            <span />
+          )}
           {badge && (
-            <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${styles.badge}`}>
+            <span className={`inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md border whitespace-nowrap shrink-0 ${styles.badge}`}>
               {badge}
             </span>
           )}
         </div>
-        {subtext && (
-          <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed font-normal">
-            {subtext}
-          </p>
-        )}
-      </div>
+      )}
     </div>
   );
 };
