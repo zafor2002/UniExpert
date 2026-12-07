@@ -9,5 +9,7 @@ services:
         value: 3.11.9
       - key: ENVIRONMENT
         value: production
+      - key: SECRET_KEY
+        generateValue: true
     healthCheckPath: /
     autoDeploy: true

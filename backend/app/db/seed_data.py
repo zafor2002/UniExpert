@@ -78,7 +78,23 @@ def seed_faculty_and_students(db: Session):
         db.add(stu_prof)
         db.commit()
 
+# Staff accounts behind the login page's demo buttons. The password is public:
+# change or delete these accounts before real users are on the system.
+DEMO_STAFF = [
+    ("coord@diu.edu.bd", "Prof. Dr. Syed Akhter Hossain", "coordinator"),
+    ("admin@diu.edu.bd", "System Administrator", "admin"),
+    ("qa@diu.edu.bd", "DIU Quality Assurance Cell", "auditor"),
+]
+
+def seed_demo_staff(db: Session):
+    for email, name, role in DEMO_STAFF:
+        if not db.query(User).filter(User.email == email).first():
+            db.add(User(email=email, hashed_password=get_password_hash("password123"), name=name,
+                        role=role, department="Software Engineering", is_verified=True))
+    db.commit()
+
 def ensure_seeded(db: Session):
     count = db.query(FacultyProfile).count()
     if count < len(SEED_EXPERTS):
         seed_faculty_and_students(db)
+    seed_demo_staff(db)
