@@ -1,3 +1,4 @@
+import { DEMO_MATCH_SCORE } from '../lib/matchScores';
 import type {
   Expert, Student, Publication, OfficeHourSlot,
   AdvisoryProposal, AuditEntry, SystemHealth, ProjectWorkspace, Notification
@@ -1716,15 +1717,15 @@ export const mockProposals: AdvisoryProposal[] = [
     milestones: [
       { id: 'm1', title: 'Hardware prototype & BLE stack setup', dueDate: '2026-10-30', description: 'nRF52840 DK + ECG sensor integration' },
       { id: 'm2', title: 'TinyML model training & quantization', dueDate: '2026-11-20', description: 'CNN on PTB-XL dataset, 8-bit INT quantization, CMSIS-NN deployment' },
-      { id: 'm3', title: 'AES-GCM security layer & MQTT integration', dueDate: '2026-12-05', description: 'mbedTLS AES-128-GCM + MQTT broker setup' },
+      { id: 'm3', title: 'AES-GCM security layer & MQTT integration', dueDate: '2026-12-12', description: 'mbedTLS AES-128-GCM + MQTT broker setup' },
       { id: 'm4', title: 'End-to-end testing & final defense', dueDate: '2026-12-20', description: 'System integration test + performance benchmarking' },
     ],
     weeklyCommitment: 12,
     meetingFrequency: 'Weekly (every Tuesday)',
-    motivation: 'Dr. Rahman\'s TinyML-on-Cortex-M4 research directly aligns with our hardware target. Her BLE mesh security expertise is critical for our MQTT transport layer.',
+    motivation: 'Md. Shohel Arman\'s TinyML-on-Cortex-M4 research directly aligns with our hardware target, and the BLE mesh security expertise is critical for our MQTT transport layer.',
     scope: 'primary',
     state: 'negotiation',
-    aiAlignmentScore: 94,
+    aiAlignmentScore: DEMO_MATCH_SCORE,
     createdAt: '2026-11-01T08:30:00Z',
     updatedAt: '2026-11-08T14:22:00Z',
     timeline: [
@@ -1751,7 +1752,7 @@ export const mockNotifications: Notification[] = [
     id: 'notif-2',
     type: 'consultation',
     title: 'Consultation Confirmed',
-    message: 'Your Tuesday 14:00 slot with Dr. Rahman is confirmed.',
+    message: 'Your Tuesday 14:00 slot with Md. Shohel Arman is confirmed.',
     timestamp: '2026-11-07T11:00:00Z',
     read: true,
     link: '/student/scheduler',
@@ -1847,7 +1848,7 @@ export const mockWorkspace: ProjectWorkspace = {
   milestones: [
     { id: 'm1', title: 'Hardware prototype & BLE stack setup', dueDate: '2026-10-30', description: 'nRF52840 DK + ECG sensor integration' },
     { id: 'm2', title: 'TinyML model training & quantization', dueDate: '2026-11-20', description: 'CNN on PTB-XL dataset, 8-bit INT quantization, CMSIS-NN deployment' },
-    { id: 'm3', title: 'AES-GCM security layer & MQTT integration', dueDate: '2026-12-05', description: 'mbedTLS AES-128-GCM + MQTT broker setup' },
+    { id: 'm3', title: 'AES-GCM security layer & MQTT integration', dueDate: '2026-12-12', description: 'mbedTLS AES-128-GCM + MQTT broker setup' },
     { id: 'm4', title: 'End-to-end testing & final defense', dueDate: '2026-12-20', description: 'System integration test + performance benchmarking' },
   ],
   messages: [

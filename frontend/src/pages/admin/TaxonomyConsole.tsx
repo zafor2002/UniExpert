@@ -4,6 +4,7 @@ import {
   ChevronDown, Plus, Trash2, Edit3, Merge 
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import PageHeader from '../../components/shared/PageHeader';
 
 export const TaxonomyConsole: React.FC = () => {
   const [reindexing, setReindexing] = useState(false);
@@ -52,33 +53,26 @@ export const TaxonomyConsole: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      {/* Top Header */}
-      <div className="card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="status-badge-primary">
-              Ontology Governance
-            </span>
-            <span className="text-xs text-[#64748B]">· Academic Taxonomy & Entity Graphs</span>
-          </div>
-          <h1 className="text-xl md:text-2xl font-bold text-[#0F172A]">Taxonomy & Moderation Console</h1>
-          <p className="text-xs text-[#64748B] mt-1">
-            Maintain hierarchical domain taxonomy, resolve circular dependencies, and refresh Qdrant embeddings
-          </p>
-        </div>
-
-        {/* Re-index button */}
-        <div>
-          <button
-            onClick={handleReindex}
-            disabled={reindexing}
-            className="btn-primary text-xs px-5 py-2.5"
-          >
-            <RefreshCw size={14} className={reindexing ? 'animate-spin' : ''} />
-            {reindexing ? `Re-Indexing (${reindexProgress}%)` : 'Re-Index Academic Embeddings'}
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        badgeText="Ontology Governance"
+        badgeSubtext={<>Academic Taxonomy & Entity Graphs</>}
+        title="Taxonomy & Moderation Console"
+        description="Maintain hierarchical domain taxonomy, resolve circular dependencies, and refresh Qdrant embeddings"
+        actions={
+          <>
+            <div>
+              <button
+                onClick={handleReindex}
+                disabled={reindexing}
+                className="btn-primary text-xs px-5 py-2.5"
+              >
+                <RefreshCw size={14} className={reindexing ? 'animate-spin' : ''} />
+                {reindexing ? `Re-Indexing (${reindexProgress}%)` : 'Re-Index Academic Embeddings'}
+              </button>
+            </div>
+          </>
+        }
+      />
 
       {/* Re-indexing progress bar */}
       {reindexing && (

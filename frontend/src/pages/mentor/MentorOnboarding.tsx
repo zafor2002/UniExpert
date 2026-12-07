@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Briefcase, CheckCircle2, ArrowRight, ArrowLeft, Check } from 'lucide-react';
+import { CheckCircle2, ArrowRight, ArrowLeft, Check } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import PageHeader from '../../components/shared/PageHeader';
 
 export const MentorOnboarding: React.FC = () => {
   const navigate = useNavigate();
@@ -41,16 +42,10 @@ export const MentorOnboarding: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto w-full space-y-6 pb-12">
-      {/* Header */}
-      <div>
-        <h1 className="text-xl font-semibold text-[#0F172A] flex items-center gap-2">
-          <Briefcase className="text-[#2563EB]" size={20} />
-          Industry Mentor Accreditation & Onboarding
-        </h1>
-        <p className="text-xs text-[#64748B] mt-0.5">
-          Join the DIU Academic-Industry Collaboration Network to co-advise university capstone research
-        </p>
-      </div>
+      <PageHeader
+        title="Industry Mentor Accreditation & Onboarding"
+        description="Join the DIU Academic-Industry Collaboration Network to co-advise university capstone research"
+      />
 
       {/* Stepper Progress */}
       <div className="flex items-center justify-between card p-4 bg-white border border-[#E2E8F0] rounded-2xl flex-wrap gap-3">

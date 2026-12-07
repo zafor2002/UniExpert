@@ -9,6 +9,7 @@ import {
   LogOut,
   Sparkles,
 } from 'lucide-react';
+import { findNavItem } from '../../lib/nav';
 import NotificationDropdown from '../shared/NotificationDropdown';
 
 interface TopBarProps {
@@ -27,20 +28,13 @@ const roleLabels: Record<string, string> = {
 
 function getInitials(name: string) {
   return name
+    .replace(/^((Prof|Dr|Engr|Md)\.\s+)+/, '')
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
     .map((n) => n[0])
     .join('')
     .toUpperCase();
-}
-
-function getBreadcrumb(path: string): string {
-  const segment = path.split('/').filter(Boolean).pop() ?? '';
-  return segment
-    .replace(/-/g, ' ')
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 const TopBar: React.FC<TopBarProps> = ({ onMenuClick, sidebarCollapsed = false }) => {
@@ -67,7 +61,8 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, sidebarCollapsed = false }
   const userRef = useRef<HTMLDivElement>(null);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
-  const breadcrumb = getBreadcrumb(location.pathname);
+  const { item: navItem, subLabel } = findNavItem(location.pathname);
+  const breadcrumb = [navItem?.label, subLabel].filter(Boolean).join(' / ');
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -141,7 +136,7 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, sidebarCollapsed = false }
       </div>
 
       {/* Center: Search */}
-      <form onSubmit={handleSearch} className="flex-1 max-w-md mx-auto">
+      <form onSubmit={handleSearch} className="flex-1 min-w-0 max-w-md mx-auto">
         <div className="relative">
           <Search
             size={15}
@@ -151,7 +146,8 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, sidebarCollapsed = false }
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search experts, domains, skills..."
+            placeholder="Search experts..."
+            aria-label="Search experts, domains and skills"
             className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white focus:bg-white text-xs text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/25 focus:border-[#2563EB] transition-all"
           />
         </div>
@@ -192,7 +188,7 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, sidebarCollapsed = false }
             </div>
             <div className="hidden sm:block text-left">
               <p className="text-xs font-semibold text-[#0F172A] leading-tight truncate max-w-[110px]">
-                {displayName.split(' ')[0]}
+                {displayName.replace(/^((Prof|Dr|Engr|Md)\.\s+)+/, '').split(' ')[0]}
               </p>
               <p className="text-[11px] text-[#64748B] leading-tight">
                 {roleLabels[currentRole]}

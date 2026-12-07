@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Calendar, Clock, Download, Video, CheckCircle2, AlertTriangle, FileText, Upload, UserCheck, Sparkles } from 'lucide-react';
+import { Clock, Download, Video, CheckCircle2, AlertTriangle, FileText, Upload, UserCheck, Sparkles } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useApp } from '../../context/AppContext';
 import { LiveMeetingModal } from '../../components/meeting/LiveMeetingModal';
 import type { OfficeHourSlot } from '../../types';
+import PageHeader from '../../components/shared/PageHeader';
 
 export const ConsultationScheduler: React.FC = () => {
   const { experts, currentUser } = useApp();
@@ -89,16 +90,10 @@ END:VCALENDAR`;
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      {/* Header */}
-      <div>
-        <h1 className="text-xl font-semibold text-[#0F172A] flex items-center gap-2">
-          <Calendar className="text-[#2563EB]" size={20} />
-          Faculty Office Hours & Consultation Scheduler
-        </h1>
-        <p className="text-xs text-[#64748B] mt-0.5">
-          Atomic 30-minute calendar reservation synchronized with academic availability
-        </p>
-      </div>
+      <PageHeader
+        title="Faculty Office Hours & Consultation Scheduler"
+        description="Atomic 30-minute calendar reservation synchronized with academic availability"
+      />
 
       {/* Target Advisor Card */}
       <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">

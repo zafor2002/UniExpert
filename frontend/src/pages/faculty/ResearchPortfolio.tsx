@@ -7,8 +7,15 @@ import { toast } from 'react-hot-toast';
 import { useApp } from '../../context/AppContext';
 import { mockPublications } from '../../data/mockData';
 import type { Publication } from '../../types';
+import PageHeader from '../../components/shared/PageHeader';
 
 type SyncState = 'idle' | 'queued' | 'fetching' | 'parsing' | 'indexed' | 'failed';
+
+const TIER_LEVELS = [
+  { tier: 1, name: 'Associate Faculty', rule: '≥ 5 Publications · M.Sc. or Ph.D. enrolled' },
+  { tier: 2, name: 'Senior Researcher', rule: '≥ 15 Publications · h-index ≥ 6 · Ph.D. Completed' },
+  { tier: 3, name: 'Distinguished Chair', rule: '≥ 25 Publications · h-index ≥ 12 · IEEE/ACM Senior Member' },
+];
 
 export const ResearchPortfolio: React.FC = () => {
   const { experts } = useApp();
@@ -54,26 +61,20 @@ export const ResearchPortfolio: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      {/* Top Banner */}
-      <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-            <span className="status-badge-primary">
-              Scholar Registry
-            </span>
-            <span className="text-xs text-[#64748B]">Automated Semantic Indexer</span>
-          </div>
-          <h1 className="text-xl font-semibold text-[#0F172A]">Research Portfolio & Academic Profile</h1>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            Synchronizes publications with Qdrant vector database for problem statement matching
-          </p>
-        </div>
-
-        <div className="bg-[#F8FAFC] px-4 py-3 rounded-xl border border-[#E2E8F0] shrink-0">
-          <span className="text-[11px] text-[#64748B] font-medium block">Current Metrics</span>
-          <span className="text-sm font-bold text-[#0F172A]">18 Papers · h-index 7 · 213 Citations</span>
-        </div>
-      </div>
+      <PageHeader
+        badgeText="Scholar Registry"
+        badgeSubtext={<>Automated Semantic Indexer</>}
+        title="Research Portfolio & Academic Profile"
+        description="Synchronizes publications with Qdrant vector database for problem statement matching"
+        actions={
+          <>
+            <div className="bg-[#F8FAFC] px-4 py-3 rounded-xl border border-[#E2E8F0] shrink-0">
+              <span className="text-[11px] text-[#64748B] font-medium block">Current Metrics</span>
+              <span className="text-sm font-bold text-[#0F172A]">{publications.length} Papers · h-index {faculty.hIndex} · {publications.reduce((sum, p) => sum + p.citations, 0)} Citations</span>
+            </div>
+          </>
+        }
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Sync Controls & Tier Progression */}
@@ -191,7 +192,7 @@ export const ResearchPortfolio: React.FC = () => {
                 Credential Tier
               </h2>
               <span className="status-badge-primary">
-                Tier 2 Active
+                Tier {faculty.tier} Active
               </span>
             </div>
 
@@ -200,51 +201,35 @@ export const ResearchPortfolio: React.FC = () => {
             </p>
 
             <div className="space-y-2.5 pt-1">
-              {/* Tier 1 */}
-              <div className="p-3.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5]/60 flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-[#059669] text-white flex items-center justify-center shrink-0 mt-0.5">
-                  <Check size={13} />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-[#0F172A]">Tier 1: Associate Faculty</span>
-                    <span className="status-badge-available text-[11px]">Cleared</span>
+              {TIER_LEVELS.map((level) => {
+                const cleared = level.tier < faculty.tier;
+                const current = level.tier === faculty.tier;
+                return (
+                  <div
+                    key={level.tier}
+                    className={`p-3.5 rounded-xl border flex items-start gap-3 ${
+                      current ? 'border-[#2563EB] bg-[#EFF6FF]' : cleared ? 'border-[#A7F3D0] bg-[#ECFDF5]/60' : 'border-[#E2E8F0] bg-[#F8FAFC]'
+                    }`}
+                  >
+                    <div
+                      className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-semibold ${
+                        current ? 'bg-[#2563EB] text-white' : cleared ? 'bg-[#059669] text-white' : 'bg-[#E2E8F0] text-[#64748B]'
+                      }`}
+                    >
+                      {current ? level.tier : cleared ? <Check size={13} /> : <Lock size={12} />}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-semibold text-[#0F172A]">Tier {level.tier}: {level.name}</span>
+                        <span className={current ? 'status-badge-primary' : cleared ? 'status-badge-available' : 'status-badge-neutral'}>
+                          {current ? 'Current' : cleared ? 'Cleared' : 'Locked'}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#64748B] mt-0.5">{level.rule}</p>
+                    </div>
                   </div>
-                  <p className="text-[11px] text-[#64748B] mt-0.5">≥ 5 Publications · M.Sc. or Ph.D. enrolled</p>
-                </div>
-              </div>
-
-              {/* Tier 2 */}
-              <div className="p-3.5 rounded-xl border border-[#2563EB] bg-[#EFF6FF] flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-[#2563EB] text-white flex items-center justify-center shrink-0 mt-0.5 font-semibold text-xs">
-                  2
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-[#0F172A]">Tier 2: Senior Researcher</span>
-                    <span className="status-badge-primary text-[11px]">Current</span>
-                  </div>
-                  <p className="text-[11px] text-[#475569] mt-0.5">
-                    ≥ 15 Publications · h-index ≥ 6 · Ph.D. Completed
-                  </p>
-                </div>
-              </div>
-
-              {/* Tier 3 */}
-              <div className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] opacity-80 flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-[#E2E8F0] text-[#64748B] flex items-center justify-center shrink-0 mt-0.5">
-                  <Lock size={12} />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-[#475569]">Tier 3: Distinguished Chair</span>
-                    <span className="text-[11px] text-[#64748B]">Locked</span>
-                  </div>
-                  <p className="text-[11px] text-[#64748B] mt-0.5">
-                    ≥ 25 Publications · h-index ≥ 12 · IEEE/ACM Senior Member
-                  </p>
-                </div>
-              </div>
+                );
+              })}
             </div>
           </div>
         </div>

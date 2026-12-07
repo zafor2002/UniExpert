@@ -7,6 +7,7 @@ import { toast } from 'react-hot-toast';
 import { mockAuditEntries } from '../../data/mockData';
 import { api } from '../../api/client';
 import type { AuditEntry } from '../../types';
+import PageHeader from '../../components/shared/PageHeader';
 
 export const AuditTrail: React.FC = () => {
   const [entries, setEntries] = useState<AuditEntry[]>(mockAuditEntries);
@@ -118,44 +119,35 @@ export const AuditTrail: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      {/* Header */}
-      <div className="card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="status-badge-primary">
-              Institutional Compliance
-            </span>
-            <span className="text-xs text-[#64748B]">
-              · BAETE Criterion 4 & 5 Governance {liveBlocksCount > 0 && `· ${liveBlocksCount} Live SHA-256 Merkle Blocks Synchronized`}
-            </span>
-          </div>
-          <h1 className="text-xl md:text-2xl font-bold text-[#0F172A]">Cryptographic Append-Only Audit Trail</h1>
-          <p className="text-xs text-[#64748B] mt-1">
-            Immutable SHA-256 hash-chained ledger logging every FSM state transition and quota modification
-          </p>
-        </div>
+      <PageHeader
+        badgeText="Institutional Compliance"
+        badgeSubtext={<>BAETE Criterion 4 & 5 Governance {liveBlocksCount > 0 && `· ${liveBlocksCount} Live SHA-256 Merkle Blocks Synchronized`}</>}
+        title="Cryptographic Append-Only Audit Trail"
+        description="Immutable SHA-256 hash-chained ledger logging every FSM state transition and quota modification"
+        actions={
+          <>
+            <div className="flex flex-wrap items-center gap-3">
+              <div
+                className={`px-3.5 py-2 rounded-xl flex items-center gap-2 font-mono text-xs font-semibold border ${
+                  isChainValid
+                    ? 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]'
+                    : 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA] animate-pulse'
+                }`}
+              >
+                {isChainValid ? <ShieldCheck size={16} /> : <ShieldAlert size={16} />}
+                <span>{isChainValid ? 'Hash Chain: Valid' : 'Chain Compromised'}</span>
+              </div>
 
-        {/* Chain Verification Badge */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div
-            className={`px-3.5 py-2 rounded-xl flex items-center gap-2 font-mono text-xs font-semibold border ${
-              isChainValid
-                ? 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]'
-                : 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA] animate-pulse'
-            }`}
-          >
-            {isChainValid ? <ShieldCheck size={16} /> : <ShieldAlert size={16} />}
-            <span>{isChainValid ? 'Hash Chain: Valid' : 'Chain Compromised'}</span>
-          </div>
-
-          <button
-            onClick={exportSignedCsv}
-            className="btn-primary text-xs px-4 py-2"
-          >
-            <Download size={13} /> Export Signed CSV
-          </button>
-        </div>
-      </div>
+              <button
+                onClick={exportSignedCsv}
+                className="btn-primary text-xs px-4 py-2"
+              >
+                <Download size={13} /> Export Signed CSV
+              </button>
+            </div>
+          </>
+        }
+      />
 
       {/* Tamper Alert State (if tampered) */}
       {!isChainValid && (

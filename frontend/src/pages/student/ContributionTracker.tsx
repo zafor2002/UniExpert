@@ -2,11 +2,12 @@ import React, { useState, useEffect } from 'react';
 import {
   GitCommit, CheckCircle2, Clock, TrendingUp, Award,
   Calendar, Filter, ChevronDown, User, FileText,
-  Code2, Layers, Zap, ArrowUpRight, Star, BarChart3,
+  Code2, Layers, Zap, ArrowUpRight, Star,
   ShieldCheck, Sparkles, MessageSquare, ExternalLink
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { api } from '@/api/client';
+import PageHeader from '../../components/shared/PageHeader';
 
 /* ─── Mock Data ─────────────────────────────────────────────────────────── */
 const MEMBERS = [
@@ -37,7 +38,7 @@ const CONTRIBUTIONS = [
 const MILESTONES = [
   { id: 'm1', title: 'Problem Statement & SRS', due: 'Oct 15', done: true },
   { id: 'm2', title: 'Prototype & Demo', due: 'Nov 15', done: true },
-  { id: 'm3', title: 'Full Implementation', due: 'Dec 01', done: false },
+  { id: 'm3', title: 'Full Implementation', due: 'Dec 12', done: false },
   { id: 'm4', title: 'Final Defense', due: 'Dec 20', done: false },
 ];
 
@@ -121,23 +122,18 @@ export const ContributionTracker: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-
-      {/* Header */}
-      <div className="flex items-start justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-xl font-semibold text-[#0F172A] flex items-center gap-2">
-            <BarChart3 size={20} className="text-[#2563EB]" />
-            Contribution Tracker
-          </h1>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            Team BioShield AI · Autonomous Edge-AI Healthcare Monitoring · Group #32
-          </p>
-        </div>
-        <span className="status-badge-available">
-          <ShieldCheck size={14} className="text-[#059669]" />
-          BAETE Criterion 4 & 5
-        </span>
-      </div>
+      <PageHeader
+        title="Contribution Tracker"
+        description="Team BioShield AI · Autonomous Edge-AI Healthcare Monitoring · Group #32"
+        actions={
+          <>
+            <span className="status-badge-available">
+              <ShieldCheck size={14} className="text-[#059669]" />
+              BAETE Criterion 4 & 5
+            </span>
+          </>
+        }
+      />
 
       {/* Official Supervisory Endorsement Banner */}
       {endorsement && (
@@ -232,16 +228,19 @@ export const ContributionTracker: React.FC = () => {
             <span>More</span>
           </div>
         </div>
-        <div className="grid grid-cols-[repeat(10,1fr)] gap-1.5 overflow-x-auto">
+        <div className="flex gap-1.5 sm:gap-2.5 overflow-x-auto pb-1">
           {Array.from({ length: 10 }, (_, w) => (
-            <div key={w} className="flex flex-col gap-1.5">
+            <div key={w} className="flex flex-col items-center gap-1.5 flex-1 min-w-[22px] max-w-[56px]">
               {HEATMAP.slice(w * 7, w * 7 + 7).map((cell, d) => (
                 <div
                   key={d}
                   title={`${cell.date}: ${cell.count} contribution${cell.count !== 1 ? 's' : ''}`}
-                  className={`w-full aspect-square rounded-sm ${heatColor(cell.count)} cursor-pointer transition-transform hover:scale-110`}
+                  className={`w-full h-5 rounded ${heatColor(cell.count)} transition-transform hover:scale-110`}
                 />
               ))}
+              <span className="text-[10px] text-[#94A3B8] whitespace-nowrap">
+                {new Date(HEATMAP[w * 7].date).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', timeZone: 'UTC' })}
+              </span>
             </div>
           ))}
         </div>

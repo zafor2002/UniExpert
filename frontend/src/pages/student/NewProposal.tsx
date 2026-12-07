@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileText, Zap, Lock, AlertCircle, CheckCircle, AlertTriangle } from 'lucide-react';
+import { Zap, Lock, AlertCircle, CheckCircle, AlertTriangle } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { mockECGProblemStatement } from '../../data/mockData';
 import { api } from '../../api/client';
@@ -84,7 +84,6 @@ const NewProposal: React.FC = () => {
       <PageHeader
         title="New Proposal"
         description="Describe your capstone problem in plain language to extract prerequisite skills and match advisors."
-        icon={<FileText size={20} />}
       />
 
       <div className="card p-5 sm:p-6 space-y-5 bg-white border border-[#E2E8F0] rounded-2xl">

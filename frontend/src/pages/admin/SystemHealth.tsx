@@ -6,6 +6,7 @@ import {
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { toast } from 'react-hot-toast';
 import { mockSystemHealth } from '../../data/mockData';
+import PageHeader from '../../components/shared/PageHeader';
 
 export const SystemHealth: React.FC = () => {
   const [mfaUnlocked, setMfaUnlocked] = useState(false);
@@ -30,26 +31,21 @@ export const SystemHealth: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      {/* Top Header */}
-      <div className="card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="status-badge-available">
-              Cluster Operational
-            </span>
-            <span className="text-xs text-[#64748B]">· Telemetry & Infrastructure Health</span>
-          </div>
-          <h1 className="text-xl md:text-2xl font-bold text-[#0F172A]">System Health & Vector Engine Diagnostics</h1>
-          <p className="text-xs text-[#64748B] mt-1">
-            Real-time monitoring of Qdrant HNSW vector search, FastAPI gateway, and Celery NLP queues
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 text-xs font-mono bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] px-3.5 py-2 rounded-xl font-semibold">
-          <Activity size={14} className="text-[#2563EB] animate-pulse" />
-          <span>All 4 Pods Nominal</span>
-        </div>
-      </div>
+      <PageHeader
+        badgeText="Cluster Operational"
+        badgeTone="success"
+        badgeSubtext={<>Telemetry & Infrastructure Health</>}
+        title="System Health & Vector Engine Diagnostics"
+        description="Real-time monitoring of Qdrant HNSW vector search, FastAPI gateway, and Celery NLP queues"
+        actions={
+          <>
+            <div className="flex items-center gap-2 text-xs font-mono bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] px-3.5 py-2 rounded-xl font-semibold">
+              <Activity size={14} className="text-[#2563EB] animate-pulse" />
+              <span>All 4 Pods Nominal</span>
+            </div>
+          </>
+        }
+      />
 
       {/* 4 Telemetry Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 items-stretch">
@@ -77,7 +73,9 @@ export const SystemHealth: React.FC = () => {
           <span className="text-2xl font-extrabold text-[#0F172A] block tabular-nums">
             {mockSystemHealth.queueDepth} Jobs
           </span>
-          <span className="text-[11px] text-[#059669] font-medium mt-1 block">Zero Backlog Spill</span>
+          <span className={`text-[11px] font-medium mt-1 block ${mockSystemHealth.queueDepth ? 'text-[#B45309]' : 'text-[#059669]'}`}>
+            {mockSystemHealth.queueDepth ? 'Waiting in queue' : 'No backlog'}
+          </span>
         </div>
 
         {/* Card 4: Last Backup */}

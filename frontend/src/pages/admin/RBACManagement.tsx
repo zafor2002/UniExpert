@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Users, Shield, Lock, Unlock, Search, Filter, Edit, CheckCircle2 } from 'lucide-react';
+import { Users, Lock, Unlock, Search, Filter, Edit, CheckCircle2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import type { UserRole } from '../../types';
+import PageHeader from '../../components/shared/PageHeader';
 
 interface AccountUser {
   id: string;
@@ -53,19 +54,14 @@ export const RBACManagement: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      <div>
-        <h1 className="text-xl font-bold text-[#0F172A] flex items-center gap-2">
-          <Shield className="text-[#2563EB]" size={22} />
-          Role-Based Access Control (RBAC) & Accounts
-        </h1>
-        <p className="text-xs text-[#64748B] mt-0.5">
-          Manage user identity privileges across the 6 institutional platform roles
-        </p>
-      </div>
+      <PageHeader
+        title="Role-Based Access Control (RBAC) & Accounts"
+        description="Manage user identity privileges across the 6 institutional platform roles"
+      />
 
       {/* Filter and Search Bar */}
       <div className="card p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
-        <div className="flex items-center gap-2 flex-1 max-w-md">
+        <div className="flex items-center gap-2 flex-1 min-w-[14rem] max-w-md">
           <Search size={14} className="text-[#64748B]" />
           <input
             type="text"
@@ -96,7 +92,7 @@ export const RBACManagement: React.FC = () => {
 
       {/* Users Table */}
       <div className="card overflow-x-auto">
-        <table className="w-full text-left text-xs border-collapse">
+        <table className="w-full min-w-[760px] text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] font-semibold">
               <th className="p-4">User</th>
@@ -118,7 +114,7 @@ export const RBACManagement: React.FC = () => {
                   <select
                     value={u.role}
                     onChange={(e) => handleRoleChange(u.id, e.target.value as UserRole)}
-                    className="input text-xs py-1 font-medium capitalize"
+                    className="input text-xs py-1 font-medium capitalize min-w-[9.5rem]"
                   >
                     <option value="student">Student</option>
                     <option value="faculty">Faculty</option>

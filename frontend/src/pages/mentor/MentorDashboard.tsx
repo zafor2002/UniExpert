@@ -30,7 +30,7 @@ export const MentorDashboard: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl font-semibold text-[#0F172A]">{mentor.name}</h1>
+              <h1 className="page-title">{mentor.name}</h1>
               <span className="status-badge-secondary">
                 Industry Mentor
               </span>

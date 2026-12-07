@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  FileText,
   Download,
   Eye,
   ShieldCheck,
@@ -16,6 +15,7 @@ import {
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { toast } from 'react-hot-toast';
 import { api } from '../../api/client';
+import PageHeader from '../../components/shared/PageHeader';
 
 export const AccreditationReports: React.FC = () => {
   const [reportType, setReportType] = useState('allocation');
@@ -109,25 +109,20 @@ export const AccreditationReports: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold text-[#1E293B] flex items-center gap-2">
-            <FileText className="text-[#2563EB]" size={22} />
-            Accreditation & Institutional Governance Reports
-          </h1>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            Board of Accreditation for Engineering and Technical Education (BAETE) · Criterion 4 & 5 Compliance Engine
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <ShieldCheck size={14} className="text-emerald-600" />
-            SHA-256 Merkle Ledger: Active
-          </span>
-        </div>
-      </div>
+      <PageHeader
+        title="Accreditation & Institutional Governance Reports"
+        description="Board of Accreditation for Engineering and Technical Education (BAETE) · Criterion 4 & 5 Compliance Engine"
+        actions={
+          <>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <ShieldCheck size={14} className="text-emerald-600" />
+                SHA-256 Merkle Ledger: Active
+              </span>
+            </div>
+          </>
+        }
+      />
 
       {/* Control Card */}
       <form onSubmit={handleGenerate} className="card p-5 sm:p-6 space-y-4">

@@ -17,7 +17,7 @@ export const PostEvaluation: React.FC = () => {
   const [overallSatisfaction, setOverallSatisfaction] = useState(5);
 
   const [comments, setComments] = useState(
-    'Dr. Rahman provided exceptional guidance on deploying TinyML on ARM Cortex-M4 and helped us optimize our BLE AES-GCM transport to meet HIPAA latency budgets. Highly recommended advisor for embedded systems.'
+    'Md. Shohel Arman provided exceptional guidance on deploying TinyML on ARM Cortex-M4 and helped us optimize our BLE AES-GCM transport to meet HIPAA latency budgets. Highly recommended advisor for embedded systems.'
   );
 
   const [endorsedSkills, setEndorsedSkills] = useState<string[]>([
@@ -63,7 +63,7 @@ export const PostEvaluation: React.FC = () => {
           <span className="status-badge-primary">
             Official Capstone Exit Rubric
           </span>
-          <h1 className="text-xl font-semibold text-[#0F172A] mt-2">Supervisory Collaboration Evaluation</h1>
+          <h1 className="page-title mt-2">Supervisory Collaboration Evaluation</h1>
           <p className="text-xs text-[#64748B] mt-0.5">
             Evaluating: <strong className="text-[#0F172A]">{advisor.name}</strong> · {advisor.title}, {advisor.department}
           </p>

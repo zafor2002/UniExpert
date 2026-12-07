@@ -5,6 +5,7 @@ import { useApp } from '../../context/AppContext';
 import ScoreRing from '../../components/shared/ScoreRing';
 import SkillChip from '../../components/shared/SkillChip';
 import EmptyState from '../../components/shared/EmptyState';
+import { getMatchScore, DEMO_MATCH_SCORE } from '../../lib/matchScores';
 
 export const ExpertComparison: React.FC = () => {
   const navigate = useNavigate();
@@ -13,12 +14,13 @@ export const ExpertComparison: React.FC = () => {
   const selectedExperts = experts.filter((e) => compareList.includes(e.id));
 
   const MATCH_SCORES: Record<string, number> = {
-    'exp-1': 94,
+    'exp-1': DEMO_MATCH_SCORE,
     'exp-2': 71,
     'exp-3': 82,
     'exp-4': 65,
     'exp-5': 58,
   };
+  const scoreOf = (id: string) => getMatchScore(id) ?? MATCH_SCORES[id] ?? 60;
 
   const MATCHED_SKILLS: Record<string, string[]> = {
     'exp-1': ['BLE 5.0', 'C/C++ Embedded', 'CNN', 'AES-GCM', 'ARM Cortex-M4', 'MQTT'],
@@ -53,7 +55,7 @@ export const ExpertComparison: React.FC = () => {
   }
 
   // Helper to determine differential highlight
-  const isScoreDifferent = selectedExperts.some((e, _, arr) => (MATCH_SCORES[e.id] || 0) !== (MATCH_SCORES[arr[0].id] || 0));
+  const isScoreDifferent = selectedExperts.some((e, _, arr) => scoreOf(e.id) !== scoreOf(arr[0].id));
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-5 pb-12">
@@ -121,8 +123,8 @@ export const ExpertComparison: React.FC = () => {
                 <span className="block text-[11px] font-normal text-[#64748B]">Hybrid NLP Vector Fit</span>
               </td>
               {selectedExperts.map((exp) => {
-                const score = MATCH_SCORES[exp.id] || 60;
-                const isHighest = score === Math.max(...selectedExperts.map((e) => MATCH_SCORES[e.id] || 0));
+                const score = scoreOf(exp.id);
+                const isHighest = score === Math.max(...selectedExperts.map((e) => scoreOf(e.id)));
                 return (
                   <td key={exp.id} className="p-4">
                     <div className="flex items-center gap-3">

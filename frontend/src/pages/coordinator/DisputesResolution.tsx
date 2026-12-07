@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { UserCheck, ShieldAlert } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { EmptyState } from '../../components/shared/EmptyState';
+import PageHeader from '../../components/shared/PageHeader';
 
 export const DisputesResolution: React.FC = () => {
   const [disputes, setDisputes] = useState([
@@ -30,15 +31,10 @@ export const DisputesResolution: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      <div>
-        <h1 className="text-xl font-bold text-[#0F172A] flex items-center gap-2">
-          <ShieldAlert className="text-[#2563EB]" size={22} />
-          Supervisory Disputes & Expired-Request Resolution
-        </h1>
-        <p className="text-xs text-[#64748B] mt-0.5">
-          Departmental mediation queue for unblocking stalled capstone relationships
-        </p>
-      </div>
+      <PageHeader
+        title="Supervisory Disputes & Expired-Request Resolution"
+        description="Departmental mediation queue for unblocking stalled capstone relationships"
+      />
 
       <div className="space-y-4">
         {disputes.map((d) => (
