@@ -243,7 +243,6 @@ const EntityReview: React.FC = () => {
       <PageHeader
         title="Entity Review & AI Taxonomy"
         description="Review extracted domains and prerequisite technical skills before ranking advisors."
-        icon={<Brain size={20} />}
       />
 
       {/* Interactive Title & Description Input Box */}

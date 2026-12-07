@@ -151,7 +151,7 @@ export function Variation1Minimal({ student, daysLeft, targetDate }: VariationPr
         </div>
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-lg sm:text-xl font-semibold text-[#0F172A] tracking-tight">
+            <h1 className="page-title">
               Welcome back, {student.name}
             </h1>
             <span className="inline-flex items-center text-[11px] font-medium text-[#1D4ED8] bg-[#EFF6FF] px-2 py-0.5 rounded-md border border-[#BFDBFE]">
@@ -220,7 +220,7 @@ export function Variation2Gradient({ student, daysLeft, targetDate }: VariationP
             </span>
           </div>
 
-          <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+          <h1 className="page-title">
             Welcome back, {student.name}
           </h1>
 
@@ -282,7 +282,7 @@ export function Variation3Split({ student, daysLeft, targetDate }: VariationProp
             <span className="text-xs text-[#334155] font-medium">Software Engineering · DIU</span>
           </div>
 
-          <h1 className="text-xl font-bold text-[#0F172A] tracking-tight">
+          <h1 className="page-title">
             Welcome back, {student.name}
           </h1>
 
@@ -375,7 +375,7 @@ export function Variation4Premium({ student, daysLeft, targetDate }: VariationPr
               <span>Software Engineering</span>
             </div>
 
-            <h1 className="text-xl md:text-2xl font-black text-[#0F172A] tracking-tight">
+            <h1 className="page-title">
               {student.name}
             </h1>
 

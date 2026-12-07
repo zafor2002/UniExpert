@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  GitPullRequest, CheckCircle2, Clock, AlertCircle, RefreshCw, Send, 
+import { CheckCircle2, Clock, AlertCircle, RefreshCw, Send, 
   ArrowRight, MessageSquare, ChevronRight, UserCheck, ShieldAlert, Inbox 
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
@@ -9,6 +8,7 @@ import { useApp } from '../../context/AppContext';
 import { api } from '../../api/client';
 import StatusBadge from '../../components/shared/StatusBadge';
 import type { FSMState, AdvisoryProposal } from '../../types';
+import PageHeader from '../../components/shared/PageHeader';
 
 const FSM_STEPS: { state: FSMState; label: string }[] = [
   { state: 'draft', label: 'Draft' },
@@ -85,43 +85,38 @@ export const MyRequests: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      {/* Title & Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-[#0F172A] flex items-center gap-2">
-            <GitPullRequest className="text-[#2563EB]" size={20} />
-            Supervisory Solicitation Lifecycle
-          </h1>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            Track proposal stages, revisions, and advisor responses
-          </p>
-        </div>
-
-        <div className="flex bg-white border border-[#E2E8F0] p-1 rounded-xl">
-          <button
-            type="button"
-            onClick={() => setActiveTab('active')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-              activeTab === 'active'
-                ? 'bg-[#2563EB] text-white'
-                : 'text-[#64748B] hover:text-[#0F172A]'
-            }`}
-          >
-            Active Pipeline ({activeProposals.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('expired')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-              activeTab === 'expired'
-                ? 'bg-[#2563EB] text-white'
-                : 'text-[#64748B] hover:text-[#0F172A]'
-            }`}
-          >
-            Historical & Expired ({expiredProposals.length})
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Supervisory Solicitation Lifecycle"
+        description="Track proposal stages, revisions, and advisor responses"
+        actions={
+          <>
+            <div className="flex bg-white border border-[#E2E8F0] p-1 rounded-xl">
+              <button
+                type="button"
+                onClick={() => setActiveTab('active')}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                  activeTab === 'active'
+                    ? 'bg-[#2563EB] text-white'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
+                }`}
+              >
+                Active Pipeline ({activeProposals.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('expired')}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                  activeTab === 'expired'
+                    ? 'bg-[#2563EB] text-white'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
+                }`}
+              >
+                Historical & Expired ({expiredProposals.length})
+              </button>
+            </div>
+          </>
+        }
+      />
 
       {/* Proposal selector if more than 1 in current list */}
       {currentList.length > 1 && (

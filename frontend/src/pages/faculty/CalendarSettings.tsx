@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Calendar, Clock, Plus, Trash2, CheckCircle2 } from 'lucide-react';
+import { Clock, Plus, Trash2, CheckCircle2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useApp } from '../../context/AppContext';
+import PageHeader from '../../components/shared/PageHeader';
 
 interface SlotItem {
   id: string;
@@ -47,15 +48,10 @@ export const CalendarSettings: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      <div>
-        <h1 className="text-xl font-semibold text-[#0F172A] flex items-center gap-2">
-          <Calendar className="text-[#2563EB]" size={20} />
-          Advisory Calendar & Office Hours
-        </h1>
-        <p className="text-xs text-[#64748B] mt-0.5">
-          Configure recurring 30-minute student consultation blocks for Fall 2026
-        </p>
-      </div>
+      <PageHeader
+        title="Advisory Calendar & Office Hours"
+        description="Configure recurring 30-minute student consultation blocks for Fall 2026"
+      />
 
       {/* Max daily consultations limit */}
       <div className="card p-5 sm:p-6 space-y-4 bg-white border border-[#E2E8F0] rounded-2xl">

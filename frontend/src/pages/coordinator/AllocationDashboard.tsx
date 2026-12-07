@@ -7,6 +7,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 
 import { toast } from 'react-hot-toast';
 import { useApp } from '../../context/AppContext';
 import MetricCard from '../../components/shared/MetricCard';
+import PageHeader from '../../components/shared/PageHeader';
 
 export const AllocationDashboard: React.FC = () => {
   const { experts } = useApp();
@@ -25,7 +26,7 @@ export const AllocationDashboard: React.FC = () => {
   }, []);
 
   const facultyLoadData = experts.slice(0, 6).map((exp) => ({
-    name: exp.name.split(' ').slice(0, 2).join(' '),
+    name: exp.name.replace(/^((Prof|Dr|Engr|Md)\.\s+)+/, ''),
     load: exp.slotsUsed,
     cap: exp.slotsTotal,
     status: exp.slotsUsed >= exp.slotsTotal ? 'overload' : (exp.slotsTotal - exp.slotsUsed <= 1 ? 'nearing' : 'normal'),
@@ -47,27 +48,20 @@ export const AllocationDashboard: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      {/* Top Banner */}
-      <div className="card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="status-badge-primary">
-              Institutional Administration
-            </span>
-            <span className="text-xs text-[#64748B]">· Department Coordinator Workspace</span>
-          </div>
-          <h1 className="text-xl font-bold text-[#0F172A]">Capstone Supervisory Allocation Heatmap</h1>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            Balancing advisor quotas and resolving multidisciplinary student team deficits
-          </p>
-        </div>
-
-        {/* 60s Auto-refresh indicator */}
-        <div className="flex items-center gap-2 bg-[#F8FAFC] px-4 py-2 rounded-xl border border-[#E2E8F0] text-xs font-mono text-[#334155]">
-          <RefreshCw size={14} className="text-[#2563EB] animate-spin" />
-          <span>Auto-refreshing in: <strong>{countdown}s</strong></span>
-        </div>
-      </div>
+      <PageHeader
+        badgeText="Institutional Administration"
+        badgeSubtext={<>Department Coordinator Workspace</>}
+        title="Capstone Supervisory Allocation Heatmap"
+        description="Balancing advisor quotas and resolving multidisciplinary student team deficits"
+        actions={
+          <>
+            <div className="flex items-center gap-2 bg-[#F8FAFC] px-4 py-2 rounded-xl border border-[#E2E8F0] text-xs font-mono text-[#334155]">
+              <RefreshCw size={14} className="text-[#2563EB] animate-spin" />
+              <span>Auto-refreshing in: <strong>{countdown}s</strong></span>
+            </div>
+          </>
+        }
+      />
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -161,7 +155,7 @@ export const AllocationDashboard: React.FC = () => {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={facultyLoadData} layout="vertical" margin={{ left: 20 }}>
                 <XAxis type="number" domain={[0, 6]} tick={{ fontSize: 11, fill: '#64748B' }} />
-                <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: '#334155' }} width={90} />
+                <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: '#334155' }} width={110} />
                 <Tooltip />
                 <Bar dataKey="load" radius={[0, 6, 6, 0]}>
                   {facultyLoadData.map((entry, index) => (
@@ -175,18 +169,18 @@ export const AllocationDashboard: React.FC = () => {
             </ResponsiveContainer>
           </div>
 
-          <div className="flex justify-center gap-6 text-xs text-[#64748B] pt-2">
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-1 text-xs text-[#64748B] pt-2">
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#059669]" />
-              <span>Available (&lt; 3)</span>
+              <span>Available (2+ free)</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" />
-              <span>Nearing Cap (3-4)</span>
+              <span>Nearing cap (1 free)</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]" />
-              <span>Quota Reached (5/5)</span>
+              <span>Quota full</span>
             </div>
           </div>
         </div>

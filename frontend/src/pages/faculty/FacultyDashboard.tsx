@@ -131,7 +131,7 @@ export const FacultyDashboard: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl font-semibold text-[#0F172A]">{faculty.name}</h1>
+              <h1 className="page-title">{faculty.name}</h1>
               <span className="status-badge-primary">
                 Tier {faculty.tier} Verified
               </span>
@@ -187,9 +187,9 @@ export const FacultyDashboard: React.FC = () => {
         />
         <MetricCard
           label="Credential Tier"
-          value={`Tier ${faculty.tier} Chair`}
+          value={`Tier ${faculty.tier} ${['Associate', 'Senior', 'Chair'][faculty.tier - 1]}`}
           badge="Verified"
-          subtext={`h-index: ${faculty.hIndex} · 18 Scopus citations`}
+          subtext={`h-index: ${faculty.hIndex}`}
           variant="mint"
           icon={<Award size={17} />}
         />

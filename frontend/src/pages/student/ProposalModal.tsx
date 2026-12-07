@@ -5,14 +5,18 @@ import { toast } from 'react-hot-toast';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../api/client';
 import type { Milestone, AdvisoryProposal } from '../../types';
+import { getMatchScore, DEMO_MATCH_SCORE } from '../../lib/matchScores';
+
+const daysFromNow = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
 export const ProposalModal: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const expertIdParam = searchParams.get('expertId') || 'exp-1';
 
-  const { experts, addProposal } = useApp();
+  const { experts, addProposal, currentUser } = useApp();
   const expert = experts.find((e) => e.id === expertIdParam) || experts[0];
+  const matchScore = getMatchScore(expert.id) ?? DEMO_MATCH_SCORE;
 
   const [title, setTitle] = useState('EdgeShield: BLE-Based ECG Monitoring with TinyML Anomaly Detection');
   const [synopsis, setSynopsis] = useState(
@@ -22,14 +26,14 @@ export const ProposalModal: React.FC = () => {
   const [weeklyCommitment, setWeeklyCommitment] = useState(12);
   const [meetingFrequency, setMeetingFrequency] = useState('Weekly (every Tuesday)');
   const [motivation, setMotivation] = useState(
-    "Dr. Rahman's TinyML-on-Cortex-M4 research directly aligns with our hardware target. Her BLE mesh security expertise is critical for our MQTT transport layer."
+    expert ? `${expert.name}'s research in ${expert.researchAreas.slice(0, 2).join(' and ')} aligns directly with our hardware target and transport security needs.` : ''
   );
 
   const [milestones, setMilestones] = useState<Milestone[]>([
-    { id: 'm1', title: 'Hardware prototype & BLE stack setup', dueDate: '2026-10-30', description: 'nRF52840 DK + ECG sensor integration' },
-    { id: 'm2', title: 'TinyML model training & quantization', dueDate: '2026-11-20', description: 'CNN on PTB-XL dataset, 8-bit INT quantization, CMSIS-NN deployment' },
-    { id: 'm3', title: 'AES-GCM security layer & MQTT integration', dueDate: '2026-12-05', description: 'mbedTLS AES-128-GCM + MQTT broker setup' },
-    { id: 'm4', title: 'End-to-end testing & final defense', dueDate: '2026-12-20', description: 'System integration test + performance benchmarking' },
+    { id: 'm1', title: 'Hardware prototype & BLE stack setup', dueDate: daysFromNow(3), description: 'nRF52840 DK + ECG sensor integration' },
+    { id: 'm2', title: 'TinyML model training & quantization', dueDate: daysFromNow(6), description: 'CNN on PTB-XL dataset, 8-bit INT quantization, CMSIS-NN deployment' },
+    { id: 'm3', title: 'AES-GCM security layer & MQTT integration', dueDate: daysFromNow(9), description: 'mbedTLS AES-128-GCM + MQTT broker setup' },
+    { id: 'm4', title: 'End-to-end testing & final defense', dueDate: daysFromNow(12), description: 'System integration test + performance benchmarking' },
   ]);
 
   const [submitting, setSubmitting] = useState(false);
@@ -98,12 +102,12 @@ export const ProposalModal: React.FC = () => {
       motivation,
       scope,
       state: 'submitted',
-      aiAlignmentScore: 94,
+      aiAlignmentScore: matchScore,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       timeline: [
-        { id: `ev-${Date.now()}-1`, state: 'draft', timestamp: new Date().toISOString(), actor: 'Abu Zafor', note: 'Created proposal draft' },
-        { id: `ev-${Date.now()}-2`, state: 'submitted', timestamp: new Date().toISOString(), actor: 'Abu Zafor', note: 'Formal solicitation dispatched' },
+        { id: `ev-${Date.now()}-1`, state: 'draft', timestamp: new Date().toISOString(), actor: currentUser?.name ?? 'Student', note: 'Created proposal draft' },
+        { id: `ev-${Date.now()}-2`, state: 'submitted', timestamp: new Date().toISOString(), actor: currentUser?.name ?? 'Student', note: 'Formal solicitation dispatched' },
       ],
     };
 
@@ -151,7 +155,7 @@ export const ProposalModal: React.FC = () => {
           <Award className="text-[#059669]" size={18} />
           <div>
             <span className="text-[11px] font-medium text-[#065F46] block">AI Alignment Score</span>
-            <span className="text-sm font-bold text-[#0F172A]">94% Semantic Match</span>
+            <span className="text-sm font-bold text-[#0F172A]">{matchScore}% Semantic Match</span>
           </div>
         </div>
       </div>

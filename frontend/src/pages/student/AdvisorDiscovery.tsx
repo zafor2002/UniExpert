@@ -8,10 +8,12 @@ import SkillChip from '../../components/shared/SkillChip';
 import EmptyState from '../../components/shared/EmptyState';
 import XAIDrawer from './XAIDrawer';
 import { api } from '../../api/client';
+import PageHeader from '../../components/shared/PageHeader';
+import { saveMatchScores, DEMO_MATCH_SCORE, DEMO_PROJECT_TITLE } from '../../lib/matchScores';
 
 // Fallback Match data
 const MATCH_SCORES: Record<string, number> = {
-  'exp-1': 94,
+  'exp-1': DEMO_MATCH_SCORE,
   'exp-2': 71,
   'exp-3': 82,
   'exp-4': 65,
@@ -79,6 +81,8 @@ const DEFAULT_FILTERS: Filters = {
   industryOnly: false,
 };
 
+const PAGE_SIZE = 10;
+
 const AdvisorDiscovery: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -89,7 +93,7 @@ const AdvisorDiscovery: React.FC = () => {
   const [liveMatchedSkills, setLiveMatchedSkills] = useState<Record<string, string[]>>(MATCHED_SKILLS);
   const [searchTopic, setSearchTopic] = useState(() => {
     const q = searchParams.get('q');
-    return q || sessionStorage.getItem('uniexpert_title') || sessionStorage.getItem('uniexpert_problem') || 'Autonomous Edge-AI Healthcare Monitoring via BLE 5.0 Sensor Fusion';
+    return q || sessionStorage.getItem('uniexpert_title') || sessionStorage.getItem('uniexpert_problem') || DEMO_PROJECT_TITLE;
   });
   const [isAiLoading, setIsAiLoading] = useState(false);
 
@@ -134,6 +138,7 @@ const AdvisorDiscovery: React.FC = () => {
             skillMap[r.id] = r.matched_skills || [];
           });
           setLiveScores(scoreMap);
+          saveMatchScores(scoreMap);
           setLiveMatchedSkills(skillMap);
         }
       } catch (err) {
@@ -149,6 +154,9 @@ const AdvisorDiscovery: React.FC = () => {
       clearTimeout(timer);
     };
   }, [searchTopic]);
+
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const toggleDept = (d: string) =>
     setFilters((f) => ({
@@ -206,9 +214,32 @@ const AdvisorDiscovery: React.FC = () => {
         </div>
       )}
 
+      <PageHeader
+        title="Advisor Discovery"
+        description={
+          <>
+            <span className="font-semibold text-[#0F172A]">
+              {filtered.length} expert{filtered.length !== 1 ? 's' : ''} matched
+            </span>{' '}
+            — ranked by semantic and skill match
+          </>
+        }
+        actions={
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((o) => !o)}
+            aria-expanded={filtersOpen}
+            className="btn-secondary text-xs lg:hidden"
+          >
+            <Filter size={14} />
+            {filtersOpen ? 'Hide filters' : 'Show filters'}
+          </button>
+        }
+      />
+
       <div className="flex flex-col lg:flex-row gap-6 items-start">
         {/* Filter sidebar */}
-        <aside className="w-full lg:w-64 shrink-0 bg-white border border-[#E2E8F0] rounded-2xl p-5 lg:sticky lg:top-20">
+        <aside className={`${filtersOpen ? 'block' : 'hidden'} lg:block w-full lg:w-64 shrink-0 card p-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto`}>
           <div className="flex items-center justify-between mb-5">
             <span className="font-semibold text-[#0F172A] flex items-center gap-1.5 text-sm">
               <Filter size={15} className="text-[#64748B]" />
@@ -229,7 +260,7 @@ const AdvisorDiscovery: React.FC = () => {
             <p className="text-xs font-semibold text-[#0F172A] mb-2.5">
               Department
             </p>
-            <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
+            <div className="space-y-1.5">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
@@ -297,7 +328,7 @@ const AdvisorDiscovery: React.FC = () => {
           </div>
 
           {/* Industry Only toggle */}
-          <div className="mb-5 pt-2 border-t border-[#F1F5F9]">
+          <div className="pt-3 border-t border-[#F1F5F9]">
             <label className="flex items-center justify-between cursor-pointer">
               <span className="text-xs font-medium text-[#334155]">Industry Only</span>
               <button
@@ -318,28 +349,10 @@ const AdvisorDiscovery: React.FC = () => {
             </label>
           </div>
 
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="btn-secondary w-full text-xs py-2 justify-center"
-          >
-            Reset All Filters
-          </button>
         </aside>
 
         {/* Main results column */}
         <div className="flex-1 min-w-0 space-y-5 w-full">
-          <div>
-            <h1 className="text-2xl font-semibold text-[#0F172A]">Advisor Discovery</h1>
-            <p className="text-sm text-[#64748B] mt-1">
-              <span className="font-semibold text-[#0F172A]">
-                {filtered.length} expert{filtered.length !== 1 ? 's' : ''} matched
-              </span>{' '}
-              — Semantic & hybrid ranking in{' '}
-              <span className="font-mono font-medium text-[#059669]">~18 ms</span>
-            </p>
-          </div>
-
           {/* Dynamic AI Query Bar */}
           <div className="p-4 bg-white border border-[#E2E8F0] rounded-2xl shadow-card">
             <div className="flex items-center gap-3">
@@ -378,7 +391,7 @@ const AdvisorDiscovery: React.FC = () => {
 
           {/* Expert cards */}
           <div className="space-y-4">
-            {filtered.map((expert, idx) => {
+            {filtered.slice(0, visibleCount).map((expert, idx) => {
               const score = liveScores[expert.id] ?? MATCH_SCORES[expert.id] ?? 50;
               const matchedSkills = liveMatchedSkills[expert.id] ?? MATCHED_SKILLS[expert.id] ?? [];
               const isFull = expert.quotaStatus === 'full';
@@ -498,6 +511,17 @@ const AdvisorDiscovery: React.FC = () => {
               );
             })}
           </div>
+
+          {filtered.length > visibleCount && (
+            <div className="flex flex-col items-center gap-2 pt-1">
+              <button type="button" onClick={() => setVisibleCount((n) => n + PAGE_SIZE)} className="btn-secondary text-xs px-5">
+                Show more experts
+              </button>
+              <span className="text-xs text-[#64748B]">
+                Showing {visibleCount} of {filtered.length}
+              </span>
+            </div>
+          )}
         </div>
       </div>
 

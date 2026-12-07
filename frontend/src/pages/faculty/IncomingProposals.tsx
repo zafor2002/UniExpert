@@ -63,6 +63,10 @@ export const IncomingProposals: React.FC = () => {
     try {
       await api.updateProposalStatus(proposal.id, 'accepted');
     } catch (e: any) {
+      if (e.status === 400) {
+        toast.error(e.message);
+        return;
+      }
       console.warn('Backend proposal status update error:', e.message);
     }
 
@@ -220,7 +224,7 @@ export const IncomingProposals: React.FC = () => {
               <StatusBadge status={proposal.state} />
               <span className="text-xs text-[#64748B]">Fall 2026 Batch 41</span>
             </div>
-            <h1 className="text-xl font-semibold text-[#0F172A]">
+            <h1 className="page-title">
               {proposal.projectTitle}
             </h1>
             <p className="text-xs text-[#64748B] mt-1">
@@ -257,7 +261,7 @@ export const IncomingProposals: React.FC = () => {
             </div>
             <div className="p-3 rounded-xl bg-white border border-[#C7D2FE]">
               <span className="text-[11px] text-[#64748B] block">15% Credential Tier</span>
-              <span className="font-semibold text-[#0F172A]">Tier 2 Verified</span>
+              <span className="font-semibold text-[#0F172A]">Tier {faculty.tier} Verified</span>
             </div>
             <div className="p-3 rounded-xl bg-white border border-[#FDE68A]">
               <span className="text-[11px] text-[#64748B] block">10% Bandwidth</span>

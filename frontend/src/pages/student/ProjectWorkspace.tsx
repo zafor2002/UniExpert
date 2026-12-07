@@ -161,7 +161,8 @@ export const ProjectWorkspace: React.FC = () => {
 
   useEffect(() => {
     if (activeTab === 'discussion') {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      const list = messagesEndRef.current?.parentElement;
+      list?.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
     }
   }, [messages, activeTab]);
 
@@ -259,7 +260,7 @@ export const ProjectWorkspace: React.FC = () => {
             </span>
             <span className="text-xs text-[#64748B]">Fall 2026 Capstone Group #32</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A]">{mockWorkspace.projectTitle}</h1>
+          <h1 className="page-title">{mockWorkspace.projectTitle}</h1>
           <p className="text-xs text-[#64748B] mt-1">
             Supervised by: <strong className="text-[#0F172A]">Md. Shohel Arman</strong> (Department of Software Engineering)
           </p>

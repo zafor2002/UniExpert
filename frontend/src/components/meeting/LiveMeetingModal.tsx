@@ -1024,7 +1024,7 @@ export const LiveMeetingModal: React.FC<LiveMeetingModalProps> = ({
         </div>
 
         {/* ─── Center Video Grid & Sidebar ───────────────────────────────────── */}
-        <div className="flex-1 flex min-h-0 overflow-hidden relative">
+        <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden relative">
 
           {joinNotification && (
             <div className="absolute top-5 left-1/2 -translate-x-1/2 z-30 animate-in fade-in slide-in-from-top-4 duration-300 pointer-events-none">
@@ -1128,7 +1128,7 @@ export const LiveMeetingModal: React.FC<LiveMeetingModalProps> = ({
 
           {/* ─── Expandable Sidebar (Agenda or Chat) ─────────────────────────── */}
           {sidebarTab && (
-            <div className="w-80 sm:w-96 border-l border-slate-800 bg-[#0F172A] flex flex-col shrink-0">
+            <div className="w-full md:w-96 h-2/5 md:h-auto border-t md:border-t-0 md:border-l border-slate-800 bg-[#0F172A] flex flex-col shrink-0 min-h-0">
 
               {/* Sidebar Tabs */}
               <div className="p-3 border-b border-slate-800 flex items-center gap-2 bg-slate-900/50">
@@ -1274,18 +1274,18 @@ export const LiveMeetingModal: React.FC<LiveMeetingModalProps> = ({
         </div>
 
         {/* ─── Bottom Call Controls Bar ───────────────────────────────────────── */}
-        <div className="px-6 py-4 border-t border-slate-800 bg-[#0F172A] flex items-center justify-between shrink-0">
+        <div className="px-2 sm:px-6 py-3 sm:py-4 border-t border-slate-800 bg-[#0F172A] flex items-center justify-center md:justify-between shrink-0">
 
-          <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2">
             <span className="text-xs text-slate-400 hidden sm:inline">
               Secure WebRTC & WebSocket Stream
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <button
               onClick={toggleMute}
-              className={`p-3.5 rounded-2xl font-bold transition-all ${
+              className={`p-2.5 sm:p-3.5 rounded-2xl font-bold transition-all ${
                 isMuted
                   ? 'bg-red-500/20 text-red-400 border border-red-500/40 hover:bg-red-500/30'
                   : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700'
@@ -1297,7 +1297,7 @@ export const LiveMeetingModal: React.FC<LiveMeetingModalProps> = ({
 
             <button
               onClick={toggleVideo}
-              className={`p-3.5 rounded-2xl font-bold transition-all ${
+              className={`p-2.5 sm:p-3.5 rounded-2xl font-bold transition-all ${
                 isVideoOff
                   ? 'bg-red-500/20 text-red-400 border border-red-500/40 hover:bg-red-500/30'
                   : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700'
@@ -1309,7 +1309,7 @@ export const LiveMeetingModal: React.FC<LiveMeetingModalProps> = ({
 
             <button
               onClick={toggleScreenShare}
-              className={`p-3.5 rounded-2xl font-bold transition-all ${
+              className={`p-2.5 sm:p-3.5 rounded-2xl font-bold transition-all ${
                 isScreenSharing
                   ? 'bg-blue-600 text-white border border-blue-500 shadow-md'
                   : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700'
@@ -1321,7 +1321,7 @@ export const LiveMeetingModal: React.FC<LiveMeetingModalProps> = ({
 
             <button
               onClick={toggleHandRaise}
-              className={`p-3.5 rounded-2xl font-bold transition-all ${
+              className={`p-2.5 sm:p-3.5 rounded-2xl font-bold transition-all ${
                 isHandRaised
                   ? 'bg-amber-500 text-black border border-amber-400 shadow-md'
                   : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700'
@@ -1333,7 +1333,7 @@ export const LiveMeetingModal: React.FC<LiveMeetingModalProps> = ({
 
             <button
               onClick={() => setSidebarTab(sidebarTab ? null : 'agenda')}
-              className={`p-3.5 rounded-2xl font-bold transition-all ${
+              className={`p-2.5 sm:p-3.5 rounded-2xl font-bold transition-all ${
                 sidebarTab
                   ? 'bg-slate-700 text-white border border-slate-600'
                   : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700'
@@ -1345,14 +1345,14 @@ export const LiveMeetingModal: React.FC<LiveMeetingModalProps> = ({
 
             <button
               onClick={onClose}
-              className="px-5 py-3.5 rounded-2xl font-bold bg-red-600 hover:bg-red-500 text-white flex items-center gap-2 shadow-lg shadow-red-900/40 transition-all ml-2"
+              className="px-3 sm:px-5 py-2.5 sm:py-3.5 rounded-2xl font-bold bg-red-600 hover:bg-red-500 text-white flex items-center gap-2 shadow-lg shadow-red-900/40 transition-all sm:ml-2"
             >
               <PhoneOff size={18} />
               <span className="hidden sm:inline text-xs">Leave Meeting</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2">
             <span className="text-[11px] font-mono text-slate-500 hidden md:inline">
               P2P WebRTC Mesh
             </span>

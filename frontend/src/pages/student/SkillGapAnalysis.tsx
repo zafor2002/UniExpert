@@ -3,30 +3,25 @@ import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, CheckCircle, ChevronRight, ArrowRight } from 'lucide-react';
 import ScoreRing from '../../components/shared/ScoreRing';
 import SkillChip from '../../components/shared/SkillChip';
+import PageHeader from '../../components/shared/PageHeader';
 
 // BioShield scenario
 const bioShieldScenario = {
   projectName: 'BioShield AI',
-  teamReadiness: 25,
   required: ['scRNA-seq', 'Genomic Annotation', 'Bioinformatics Pipelines', 'Python/R', 'Nextflow', 'GNN', 'CRISPR Analysis'],
   teamSkills: ['Python', 'React', 'SQL', 'Docker', 'Machine Learning Basics'],
   covered: ['Python/R'],
   deficits: ['scRNA-seq', 'Genomic Annotation', 'Bioinformatics Pipelines', 'Nextflow', 'GNN', 'CRISPR Analysis'],
-  coverageLabel: 'Team covers 2 of 7 required skills (28.6%)',
-  coveragePct: 28.6,
-  criticalBanner: 'Critical Domain Deficit Detected: 60% of biological prerequisites unaddressed',
+  criticalBanner: 'Critical Domain Deficit Detected: 6 of 7 required skills unaddressed',
 };
 
 // ECG scenario
 const ecgScenario = {
   projectName: 'EdgeShield ECG Healthcare',
-  teamReadiness: 100,
   required: ['TinyML', 'ARM Cortex-M4', 'C/C++ Embedded', 'BLE 5.0', 'AES-GCM', 'Python', 'MQTT'],
   teamSkills: ['Python', 'React', 'C/C++', 'BLE', 'MQTT', 'Machine Learning Basics'],
   covered: ['TinyML', 'ARM Cortex-M4', 'C/C++ Embedded', 'BLE 5.0', 'AES-GCM', 'Python', 'MQTT'],
   deficits: [],
-  coverageLabel: 'Team covers 7 of 7 required skills (100%)',
-  coveragePct: 100,
   successBanner: '100% Team Skill Coverage — No gaps detected!',
 };
 
@@ -35,44 +30,44 @@ export default function SkillGapAnalysis() {
   const [scenario, setScenario] = useState<'bioshield' | 'ecg'>('bioshield');
 
   const data = scenario === 'bioshield' ? bioShieldScenario : ecgScenario;
+  const coveragePct = Math.round((data.covered.length / data.required.length) * 100);
+  const coverageLabel = `Team covers ${data.covered.length} of ${data.required.length} required skills`;
   const isBio = scenario === 'bioshield';
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-[#0F172A]">Skill Gap Analysis</h1>
-          <p className="text-sm text-[#64748B] mt-0.5">
-            Team readiness evaluation (ΔK = K<sub>req</sub> \ K<sub>team</sub>) for your capstone project
-          </p>
-        </div>
-        {/* Toggle buttons */}
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => setScenario('bioshield')}
-            className={`px-4 py-2 rounded-xl text-xs font-medium transition-colors ${
-              isBio
-                ? 'bg-[#2563EB] text-white shadow-sm'
-                : 'bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]'
-            }`}
-          >
-            BioShield AI Project
-          </button>
-          <button
-            type="button"
-            onClick={() => setScenario('ecg')}
-            className={`px-4 py-2 rounded-xl text-xs font-medium transition-colors ${
-              !isBio
-                ? 'bg-[#2563EB] text-white shadow-sm'
-                : 'bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]'
-            }`}
-          >
-            ECG Healthcare Project
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Skill Gap Analysis"
+        description={<>Team readiness evaluation (ΔK = K<sub>req</sub> \ K<sub>team</sub>) for your capstone project</>}
+        actions={
+          <>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setScenario('bioshield')}
+                className={`px-4 py-2 rounded-xl text-xs font-medium transition-colors ${
+                  isBio
+                    ? 'bg-[#2563EB] text-white shadow-sm'
+                    : 'bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]'
+                }`}
+              >
+                BioShield AI Project
+              </button>
+              <button
+                type="button"
+                onClick={() => setScenario('ecg')}
+                className={`px-4 py-2 rounded-xl text-xs font-medium transition-colors ${
+                  !isBio
+                    ? 'bg-[#2563EB] text-white shadow-sm'
+                    : 'bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]'
+                }`}
+              >
+                ECG Healthcare Project
+              </button>
+            </div>
+          </>
+        }
+      />
 
       {/* Scenario banner */}
       {isBio ? (
@@ -98,7 +93,7 @@ export default function SkillGapAnalysis() {
         <div className="flex items-center gap-6 sm:gap-8 flex-wrap">
           <div className="bg-[#F8FAFC] p-3 rounded-2xl border border-[#E2E8F0]">
             <ScoreRing
-              score={data.teamReadiness}
+              score={coveragePct}
               size={120}
               strokeWidth={10}
               label="Readiness"
@@ -108,23 +103,23 @@ export default function SkillGapAnalysis() {
             <div>
               <div className="flex justify-between text-xs mb-1.5">
                 <span className="text-[#64748B]">Competency Coverage</span>
-                <span className="font-semibold text-[#0F172A]">{data.coveragePct}%</span>
+                <span className="font-semibold text-[#0F172A]">{coveragePct}%</span>
               </div>
               <div className="h-2.5 bg-[#F1F5F9] rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-1000 ${
-                    data.coveragePct >= 80 ? 'bg-[#059669]' :
-                    data.coveragePct >= 50 ? 'bg-[#2563EB]' : 'bg-[#EF4444]'
+                    coveragePct >= 80 ? 'bg-[#059669]' :
+                    coveragePct >= 50 ? 'bg-[#2563EB]' : 'bg-[#EF4444]'
                   }`}
-                  style={{ width: `${data.coveragePct}%` }}
+                  style={{ width: `${coveragePct}%` }}
                 />
               </div>
             </div>
-            <p className="text-sm font-medium text-[#334155]">{data.coverageLabel}</p>
+            <p className="text-sm font-medium text-[#334155]">{coverageLabel}</p>
             {isBio && (
               <div className="text-xs text-[#64748B] space-y-0.5">
                 <p>Formula: R<sub>team</sub> = |K<sub>team</sub> ∩ K<sub>req</sub>| / |K<sub>req</sub>| × 100</p>
-                <p>= 2 ∩ 7 / 7 × 100 = <strong className="text-[#0F172A]">28.6%</strong></p>
+                <p>= {data.covered.length} / {data.required.length} × 100 = <strong className="text-[#0F172A]">{coveragePct}%</strong></p>
               </div>
             )}
           </div>

@@ -63,11 +63,11 @@ export const StudentProfile: React.FC = () => {
       <div className="card p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 bg-white border border-[#E2E8F0] rounded-2xl">
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-xl font-bold text-[#1D4ED8] shrink-0">
-            AZ
+            {(student?.name || 'Student').split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase()}
           </div>
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A]">{student?.name || 'Abu Zafor'}</h1>
+              <h1 className="page-title">{student?.name || 'Abu Zafor'}</h1>
               <span className="status-badge-available">
                 Active Student
               </span>

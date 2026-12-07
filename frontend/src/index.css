@@ -28,6 +28,10 @@
     @apply font-semibold tracking-tight text-[#0F172A];
   }
 
+  .text-justify {
+    hyphens: auto;
+  }
+
   /* Accessible focus ring */
   *:focus-visible {
     @apply outline-none ring-2 ring-[#2563EB]/70 ring-offset-2 ring-offset-[#F8FAFC] rounded;
@@ -51,6 +55,10 @@
 
   .card-ai-lavender {
     @apply bg-[#EEF2FF] rounded-2xl border border-[#C7D2FE] text-[#0F172A];
+  }
+
+  .page-title {
+    @apply text-xl sm:text-2xl font-semibold tracking-tight text-[#0F172A];
   }
 
   /* Primary: clean academic cobalt */
@@ -141,6 +149,27 @@
 
   .skeleton {
     @apply bg-[#E2E8F0] animate-pulse rounded-xl;
+  }
+}
+
+/* Fixed drawers and bars must not inherit a parent's space-y margin */
+[class*='space-y-'] > .fixed {
+  margin-top: 0;
+}
+
+/* Page entrance. Opacity only: a transform here would break fixed overlays inside pages */
+@keyframes page-enter {
+  from { opacity: 0; }
+}
+
+.page-enter {
+  animation: page-enter 0.2s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .ring-animate {
+    animation: none;
   }
 }
 

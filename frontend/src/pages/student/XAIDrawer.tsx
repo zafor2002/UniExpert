@@ -5,6 +5,7 @@ import { useApp } from '../../context/AppContext';
 import ScoreRing from '../../components/shared/ScoreRing';
 import SkillChip from '../../components/shared/SkillChip';
 import { api } from '../../api/client';
+import { DEMO_MATCH_SCORE } from '../../lib/matchScores';
 
 interface XAIDrawerProps {
   expertId: string | null;
@@ -64,7 +65,7 @@ export const XAIDrawer: React.FC<XAIDrawerProps> = ({ expertId, score, matchedSk
         <div className="p-5 sm:p-6 border-b border-[#E2E8F0] flex items-start justify-between bg-[#F8FAFC]">
           <div className="flex items-center gap-4">
             <div className="bg-white p-1.5 rounded-xl border border-[#E2E8F0]">
-              <ScoreRing score={score ?? (expert.id === 'exp-1' ? 94 : expert.id === 'exp-3' ? 82 : 71)} size={64} strokeWidth={6} />
+              <ScoreRing score={score ?? (expert.id === 'exp-1' ? DEMO_MATCH_SCORE : expert.id === 'exp-3' ? 82 : 71)} size={64} strokeWidth={6} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">

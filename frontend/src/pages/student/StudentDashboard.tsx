@@ -1,3 +1,4 @@
+import type { Student } from '@/types';
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -8,12 +9,20 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useApp } from '@/context/AppContext';
-import { mockStudents, mockProposals } from '@/data/mockData';
+import { mockProposals } from '@/data/mockData';
 import type { ProjectStage } from '@/types';
 import MetricCard from '@/components/shared/MetricCard';
 import StatusBadge from '@/components/shared/StatusBadge';
 import StudentWelcomeHeader from '@/components/student/StudentWelcomeHeader';
 import { cn } from '@/lib/utils';
+import { DEMO_MATCH_SCORE } from '@/lib/matchScores';
+
+// Next date falling on the given weekday (0 = Sunday), formatted like "Tuesday, Dec 08"
+function nextWeekday(weekday: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + ((weekday - date.getDay() + 7) % 7 || 7));
+  return date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: '2-digit' });
+}
 
 interface StageConfig {
   key: ProjectStage;
@@ -96,9 +105,9 @@ function relativeTime(iso: string): string {
 
 export default function StudentDashboard() {
   const navigate = useNavigate();
-  const { notifications, markNotificationRead } = useApp();
+  const { notifications, markNotificationRead, currentUser } = useApp();
 
-  const student = mockStudents[0];
+  const student = currentUser as Student;
   const proposals = mockProposals;
   const daysLeft = daysUntil(DEFENSE_DATE);
   const currentStageIndex = STAGES.findIndex((s) => s.key === CURRENT_STAGE);
@@ -116,14 +125,14 @@ export default function StudentDashboard() {
     {
       id: 'm2',
       title: 'BLE 5.0 GATT Firmware & ECG Analog Frontend',
-      dueDate: 'Nov 18, 2026',
+      dueDate: 'Dec 10, 2026',
       completed: false,
       deliverable: 'Cortex-M4 Embedded C Codebase',
     },
     {
       id: 'm3',
       title: 'Quantized TinyML 1D-CNN Inference Kernel',
-      dueDate: 'Dec 05, 2026',
+      dueDate: 'Dec 14, 2026',
       completed: false,
       deliverable: 'CMSIS-NN 8-bit Benchmark Report',
     },
@@ -161,7 +170,7 @@ export default function StudentDashboard() {
     {
       id: 'c1',
       title: 'Weekly Supervisory Sync — Md. Shohel Arman',
-      day: 'Tuesday, Nov 17',
+      day: nextWeekday(2),
       time: '14:00 – 14:30',
       type: 'physical',
       location: 'Faculty Office Room 611, SE Building',
@@ -170,7 +179,7 @@ export default function StudentDashboard() {
     {
       id: 'c2',
       title: 'Industry Cloud Review — Engr. Sakib Al Hasan',
-      day: 'Thursday, Nov 19',
+      day: nextWeekday(4),
       time: '19:30 – 20:00',
       type: 'virtual',
       location: 'Google Meet (meet.google.com/uex-ble-sync)',
@@ -221,7 +230,7 @@ export default function StudentDashboard() {
                 <button
                   type="button"
                   onClick={() => navigate(stage.route)}
-                  className="flex flex-col items-center min-w-[125px] group cursor-pointer transition-all"
+                  className="flex flex-col items-center flex-1 min-w-0 sm:flex-none sm:min-w-[125px] group cursor-pointer transition-all"
                 >
                   <div
                     className={cn(
@@ -241,7 +250,7 @@ export default function StudentDashboard() {
                   </div>
                   <span
                     className={cn(
-                      'mt-2 text-xs text-center leading-tight max-w-[120px] transition-colors',
+                      'mt-2 text-[10px] sm:text-xs text-center leading-tight max-w-[120px] transition-colors',
                       isCurrent
                         ? 'font-semibold text-[#0F172A]'
                         : isDone
@@ -258,7 +267,7 @@ export default function StudentDashboard() {
                 {!isLast && (
                   <div
                     className={cn(
-                      'flex-1 h-0.5 mx-2 min-w-[24px] rounded-full transition-colors',
+                      'hidden sm:block flex-1 h-0.5 mx-2 min-w-[24px] rounded-full transition-colors',
                       idx < currentStageIndex ? 'bg-[#10B981]' : 'bg-[#E2E8F0]'
                     )}
                   />
@@ -281,7 +290,7 @@ export default function StudentDashboard() {
         />
         <MetricCard
           label="Primary Advisor Fit"
-          value="94% Match"
+          value={`${DEMO_MATCH_SCORE}% Match`}
           badge="Embedded AI"
           subtext="Md. Shohel Arman"
           variant="mint"

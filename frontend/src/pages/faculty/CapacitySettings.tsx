@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Shield, Plus, Trash2, Calendar, AlertTriangle, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
+import { Plus, Trash2, Calendar, AlertTriangle, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useApp } from '../../context/AppContext';
+import PageHeader from '../../components/shared/PageHeader';
 
 export const CapacitySettings: React.FC = () => {
   const { experts } = useApp();
@@ -44,16 +45,10 @@ export const CapacitySettings: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-xl font-semibold text-[#0F172A] flex items-center gap-2">
-          <Shield className="text-[#2563EB]" size={20} />
-          Capacity & Quota
-        </h1>
-        <p className="text-xs text-[#64748B] mt-0.5">
-          Cap student teams to maintain mentorship quality
-        </p>
-      </div>
+      <PageHeader
+        title="Capacity & Quota"
+        description="Cap student teams to maintain mentorship quality"
+      />
 
       {/* Quota Stepper */}
       <div className="bg-white border border-[#E2E8F0] rounded-2xl shadow-card p-5 sm:p-6 space-y-5">

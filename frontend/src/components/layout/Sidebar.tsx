@@ -2,83 +2,9 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import type { UserRole } from '../../types';
-import {
-  LayoutDashboard,
-  User,
-  FilePlus,
-  Search,
-  TrendingUp,
-  Inbox,
-  CalendarClock,
-  FolderKanban,
-  Star,
-  BookOpen,
-  FileText,
-  Users,
-  Sliders,
-  Calendar,
-  ListChecks,
-  ShieldCheck,
-  Settings2,
-  Eye,
-  ClipboardList,
-  ChevronRight,
-  Sparkles,
-  BarChart3,
-  MessageSquare,
-} from 'lucide-react';
+import { navConfig, findNavItem } from '../../lib/nav';
+import { ChevronRight, Sparkles } from 'lucide-react';
 import { clsx } from 'clsx';
-
-interface NavItem {
-  label: string;
-  path: string;
-  icon: React.ElementType;
-}
-
-const navConfig: Record<UserRole, NavItem[]> = {
-  student: [
-    { label: 'Dashboard', path: '/student/dashboard', icon: LayoutDashboard },
-    { label: 'My Profile', path: '/student/profile', icon: User },
-    { label: 'New Proposal', path: '/student/proposals/new', icon: FilePlus },
-    { label: 'Find Advisors', path: '/student/discovery', icon: Search },
-    { label: 'Skill Gap', path: '/student/skill-gap', icon: TrendingUp },
-    { label: 'My Requests', path: '/student/proposals', icon: Inbox },
-    { label: 'Consultation', path: '/student/consultation', icon: CalendarClock },
-    { label: 'Workspace', path: '/student/workspace', icon: FolderKanban },
-    { label: 'Contributions', path: '/student/contributions', icon: BarChart3 },
-    { label: 'Team Chat', path: '/student/chat', icon: MessageSquare },
-    { label: 'Evaluation', path: '/student/evaluation', icon: Star },
-  ],
-  faculty: [
-    { label: 'Dashboard', path: '/faculty/dashboard', icon: LayoutDashboard },
-    { label: 'Supervision Workspace', path: '/faculty/workspace', icon: FolderKanban },
-    { label: 'Team Chat & Messages', path: '/faculty/chat', icon: MessageSquare },
-    { label: 'Incoming Proposals', path: '/faculty/proposals', icon: FileText },
-    { label: 'Research Portfolio', path: '/faculty/portfolio', icon: BookOpen },
-    { label: 'Capacity & Quota', path: '/faculty/quota', icon: Sliders },
-    { label: 'Calendar Settings', path: '/faculty/calendar', icon: Calendar },
-  ],
-  mentor: [
-    { label: 'Dashboard', path: '/mentor/dashboard', icon: LayoutDashboard },
-    { label: 'My Profile', path: '/mentor/profile', icon: User },
-    { label: 'Request Queue', path: '/mentor/requests', icon: ListChecks },
-  ],
-  coordinator: [
-    { label: 'Allocation Dashboard', path: '/coordinator/dashboard', icon: LayoutDashboard },
-    { label: 'Faculty Verification', path: '/coordinator/verification', icon: ShieldCheck },
-    { label: 'Quota Policy', path: '/coordinator/quota', icon: Sliders },
-    { label: 'Disputes', path: '/coordinator/disputes', icon: Users },
-  ],
-  admin: [
-    { label: 'Taxonomy', path: '/admin/taxonomy', icon: Settings2 },
-    { label: 'RBAC & Users', path: '/admin/rbac', icon: ShieldCheck },
-    { label: 'System Health', path: '/admin/health', icon: Star },
-  ],
-  auditor: [
-    { label: 'Audit Trail', path: '/auditor/trail', icon: ClipboardList },
-    { label: 'Reports', path: '/auditor/reports', icon: Eye },
-  ],
-};
 
 const roleTitles: Record<UserRole, string> = {
   student: 'Student Workspace',
@@ -115,7 +41,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   const location = useLocation();
   const navigate = useNavigate();
   const navItems = navConfig[currentRole] ?? [];
-  const currentPath = location.pathname;
+  const activePath = findNavItem(location.pathname).item?.path;
   const [internalCollapsed, setInternalCollapsed] = useState(false);
   const collapsed = controlledCollapsed ?? internalCollapsed;
   const handleToggleCollapse = () => {
@@ -185,7 +111,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       {/* Nav items */}
       <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-0.5">
         {navItems.map((item) => {
-          const isActive = currentPath === item.path || currentPath.startsWith(item.path + '/');
+          const isActive = activePath === item.path;
           const Icon = item.icon;
           return (
             <Link

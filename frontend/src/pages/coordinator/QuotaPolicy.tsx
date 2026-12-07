@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Shield, Plus, ArrowUpRight, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Plus, ArrowUpRight, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import PageHeader from '../../components/shared/PageHeader';
 
 export const QuotaPolicy: React.FC = () => {
   const [defaultCap, setDefaultCap] = useState(5);
@@ -45,15 +46,10 @@ export const QuotaPolicy: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      <div>
-        <h1 className="text-xl font-bold text-[#0F172A] flex items-center gap-2">
-          <Shield className="text-[#2563EB]" size={22} />
-          Departmental Supervisory Quota Override Panel
-        </h1>
-        <p className="text-xs text-[#64748B] mt-0.5">
-          Manage institutional anti-burnout caps and record audited temporary capacity exceptions
-        </p>
-      </div>
+      <PageHeader
+        title="Departmental Supervisory Quota Override Panel"
+        description="Manage institutional anti-burnout caps and record audited temporary capacity exceptions"
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
         {/* Left Column: Global Cap Policy */}

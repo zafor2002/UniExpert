@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CheckCircle, AlertTriangle, User, Info, X, Star 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import toast from 'react-hot-toast';
 import { mockExperts } from '../../data/mockData';
+import PageHeader from '../../components/shared/PageHeader';
 
 const drTanvir = mockExperts.find(e => e.id === 'exp-2')!;
 const engSakib = mockExperts.find(e => e.id === 'exp-4')!;
@@ -28,13 +29,10 @@ export default function CoAdvisorOptimizer() {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-semibold text-[#0F172A]">Co-Advisor Optimizer</h1>
-        <p className="text-sm text-[#64748B] mt-0.5">
-          Set-cover optimization to maximize team skill coverage with minimal supervisory overhead
-        </p>
-      </div>
+      <PageHeader
+        title="Co-Advisor Optimizer"
+        description="Set-cover optimization to maximize team skill coverage with minimal supervisory overhead"
+      />
 
       {/* Current State Info */}
       <div className="card p-4 bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl">
@@ -61,7 +59,7 @@ export default function CoAdvisorOptimizer() {
         {/* Advisor header */}
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#1D4ED8] font-bold text-lg shrink-0">
-            {drTanvir.name.charAt(0)}
+            {drTanvir.name.replace('Dr. ', '').split(' ').map((n) => n[0]).join('')}
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="font-semibold text-[#0F172A] text-lg">{drTanvir.name}</h2>
@@ -92,7 +90,7 @@ export default function CoAdvisorOptimizer() {
             Skills this advisor contributes
           </p>
           <div className="flex flex-wrap gap-1.5">
-            {['scRNA-seq', 'Genomic Annotation', 'Bioinformatics Pipelines', 'Nextflow', 'GNN', 'CRISPR Analysis'].map((skill) => (
+            {['scRNA-seq', 'Genomic Annotation', 'Bioinformatics Pipelines', 'Nextflow', 'GNN'].map((skill) => (
               <span key={skill} className="skill-chip-matched">{skill}</span>
             ))}
           </div>

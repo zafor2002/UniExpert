@@ -144,7 +144,8 @@ export const TeamChat: React.FC = () => {
   }, [currentUser?.id, currentUser?.role]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const list = messagesEndRef.current?.parentElement;
+    list?.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
   }, [messages]);
 
   // Load chat history from backend if available
@@ -379,10 +380,10 @@ export const TeamChat: React.FC = () => {
   const pinnedMessages = messages.filter(m => m.pinned);
 
   return (
-    <div className="max-w-6xl mx-auto w-full h-[calc(100vh-8.5rem)] flex gap-0 bg-white border border-[#E2E8F0] rounded-2xl shadow-card overflow-hidden">
+    <div className="max-w-6xl mx-auto w-full h-[calc(100dvh-8.5rem)] min-h-[460px] flex gap-0 bg-white border border-[#E2E8F0] rounded-2xl shadow-card overflow-hidden">
 
       {/* ── Sidebar ───────────────────────────────────────────────────────── */}
-      <aside className="w-56 shrink-0 bg-[#F8FAFC] border-r border-[#E2E8F0] flex flex-col">
+      <aside className="w-56 shrink-0 bg-[#F8FAFC] border-r border-[#E2E8F0] hidden lg:flex flex-col">
         {/* Team Name */}
         <div className="p-4 border-b border-[#E2E8F0]">
           <h2 className="text-sm font-semibold text-[#0F172A]">EdgeShield AI</h2>
@@ -443,11 +444,11 @@ export const TeamChat: React.FC = () => {
       <div className="flex-1 flex flex-col min-w-0">
 
         {/* Channel Header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-[#E2E8F0] bg-white shrink-0">
+        <div className="flex items-center justify-between gap-2 px-3 sm:px-5 py-3 border-b border-[#E2E8F0] bg-white shrink-0">
           <div className="flex items-center gap-2">
             <Hash size={15} className="text-[#64748B]" />
             <span className="text-sm font-semibold text-[#0F172A]">{activeChannelData?.name}</span>
-            <span className="text-xs text-[#64748B] hidden sm:block">· {activeChannelData?.description}</span>
+            <span className="text-xs text-[#64748B] hidden xl:block">· {activeChannelData?.description}</span>
             <span className={`text-[11px] font-mono font-medium px-2 py-0.5 rounded-full flex items-center gap-1 border ${
               wsStatus === 'connected'
                 ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]'
@@ -475,6 +476,25 @@ export const TeamChat: React.FC = () => {
               <span className="hidden sm:inline">Start Meeting</span>
             </button>
           </div>
+        </div>
+
+        {/* Channel chips (the side column is hidden on small screens) */}
+        <div className="flex lg:hidden gap-1.5 overflow-x-auto px-3 py-2 border-b border-[#E2E8F0] bg-[#F8FAFC] shrink-0">
+          {channels.map(ch => (
+            <button
+              key={ch.id}
+              type="button"
+              onClick={() => setActiveChannel(ch.id)}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap border ${
+                activeChannel === ch.id
+                  ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]'
+                  : 'bg-white text-[#475569] border-[#E2E8F0]'
+              }`}
+            >
+              <Hash size={11} />
+              {ch.name}
+            </button>
+          ))}
         </div>
 
         {/* Pinned Messages Banner */}

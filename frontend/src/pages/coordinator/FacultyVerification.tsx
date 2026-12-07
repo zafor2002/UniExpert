@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Award, CheckCircle2, XCircle, ExternalLink, BookOpen, AlertCircle } from 'lucide-react';
+import { CheckCircle2, XCircle, ExternalLink, BookOpen, AlertCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import PageHeader from '../../components/shared/PageHeader';
 
 interface PendingFaculty {
   id: string;
@@ -22,7 +23,7 @@ export const FacultyVerification: React.FC = () => {
       dept: 'Software Engineering',
       title: 'Assistant Professor',
       pubsCount: 18,
-      hIndex: 7,
+      hIndex: 14,
       submittedAt: 'Nov 09, 2026',
     },
     {
@@ -40,7 +41,7 @@ export const FacultyVerification: React.FC = () => {
   const [selectedFaculty, setSelectedFaculty] = useState<PendingFaculty | undefined>(pendingList[0]);
   const [selectedTier, setSelectedTier] = useState<1 | 2 | 3>(1);
   const [justification, setJustification] = useState(
-    'Reviewed 18 publications on Scholar, h-index 7 confirmed. Promoted to verified Tier 1 capstone advisor.'
+    'Reviewed 18 publications on Scholar, h-index 14 confirmed. Promoted to verified Tier 1 capstone advisor.'
   );
 
   const handleApprove = () => {
@@ -61,15 +62,10 @@ export const FacultyVerification: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      <div>
-        <h1 className="text-xl font-bold text-[#0F172A] flex items-center gap-2">
-          <Award className="text-[#2563EB]" size={22} />
-          Faculty Accreditation & Verification Queue
-        </h1>
-        <p className="text-xs text-[#64748B] mt-0.5">
-          Verify academic credentials, publication citations, and assign institutional tier weight
-        </p>
-      </div>
+      <PageHeader
+        title="Faculty Accreditation & Verification Queue"
+        description="Verify academic credentials, publication citations, and assign institutional tier weight"
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
         {/* Left Column: Pending List */}
@@ -141,9 +137,9 @@ export const FacultyVerification: React.FC = () => {
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {[
-                    { tier: 1, title: 'Tier 1: Associate', desc: '< 10 pubs, h < 5' },
-                    { tier: 2, title: 'Tier 2: Senior', desc: '10–25 pubs, h 5–15' },
-                    { tier: 3, title: 'Tier 3: Chair', desc: '> 25 pubs, h > 15' },
+                    { tier: 1, title: 'Tier 1: Associate', desc: '≥ 5 pubs' },
+                    { tier: 2, title: 'Tier 2: Senior', desc: '≥ 15 pubs, h ≥ 6' },
+                    { tier: 3, title: 'Tier 3: Chair', desc: '≥ 25 pubs, h ≥ 12' },
                   ].map((t) => (
                     <button
                       key={t.tier}
