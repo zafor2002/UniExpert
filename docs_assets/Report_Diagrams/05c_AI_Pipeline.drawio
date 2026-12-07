@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" agent="UniExpert" version="24.0.0" type="device">
+  <diagram id="ai_pipe_05c" name="AI Discovery Pipeline">
+    <mxGraphModel dx="1660" dy="760" grid="1" gridSize="10" page="1" pageWidth="1660" pageHeight="760" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="n1" value="1. Problem Ingestion" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=2;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="45" y="160" width="320" height="180" as="geometry"/></mxCell>
+        <mxCell id="n2" value="2. NLPEntityExtractor (8 Domains, 35 Regex Skills)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=2;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="430" y="160" width="340" height="180" as="geometry"/></mxCell>
+        <mxCell id="n3" value="3. SemanticVectorMatcher (Sublinear TF-IDF Cosine)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=2;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="840" y="160" width="340" height="180" as="geometry"/></mxCell>
+        <mxCell id="n4" value="4. AIMatchingService (0.40/0.25/0.15/0.10/0.10)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=2;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1250" y="160" width="340" height="180" as="geometry"/></mxCell>
+        <mxCell id="n5" value="Interactive Tag Refinement &amp; Corpus Store" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=2;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="45" y="480" width="420" height="170" as="geometry"/></mxCell>
+        <mxCell id="n6" value="5a. Explainable AI (XAI) Attribution &amp; Radar" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=2;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="540" y="480" width="480" height="170" as="geometry"/></mxCell>
+        <mxCell id="n7" value="5b. SetCoverCoAdvisorOptimizer (ΔK Solver)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=2;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1100" y="480" width="490" height="170" as="geometry"/></mxCell>
+        <mxCell id="e1" value="Raw Text" style="endArrow=classic;html=1;strokeColor=#0f172a;strokeWidth=1.5;" edge="1" parent="1" source="n1" target="n2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" value="Domains + K_req" style="endArrow=classic;html=1;strokeColor=#0f172a;strokeWidth=1.5;" edge="1" parent="1" source="n2" target="n3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" value="sim_scores" style="endArrow=classic;html=1;strokeColor=#0f172a;strokeWidth=1.5;" edge="1" parent="1" source="n3" target="n4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" value="Editable Tags" style="endArrow=classic;html=1;strokeColor=#0f172a;strokeWidth=1.5;" edge="1" parent="1" source="n2" target="n5"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" value="Corpus Vectors" style="endArrow=classic;html=1;strokeColor=#0f172a;strokeWidth=1.5;" edge="1" parent="1" source="n5" target="n3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" value="Ranked Experts" style="endArrow=classic;html=1;strokeColor=#0f172a;strokeWidth=1.5;" edge="1" parent="1" source="n4" target="n6"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" value="Primary + K_req" style="endArrow=classic;html=1;strokeColor=#0f172a;strokeWidth=1.5;" edge="1" parent="1" source="n4" target="n7"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
