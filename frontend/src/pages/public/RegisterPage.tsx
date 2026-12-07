@@ -136,7 +136,7 @@ export default function RegisterPage() {
         <div>
           <label className="label">1. Select Institutional Role</label>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 items-stretch">
-            {ROLES.map((r) => {
+            {ROLES.filter((r) => ['student', 'faculty', 'mentor'].includes(r.key)).map((r) => {
               const isSelected = selectedRole === r.key;
               return (
                 <button
@@ -156,6 +156,9 @@ export default function RegisterPage() {
               );
             })}
           </div>
+          <p className="text-[11px] text-[#64748B] mt-2">
+            Coordinator, administrator and auditor accounts are created by the university.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

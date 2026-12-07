@@ -16,6 +16,8 @@ from app.core.config import settings
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
+SELF_REGISTER_ROLES = {"student", "faculty", "mentor"}
+
 @router.post("/register", response_model=Token)
 def register(user_in: UserRegister, db: Session = Depends(get_db)):
     email = user_in.email.strip().lower()
@@ -26,6 +28,12 @@ def register(user_in: UserRegister, db: Session = Depends(get_db)):
             detail=f"Registration restricted to official institutional emails (*@{settings.ALLOWED_EMAIL_DOMAIN})"
         )
     
+    if user_in.role not in SELF_REGISTER_ROLES:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Coordinator, administrator and auditor accounts are created by the university."
+        )
+
     # Check existing user
     if db.query(User).filter(User.email == email).first():
         raise HTTPException(
@@ -74,51 +82,12 @@ def login(user_in: UserLogin, db: Session = Depends(get_db)):
 
     user = db.query(User).filter(User.email == email).first()
     
-    # Auto-provision institutional accounts on first login for seamless testing
-    if not user:
-        if email.endswith("@diu.edu.bd") or email.endswith(".edu.bd") or email.endswith("@techbridge.io"):
-            role = "student"
-            if "shohel" in email or "arman" in email or "faculty" in email or "prof" in email:
-                role = "faculty"
-            elif "coord" in email:
-                role = "coordinator"
-            elif "admin" in email:
-                role = "admin"
-            elif "mentor" in email or "sakib" in email or "techbridge" in email:
-                role = "mentor"
-            elif "audit" in email or "qa" in email:
-                role = "auditor"
-
-            user = User(
-                email=email,
-                hashed_password=get_password_hash(password or "demo1234"),
-                name=email.split("@")[0].replace(".", " ").title(),
-                role=role,
-                department="Software Engineering",
-                is_verified=True
-            )
-            db.add(user)
-            db.commit()
-            db.refresh(user)
-
-            if role == "student":
-                db.add(StudentProfile(user_id=user.id, student_id="232-35-331", skills="Python, React, TinyML"))
-            elif role in ["faculty", "mentor"]:
-                db.add(FacultyProfile(user_id=user.id, title="Faculty Member", slots_total=5))
-            db.commit()
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid institutional email or password."
-            )
-    
-    # Check password - supports both hashed password and standard demo passwords
-    if not verify_password(password, user.hashed_password) and password not in ["demo1234", "password123"]:
+    if not user or not verify_password(password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid institutional email or password."
         )
-    
+
     token = create_access_token(user.id, user.role)
     return Token(
         access_token=token,

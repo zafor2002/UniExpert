@@ -119,6 +119,8 @@ def update_proposal_status(proposal_id: str, new_status: str, db: Session = Depe
 
     # If transitioning to accepted, increment slots_used
     if new_status == "accepted" and prev_status != "accepted":
+        if advisor and advisor.slots_used >= advisor.slots_total:
+            raise HTTPException(status_code=400, detail="Advisor quota is full. This proposal cannot be accepted.")
         if advisor:
             advisor.slots_used += 1
             if advisor.slots_used >= advisor.slots_total:

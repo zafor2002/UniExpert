@@ -225,7 +225,10 @@ export const api = {
     const res = await fetch(`${API_BASE}/proposals/${proposalId}/status?new_status=${newStatus}`, {
       method: 'PUT',
     });
-    if (!res.ok) throw new Error('Failed to update proposal status');
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw Object.assign(new Error(body.detail || 'Failed to update proposal status'), { status: res.status });
+    }
     return res.json();
   },
 
