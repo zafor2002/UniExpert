@@ -22,10 +22,10 @@ import {
 } from 'lucide-react';
 
 const stats = [
-  { label: 'Capstone Groups', value: '142' },
-  { label: 'Faculty Experts', value: '200+' },
-  { label: 'Student Teams', value: '500+' },
-  { label: 'Search Speed', value: '38ms' },
+  { label: 'User Roles', value: '6' },
+  { label: 'Match Score Factors', value: '5' },
+  { label: 'Response Window', value: '7 days' },
+  { label: 'Audit Chain', value: 'SHA-256' },
 ];
 
 const steps = [
@@ -40,14 +40,14 @@ const steps = [
     num: '02',
     icon: <Brain className="w-5 h-5 text-[#4F46E5]" />,
     title: 'AI Extracts Domains & Skills',
-    desc: 'Zero-shot transformers decompose your project into prerequisite skill entities and technical taxonomies.',
-    badge: 'Vector Decomposition',
+    desc: 'The system picks out the skills and research areas in your text, and you can correct them.',
+    badge: 'Skill Extraction',
   },
   {
     num: '03',
     icon: <Search className="w-5 h-5 text-[#059669]" />,
     title: 'Find & Connect with Experts',
-    desc: 'Dense semantic search retrieves verified advisors with transparent Explainable AI (XAI) scoring.',
+    desc: 'Advisors are ranked by how well their research fits, with every part of the score explained.',
     badge: 'Hybrid Fit Ranking',
   },
 ];
@@ -57,15 +57,15 @@ const features = [
     icon: <Brain className="w-5 h-5 text-[#2563EB]" />,
     iconBg: 'bg-[#EFF6FF] border-[#BFDBFE]',
     title: 'Semantic Expert Matching',
-    desc: 'Qdrant vector search aligns student problems with faculty research papers by conceptual meaning.',
-    tag: 'Qdrant HNSW',
+    desc: "Compares the words of your problem with each advisor's research areas, skills and publications.",
+    tag: 'TF-IDF',
   },
   {
     icon: <Eye className="w-5 h-5 text-[#4F46E5]" />,
     iconBg: 'bg-[#EEF2FF] border-[#C7D2FE]',
     title: 'Explainable AI (XAI)',
-    desc: 'Transparent 4-part score decomposition: semantic vectors, skill overlap, tier credentials, and bandwidth.',
-    tag: '4-Part Score',
+    desc: 'Five-part score: text similarity, skill overlap, publications, current load and tier.',
+    tag: '5-Part Score',
   },
   {
     icon: <TrendingUp className="w-5 h-5 text-[#2563EB]" />,
@@ -78,7 +78,7 @@ const features = [
     icon: <ShieldCheck className="w-5 h-5 text-[#059669]" />,
     iconBg: 'bg-[#ECFDF5] border-[#A7F3D0]',
     title: 'Anti-Burnout Quotas',
-    desc: 'Hard limits on faculty supervision (1–10 groups) guarantee balanced student attention.',
+    desc: 'A limit on teams per advisor stops one person from being overloaded.',
     tag: 'Fair Capacity',
   },
   {
@@ -92,7 +92,7 @@ const features = [
     icon: <Lock className="w-5 h-5 text-[#334155]" />,
     iconBg: 'bg-[#F8FAFC] border-[#E2E8F0]',
     title: 'Immutable Audit Trail',
-    desc: 'Every milestone, state transition, and quota change is SHA-256 hash-chained for BAETE accreditation.',
+    desc: 'Every milestone, state transition, and quota change is SHA-256 hash-chained, so later edits can be detected.',
     tag: 'Merkle Ledger',
   },
 ];
@@ -100,10 +100,10 @@ const features = [
 const roles = [
   { icon: <GraduationCap className="w-5 h-5 text-[#2563EB]" />, title: 'Student Lead', desc: 'Formulate problems, review extracted skills, explore matches, and manage milestones.', bg: 'bg-[#EFF6FF] border-[#BFDBFE]' },
   { icon: <BookOpen className="w-5 h-5 text-[#4F46E5]" />, title: 'Faculty Advisor', desc: 'Review proposals, manage research citations, supervise active groups, and set quotas.', bg: 'bg-[#EEF2FF] border-[#C7D2FE]' },
-  { icon: <Briefcase className="w-5 h-5 text-[#059669]" />, title: 'Industry Mentor', desc: 'Sync GitHub/LinkedIn credentials, co-advise real-world tech stacks, and review code.', bg: 'bg-[#ECFDF5] border-[#A7F3D0]' },
-  { icon: <LayoutDashboard className="w-5 h-5 text-[#D97706]" />, title: 'Department Coordinator', desc: 'Monitor supervisor load heatmaps, approve faculty tiers, and resolve allocation bottlenecks.', bg: 'bg-[#FFFBEB] border-[#FDE68A]' },
-  { icon: <Shield className="w-5 h-5 text-[#DC2626]" />, title: 'System Administrator', desc: 'Manage taxonomy trees, approve custom tags, oversee RBAC, and monitor cluster latency.', bg: 'bg-[#FEF2F2] border-[#FECACA]' },
-  { icon: <UserCheck className="w-5 h-5 text-[#475569]" />, title: 'Institutional Auditor', desc: 'Verify SHA-256 Merkle chain integrity and export signed BAETE accreditation reports.', bg: 'bg-[#F8FAFC] border-[#E2E8F0]' },
+  { icon: <Briefcase className="w-5 h-5 text-[#059669]" />, title: 'Industry Mentor', desc: 'Offer industry experience, supervise or co-advise teams, and publish office hours.', bg: 'bg-[#ECFDF5] border-[#A7F3D0]' },
+  { icon: <LayoutDashboard className="w-5 h-5 text-[#D97706]" />, title: 'Department Coordinator', desc: 'Monitor supervision load, verify faculty tiers, set quotas and resolve disputes.', bg: 'bg-[#FFFBEB] border-[#FDE68A]' },
+  { icon: <Shield className="w-5 h-5 text-[#DC2626]" />, title: 'System Administrator', desc: 'Manage the skill list, user roles and accounts, and check system health.', bg: 'bg-[#FEF2F2] border-[#FECACA]' },
+  { icon: <UserCheck className="w-5 h-5 text-[#475569]" />, title: 'Institutional Auditor', desc: 'Verify SHA-256 Merkle chain integrity and export supervision reports as PDF or CSV.', bg: 'bg-[#F8FAFC] border-[#E2E8F0]' },
 ];
 
 const roleDashboards: Record<string, string> = {
@@ -327,7 +327,7 @@ export default function LandingPage() {
           </div>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-5 text-xs text-[#64748B]">
-            {['DIU institutional login', 'Transparent XAI scoring', 'BAETE Criterion 4 & 5 compliant'].map((t) => (
+            {['Role-based access', 'Transparent match scoring', 'Tamper-evident records'].map((t) => (
               <span key={t} className="flex items-center gap-1.5 font-medium">
                 <CheckCircle className="w-3.5 h-3.5 text-[#059669]" /> {t}
               </span>

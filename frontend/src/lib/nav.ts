@@ -55,8 +55,11 @@ export const navConfig: Record<UserRole, NavItem[]> = {
   ],
   mentor: [
     { label: 'Dashboard', path: '/mentor/dashboard', icon: LayoutDashboard },
-    { label: 'My Profile', path: '/mentor/profile', icon: User },
     { label: 'Request Queue', path: '/mentor/requests', icon: ListChecks },
+    { label: 'Workspace', path: '/mentor/workspace', icon: FolderKanban },
+    { label: 'Team Chat', path: '/mentor/chat', icon: MessageSquare },
+    { label: 'Office Hours', path: '/mentor/calendar', icon: Calendar },
+    { label: 'My Profile', path: '/mentor/profile', icon: User },
   ],
   coordinator: [
     { label: 'Allocation Dashboard', path: '/coordinator/dashboard', icon: LayoutDashboard },
@@ -82,6 +85,7 @@ const aliases: Record<string, string> = {
   '/student/scheduler': '/student/consultation',
   '/faculty/capacity': '/faculty/quota',
   '/mentor/onboarding': '/mentor/profile',
+  '/mentor/proposals': '/mentor/requests',
 };
 
 // Screens without their own menu entry: [parent menu path, label]

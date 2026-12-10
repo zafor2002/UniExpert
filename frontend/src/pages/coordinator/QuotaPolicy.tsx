@@ -1,180 +1,61 @@
 import React, { useState } from 'react';
-import { Plus, ArrowUpRight, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import PageHeader from '../../components/shared/PageHeader';
+import LoadState from '../../components/shared/LoadState';
+import ConfirmDialog from '../../components/shared/ConfirmDialog';
+import { api, errorText } from '../../api/client';
+import { useLoad } from '../../lib/useLoad';
 
-export const QuotaPolicy: React.FC = () => {
-  const [defaultCap, setDefaultCap] = useState(5);
-  const [facultySelect, setFacultySelect] = useState('Md. Shohel Arman');
-  const [overrideValue, setOverrideValue] = useState(6);
-  const [rationale, setRationale] = useState(
-    'Special departmental dispensation granted for interdisciplinary medical IoT project with Department of Pharmacy.'
-  );
+type Policy = { tier1: number; tier2: number; tier3: number };
 
-  const [overrides, setOverrides] = useState([
-    {
-      id: 'ov-1',
-      faculty: 'Md. Shohel Arman',
-      original: 5,
-      granted: 6,
-      rationale: 'Special dispensation for interdisciplinary medical IoT',
-      approvedBy: 'Prof. Dr. Syed Akhter Hossain',
-      date: 'Nov 04, 2026',
-    },
-  ]);
+export default function QuotaPolicy() {
+  const policy = useLoad<Policy>(() => api.getQuotaPolicy());
+  const [draft, setDraft] = useState<Partial<Policy>>({});
+  const [confirm, setConfirm] = useState(false);
+  const value = (key: keyof Policy) => draft[key] ?? policy.data?.[key] ?? 0;
 
-  const handleApplyOverride = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (rationale.trim().length < 20) {
-      toast.error('Mandatory rationale must contain at least 20 characters.');
-      return;
+  const save = async () => {
+    try {
+      const result = await api.saveQuotaPolicy({ tier1: value('tier1'), tier2: value('tier2'), tier3: value('tier3') });
+      await policy.reload();
+      setDraft({});
+      toast.success(`Policy saved. ${result.advisors_changed} advisor limit(s) changed.`);
+    } catch (e) {
+      toast.error(errorText(e));
     }
+  };
 
-    const ov = {
-      id: `ov-${Date.now()}`,
-      faculty: facultySelect,
-      original: 5,
-      granted: overrideValue,
-      rationale: rationale.trim(),
-      approvedBy: 'Coordinator Office',
-      date: new Date().toLocaleDateString(),
-    };
-
-    setOverrides([...overrides, ov]);
-    toast.success(`Quota override (+1) granted for ${facultySelect}.`);
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setConfirm(true);
   };
 
   return (
-    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      <PageHeader
-        title="Departmental Supervisory Quota Override Panel"
-        description="Manage institutional anti-burnout caps and record audited temporary capacity exceptions"
-      />
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-        {/* Left Column: Global Cap Policy */}
-        <div className="card p-6 space-y-4 flex flex-col justify-between h-full">
-          <h2 className="text-base font-bold text-[#0F172A]">
-            Default Department Baseline
-          </h2>
-          <p className="text-xs text-[#64748B]">
-            Standard maximum cap for regular full-time faculty advisors
-          </p>
-
-          <div className="space-y-3 pt-2">
-            <div>
-              <label className="label">Institutional Cap (Groups / Semester)</label>
-              <input
-                type="number"
-                min={1}
-                max={10}
-                value={defaultCap}
-                onChange={(e) => setDefaultCap(Number(e.target.value))}
-                className="input text-xs font-mono w-28"
-              />
+    <div className="max-w-2xl mx-auto w-full space-y-6 pb-12">
+      <PageHeader title="Quota Policy" description="Maximum teams per advisor, by tier." />
+      <LoadState loading={policy.loading} error={policy.error} onRetry={policy.reload} />
+      {policy.data && (
+        <form onSubmit={submit} className="card p-5 sm:p-6 space-y-4">
+          {(['tier1', 'tier2', 'tier3'] as const).map((key, i) => (
+            <div key={key} className="flex items-center justify-between gap-4">
+              <label htmlFor={key} className="text-sm font-semibold">Tier {i + 1}{i === 0 && ' (highest)'}</label>
+              <input id={key} type="number" min={0} max={15} required className="input !w-24 text-center" value={value(key)} onChange={(e) => setDraft({ ...draft, [key]: Number(e.target.value) })} />
             </div>
-            <button
-              onClick={() => toast.success(`Department baseline quota updated to ${defaultCap} groups.`)}
-              className="btn-secondary text-xs w-full justify-center"
-            >
-              Update Global Baseline
-            </button>
+          ))}
+          <p className="text-xs text-[#64748B]">Saving applies these limits to every advisor. Nobody drops below the teams they already have.</p>
+          <div className="flex justify-end">
+            <button type="submit" className="btn-primary text-xs">Save and apply</button>
           </div>
-        </div>
-
-        {/* Right Column: Grant Override Form */}
-        <div className="md:col-span-2 card p-6 space-y-4">
-          <h2 className="text-base font-bold text-[#0F172A]">
-            Grant Individual Faculty Quota Override (+1)
-          </h2>
-
-          <form onSubmit={handleApplyOverride} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="label">Select Faculty Member</label>
-                <select
-                  value={facultySelect}
-                  onChange={(e) => setFacultySelect(e.target.value)}
-                  className="input text-xs"
-                >
-                  <option value="Md. Shohel Arman">Md. Shohel Arman (SWE)</option>
-                  <option value="Dr. Tanvir Ahmed">Dr. Tanvir Ahmed (Pharmacy)</option>
-                  <option value="Prof. Md. Rafiqul Islam">Prof. Md. Rafiqul Islam (CSE)</option>
-                  <option value="Dr. Imran Mahmud">Dr. Imran Mahmud (SWE)</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="label">New Quota Limit</label>
-                <input
-                  type="number"
-                  min={1}
-                  max={12}
-                  value={overrideValue}
-                  onChange={(e) => setOverrideValue(Number(e.target.value))}
-                  className="input text-xs font-mono"
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="label">Mandatory Academic Rationale (Audited)</label>
-              <textarea
-                rows={3}
-                value={rationale}
-                onChange={(e) => setRationale(e.target.value)}
-                placeholder="Detailed rationale for exceeding institutional limit..."
-                className="input text-xs leading-relaxed"
-                required
-              />
-            </div>
-
-            <div className="flex justify-end">
-              <button type="submit" className="btn-primary text-xs px-5 py-2">
-                <CheckCircle2 size={14} /> Authorize Quota Override
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      {/* Active Overrides Table */}
-      <div className="card p-6 space-y-4">
-        <h2 className="text-base font-bold text-[#0F172A]">
-          Active Supervisory Overrides (Fall 2026)
-        </h2>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] font-semibold">
-                <th className="py-2.5 px-3">Faculty Member</th>
-                <th className="py-2.5 px-3">Quota Change</th>
-                <th className="py-2.5 px-3">Approved Rationale</th>
-                <th className="py-2.5 px-3">Authorized By</th>
-                <th className="py-2.5 px-3">Date</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
-              {overrides.map((ov) => (
-                <tr key={ov.id} className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3 px-3 font-semibold text-[#0F172A]">{ov.faculty}</td>
-                  <td className="py-3 px-3 font-mono text-[#2563EB] font-bold">
-                    {ov.original} to {ov.granted} (+1)
-                  </td>
-                  <td className="py-3 px-3 text-[#64748B]">{ov.rationale}</td>
-                  <td className="py-3 px-3 text-[#64748B]">{ov.approvedBy}</td>
-                  <td className="py-3 px-3 text-[#64748B] font-mono">{ov.date}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+        </form>
+      )}
+      <ConfirmDialog
+        open={confirm}
+        onClose={() => setConfirm(false)}
+        onConfirm={save}
+        title="Apply to all advisors?"
+        message="Individual limits that advisors set themselves will be replaced."
+        confirmLabel="Apply"
+      />
     </div>
   );
-};
-
-export default QuotaPolicy;
-
+}

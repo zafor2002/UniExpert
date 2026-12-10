@@ -6,11 +6,6 @@ import {
   Lock,
   Mail,
   Shield,
-  GraduationCap,
-  BookOpen,
-  LayoutDashboard,
-  Briefcase,
-  UserCheck,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../api/client';
@@ -46,7 +41,7 @@ function formatCountdown(ms: number) {
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated, login, setAuthSession, incrementLoginAttempts, resetLockout, loginAttempts, lockedUntil, currentRole } = useApp();
+  const { isAuthenticated, setAuthSession, incrementLoginAttempts, loginAttempts, lockedUntil, currentRole } = useApp();
 
   const fromState = (location.state as { from?: { pathname?: string; search?: string } } | null)?.from;
   const fromPath = fromState?.pathname ? `${fromState.pathname}${fromState.search || ''}` : undefined;
@@ -89,97 +84,32 @@ export default function LoginPage() {
     if (isLocked) return;
     setLoading(true);
 
-    // Determine target role based on email identity
-    let targetRole: UserRole = 'student';
-    const lowerEmail = email.toLowerCase();
-    if (lowerEmail.includes('shohel') || lowerEmail.includes('arman') || lowerEmail.includes('faculty') || lowerEmail.includes('prof')) {
-      targetRole = 'faculty';
-    } else if (lowerEmail.includes('coord')) {
-      targetRole = 'coordinator';
-    } else if (lowerEmail.includes('admin')) {
-      targetRole = 'admin';
-    } else if (lowerEmail.includes('mentor') || lowerEmail.includes('sakib') || lowerEmail.includes('techbridge')) {
-      targetRole = 'mentor';
-    } else if (lowerEmail.includes('audit') || lowerEmail.includes('qa')) {
-      targetRole = 'auditor';
-    } else {
-      targetRole = 'student';
-    }
-
-    const roleDisplayName: Record<string, string> = {
-      student: 'Abu Zafor',
-      faculty: 'Md. Shohel Arman',
-      mentor: 'Engr. Sakib Al Hasan',
-      coordinator: 'Prof. Dr. Syed Akhter Hossain',
-      admin: 'System Administrator',
-      auditor: 'DIU Quality Assurance Cell'
-    };
-
     try {
-      // 1. Try real backend API first
       const res = await api.login({ email: email.trim(), password });
-      if (res && res.access_token) {
-        const finalRole = (res.role || targetRole) as UserRole;
-        const userObj: any = {
-          id: res.user_id || `${finalRole}-1`,
-          name: res.name || roleDisplayName[finalRole] || 'User',
-          role: finalRole,
-          email: res.email || email.trim().toLowerCase(),
-          department: res.department,
-        };
-        setAuthSession(userObj, finalRole, res.access_token);
-        setLoading(false);
-        toast.success(`Welcome back, ${userObj.name}!`);
-        navigate(resolvePostLoginPath(finalRole, fromPath), { replace: true });
-        return;
-      }
+      const role = res.role as UserRole;
+      setAuthSession(
+        { id: res.user_id, name: res.name, role, email: res.email, department: res.department },
+        role,
+        res.access_token,
+      );
+      toast.success(`Welcome back, ${res.name}!`);
+      navigate(resolvePostLoginPath(role, fromPath), { replace: true });
     } catch (err: any) {
-      if (err?.message !== 'BACKEND_OFFLINE' && (err?.status === 401 || err?.status === 400 || err?.status === 403)) {
-        setLoading(false);
+      if (err?.message === 'BACKEND_OFFLINE') {
+        toast.error('Cannot reach the server. Please try again in a moment.');
+      } else {
         incrementLoginAttempts();
         const remaining = 5 - (loginAttempts + 1);
-        if (remaining > 0) {
-          toast.error(`${err.message} (${remaining} attempt${remaining !== 1 ? 's' : ''} left)`);
-        } else {
-          toast.error('Account temporarily locked due to failed attempts.');
-        }
-        return;
+        toast.error(
+          remaining > 0
+            ? `${err.message} (${remaining} attempt${remaining !== 1 ? 's' : ''} left)`
+            : 'Too many failed attempts. Please wait before trying again.',
+        );
       }
-      console.warn('Backend API offline, using local fallback:', err?.message);
-    }
-
-    // 2. Seamless local fallback for instant testing/demo when backend is offline
-    const result = login(email, password, targetRole);
-    setLoading(false);
-
-    if (result.success) {
-      const finalRole = (result.role || targetRole) as UserRole;
-      if (result.requiresMfa) {
-        toast.success('Credentials verified. Please complete MFA.');
-        navigate('/mfa', { replace: true });
-      } else {
-        toast.success(`Signed in successfully as ${finalRole.toUpperCase()}.`);
-        navigate(resolvePostLoginPath(finalRole, fromPath), { replace: true });
-      }
-    } else {
-      incrementLoginAttempts();
-      const remaining = 5 - (loginAttempts + 1);
-      if (remaining > 0) {
-        toast.error(`${result.message} (${remaining} attempt${remaining !== 1 ? 's' : ''} left)`);
-      } else {
-        toast.error('Account temporarily locked due to failed attempts.');
-      }
+    } finally {
+      setLoading(false);
     }
   }
-
-  const demoAccounts = [
-    { label: 'Student Lead', email: 'abu.zafor@diu.edu.bd', icon: <GraduationCap size={14} className="text-[#2563EB]" /> },
-    { label: 'Faculty Advisor', email: 'shohel.arman@diu.edu.bd', icon: <BookOpen size={14} className="text-[#4F46E5]" /> },
-    { label: 'Coordinator', email: 'coord@diu.edu.bd', icon: <LayoutDashboard size={14} className="text-[#D97706]" /> },
-    { label: 'Administrator', email: 'admin@diu.edu.bd', icon: <Shield size={14} className="text-[#DC2626]" /> },
-    { label: 'Industry Mentor', email: 'sakib@techbridge.io', icon: <Briefcase size={14} className="text-[#059669]" /> },
-    { label: 'Auditor', email: 'qa@diu.edu.bd', icon: <UserCheck size={14} className="text-[#475569]" /> },
-  ];
 
   return (
     <AuthShell
@@ -187,7 +117,7 @@ export default function LoginPage() {
       footer={
         <div className="flex items-center gap-2 text-xs text-[#64748B]">
           <Shield size={14} className="text-[#059669]" />
-          <span>AES-256 Encrypted · TLS 1.3 Transport Security</span>
+          <span>Passwords are stored only as salted hashes</span>
         </div>
       }
     >
@@ -208,13 +138,6 @@ export default function LoginPage() {
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => resetLockout()}
-            className="text-xs font-semibold text-[#991B1B] underline hover:text-[#7F1D1D] shrink-0"
-          >
-            Reset Lock
-          </button>
         </div>
       )}
 
@@ -227,7 +150,7 @@ export default function LoginPage() {
             <input
               type="email"
               className="input pl-10"
-              placeholder="e.g. abu.zafor@diu.edu.bd"
+              placeholder="you@diu.edu.bd"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -276,28 +199,6 @@ export default function LoginPage() {
           {loading ? 'Signing in...' : 'Sign In'}
         </button>
       </form>
-
-      {/* Demo quick fill */}
-      <div className="mt-6 pt-5 border-t border-[#F1F5F9]">
-        <p className="text-xs font-medium text-[#64748B] mb-2.5">Quick Demo Accounts</p>
-        <div className="grid grid-cols-2 gap-2">
-          {demoAccounts.map((acc) => (
-            <button
-              key={acc.email}
-              type="button"
-              onClick={() => {
-                resetLockout();
-                setEmail(acc.email);
-                setPassword('password123');
-              }}
-              className="flex items-center gap-2 p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:bg-[#EFF6FF] hover:border-[#BFDBFE] text-[#0F172A] text-left text-xs font-medium transition-colors"
-            >
-              {acc.icon}
-              <span className="truncate">{acc.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
 
       <div className="mt-6 text-center text-xs text-[#64748B]">
         Don&apos;t have an institutional account?{' '}

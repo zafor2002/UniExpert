@@ -1,100 +1,41 @@
 import React, { useState } from 'react';
-import { UserCheck, ShieldAlert } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { EmptyState } from '../../components/shared/EmptyState';
 import PageHeader from '../../components/shared/PageHeader';
+import LoadState from '../../components/shared/LoadState';
+import EmptyState from '../../components/shared/EmptyState';
+import DisputeList, { type Dispute } from '../../components/shared/DisputeList';
+import { api, errorText } from '../../api/client';
+import { useLoad } from '../../lib/useLoad';
 
-export const DisputesResolution: React.FC = () => {
-  const [disputes, setDisputes] = useState([
-    {
-      id: 'disp-1',
-      team: 'Team NeuroWear (Batch 41)',
-      faculty: 'Prof. Md. Rafiqul Islam',
-      issue: 'Proposal SLA Expired (7-Day Limit Reached with Quota Maxed)',
-      suggestedAdvisor: 'Md. Shohel Arman (Embedded AI)',
-      status: 'pending',
-    },
-    {
-      id: 'disp-2',
-      team: 'Team BioGenomics (Batch 40)',
-      faculty: 'Dr. Tanvir Ahmed',
-      issue: 'Interdisciplinary Co-advising Disagreement on Milestone Deliverable 3',
-      suggestedAdvisor: 'Departmental Mediation Session',
-      status: 'pending',
-    },
-  ]);
-
-  const handleResolve = (id: string, action: string) => {
-    toast.success(`Dispute resolved via: ${action}. Team notified.`);
-    setDisputes(disputes.filter((d) => d.id !== id));
+function ReplyBox({ id, onDone }: { id: string; onDone: () => void }) {
+  const [text, setText] = useState('');
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await api.resolveDispute(id, text.trim());
+      toast.success('Dispute resolved');
+      onDone();
+    } catch (err) {
+      toast.error(errorText(err));
+    }
   };
+  return (
+    <form onSubmit={submit} className="flex gap-2">
+      <input className="input" placeholder="Decision or action taken" aria-label="Resolution" required minLength={3} value={text} onChange={(e) => setText(e.target.value)} />
+      <button type="submit" className="btn-primary text-xs">Resolve</button>
+    </form>
+  );
+}
+
+export default function DisputesResolution() {
+  const disputes = useLoad<Dispute[]>(() => api.getDisputes());
 
   return (
-    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      <PageHeader
-        title="Supervisory Disputes & Expired-Request Resolution"
-        description="Departmental mediation queue for unblocking stalled capstone relationships"
-      />
-
-      <div className="space-y-4">
-        {disputes.map((d) => (
-          <div
-            key={d.id}
-            className="card p-6 space-y-4"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-              <div>
-                <span className="status-badge-warning font-mono inline-block">
-                  Case #{d.id.toUpperCase()}
-                </span>
-                <h3 className="text-base font-bold text-[#0F172A] mt-1.5">
-                  {d.team} — {d.faculty}
-                </h3>
-                <p className="text-xs text-[#DC2626] font-semibold mt-0.5">
-                  Issue: {d.issue}
-                </p>
-              </div>
-
-              <span className="text-xs text-[#64748B]">Awaiting Coordinator Intervention</span>
-            </div>
-
-            <div className="p-3.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] text-xs">
-              <span className="text-[#475569] block mb-0.5 font-semibold">
-                Recommended Resolution
-              </span>
-              <p className="text-[#334155] font-medium">
-                Reassign student group to <strong className="text-[#0F172A]">{d.suggestedAdvisor}</strong> to avoid capstone project delay.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
-              <button
-                onClick={() => handleResolve(d.id, 'Direct Mediation Meeting Scheduled')}
-                className="btn-secondary text-xs px-4 py-2"
-              >
-                Schedule Mediation
-              </button>
-              <button
-                onClick={() => handleResolve(d.id, `Reassigned to ${d.suggestedAdvisor}`)}
-                className="btn-primary text-xs px-4 py-2"
-              >
-                <UserCheck size={14} /> Execute Administrative Reassignment
-              </button>
-            </div>
-          </div>
-        ))}
-
-        {disputes.length === 0 && (
-          <EmptyState
-            icon={ShieldAlert}
-            title="No active supervisory disputes"
-            description="No stalled capstone allocations or expired advisor requests are currently in the mediation queue."
-          />
-        )}
-      </div>
+    <div className="max-w-3xl mx-auto w-full space-y-5 pb-12">
+      <PageHeader title="Disputes" description="Problems reported by students and advisors." />
+      <LoadState loading={disputes.loading} error={disputes.error} onRetry={disputes.reload} />
+      {disputes.data?.length === 0 && <EmptyState title="No disputes" description="Nothing has been reported." />}
+      {disputes.data && <DisputeList disputes={disputes.data} renderAction={(d) => <ReplyBox id={d.id} onDone={disputes.reload} />} />}
     </div>
   );
-};
-
-export default DisputesResolution;
-
+}

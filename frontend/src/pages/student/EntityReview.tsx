@@ -1,64 +1,16 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Brain, Plus, X, CheckCircle, AlertTriangle, Search, Sparkles, RefreshCw, Cpu, Layers, Award, FileText } from 'lucide-react';
+import { Brain, Plus, AlertTriangle, Search, Sparkles, RefreshCw, Award } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import SkillChip from '../../components/shared/SkillChip';
 import PageHeader from '../../components/shared/PageHeader';
-import { api } from '../../api/client';
-
-interface Domain {
-  name: string;
-  confidence: number;
-}
+import { api, errorText } from '../../api/client';
 
 interface Skill {
   id: string;
   name: string;
   importance: number;
 }
-
-const SAMPLE_PRESETS = [
-  {
-    label: 'Edge-AI & TinyML',
-    title: 'EdgeShield: BLE-Based ECG Monitoring with TinyML Anomaly Detection',
-    problem: 'Designing an ultra-low-power telemetry patch for cardiac patients requiring real-time arrhythmia detection on an ARM Cortex-M4 microcontroller running 8-bit quantized CNN models under strict latency and memory constraints with BLE 5.0 AES-GCM streaming.'
-  },
-  {
-    label: 'Bioinformatics & CRISPR',
-    title: 'Scalable Single-Cell RNA Sequencing Analysis via scRNA-seq and CRISPR GNN Prediction',
-    problem: 'Automated computational genomics pipeline using Nextflow and Spark to process single-cell RNA sequencing (scRNA-seq) data, with graph neural networks predicting CRISPR off-target interactions and drug-target binding affinity.'
-  },
-  {
-    label: 'Cloud & Kubernetes',
-    title: 'Multi-Region Kubernetes Container Orchestration with Terraform and GitOps CI/CD',
-    problem: 'Enterprise cloud infrastructure automated via Terraform and Helm on AWS, implementing zero-downtime cross-region Kubernetes pod failover and Prometheus monitoring with policy-as-code and Docker microservices.'
-  },
-  {
-    label: 'Blockchain & ZK-Proofs',
-    title: 'Formal Verification of Ethereum Smart Contracts with Zero-Knowledge Proofs and Merkle Trees',
-    problem: 'Auditing Solidity smart contracts for reentrancy and flash loan exploits using formal SMT verification, combined with zk-SNARK rollup proofs and Merkle tree state commitments on Ethereum.'
-  },
-  {
-    label: 'Medical Computer Vision',
-    title: 'Deep Learning Semantic Segmentation of Brain Tumors on Multi-Modal MRI using YOLO and Vision Transformers',
-    problem: 'Computer vision pipeline for automated volumetric radiological segmentation of glioblastoma tumors across T1, T2, and FLAIR MRI modalities using self-supervised Vision Transformers and YOLO with PyTorch.'
-  }
-];
-
-const INITIAL_DOMAINS: Domain[] = [
-  { name: 'Embedded AI & Edge Computing', confidence: 0.94 },
-  { name: 'Healthcare & Biomedical Computing', confidence: 0.88 },
-  { name: 'Machine Learning & Deep Learning', confidence: 0.72 },
-];
-
-const INITIAL_SKILLS: Skill[] = [
-  { id: 's1', name: 'TinyML', importance: 1.0 },
-  { id: 's2', name: 'ARM Cortex-M4', importance: 1.0 },
-  { id: 's3', name: 'BLE 5.0', importance: 0.9 },
-  { id: 's4', name: 'CMSIS-NN', importance: 0.8 },
-  { id: 's5', name: 'Sensor Fusion', importance: 0.8 },
-  { id: 's6', name: 'Bio-Sensing', importance: 0.7 },
-];
 
 const AUTOCOMPLETE_SUGGESTIONS = [
   'Python', 'React', 'Docker', 'Kubernetes', 'TensorFlow', 'PyTorch',
@@ -74,123 +26,45 @@ function importanceLabel(val: number): string {
   return 'Low';
 }
 
-function confidenceBar(confidence: number) {
-  const pct = Math.min(100, Math.round(confidence * 100));
-  const color = confidence >= 0.75 ? 'bg-[#2563EB]' : 'bg-[#059669]';
-  return { pct, color };
-}
-
 const EntityReview: React.FC = () => {
   const navigate = useNavigate();
 
-  // Active Proposal Input State (Editable directly on this page)
-  const [title, setTitle] = useState(() => {
-    return sessionStorage.getItem('uniexpert_title') || SAMPLE_PRESETS[0].title;
-  });
-  const [problem, setProblem] = useState(() => {
-    return sessionStorage.getItem('uniexpert_problem') || SAMPLE_PRESETS[0].problem;
-  });
-
-  const [domains, setDomains] = useState<Domain[]>(() => {
+  const [title, setTitle] = useState(() => sessionStorage.getItem('uniexpert_title') ?? '');
+  const [problem, setProblem] = useState(() => sessionStorage.getItem('uniexpert_problem') ?? '');
+  const [extracted, setExtracted] = useState<any>(() => {
     try {
-      const saved = sessionStorage.getItem('uniexpert_extracted');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.all_domains && parsed.all_domains.length > 0) {
-          return parsed.all_domains.map((d: string, idx: number) => ({
-            name: d,
-            confidence: Math.max(0.65, 0.95 - idx * 0.12)
-          }));
-        }
-      }
-    } catch {}
-    return INITIAL_DOMAINS;
+      return JSON.parse(sessionStorage.getItem('uniexpert_extracted') || 'null');
+    } catch {
+      return null;
+    }
   });
-
-  const [skills, setSkills] = useState<Skill[]>(() => {
-    try {
-      const saved = sessionStorage.getItem('uniexpert_extracted');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.prerequisite_skills && parsed.prerequisite_skills.length > 0) {
-          return parsed.prerequisite_skills.map((s: string, idx: number) => ({
-            id: `s-live-${idx}`,
-            name: s,
-            importance: idx < 3 ? 1.0 : 0.8
-          }));
-        }
-      }
-    } catch {}
-    return INITIAL_SKILLS;
-  });
-
-  const [complexity, setComplexity] = useState<{ level: number; label: string; tokenCount: number }>(() => {
-    try {
-      const saved = sessionStorage.getItem('uniexpert_extracted');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return {
-          level: parsed.complexity_level || 5,
-          label: parsed.complexity_label || 'Complex Engineering',
-          tokenCount: parsed.token_count || 32
-        };
-      }
-    } catch {}
-    return { level: 5, label: 'Complex Engineering', tokenCount: 32 };
-  });
+  const toSkills = (names: string[] = []): Skill[] =>
+    names.map((name, i) => ({ id: `s-${i}-${name}`, name, importance: i < 3 ? 1.0 : 0.8 }));
+  const [skills, setSkills] = useState<Skill[]>(() => toSkills(extracted?.prerequisite_skills));
+  const domains: string[] = extracted?.all_domains ?? [];
 
   const [isExtracting, setIsExtracting] = useState(false);
   const [addInput, setAddInput] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [searching, setSearching] = useState(false);
-  const [searchDone, setSearchDone] = useState(false);
-  const [progress, setProgress] = useState(0);
-
-  // Live NLP Extraction via Backend API
-  const handleExtractWithAi = async (t = title, p = problem) => {
-    if (!p.trim()) {
+  const handleExtractWithAi = async () => {
+    if (!problem.trim()) {
       toast.error('Please enter a problem statement to analyze.');
       return;
     }
     setIsExtracting(true);
     try {
-      const data = await api.extractEntities(t, p);
-      if (data) {
-        if (data.all_domains && data.all_domains.length > 0) {
-          setDomains(data.all_domains.map((d: string, idx: number) => ({
-            name: d,
-            confidence: Math.max(0.65, 0.96 - idx * 0.12)
-          })));
-        }
-        if (data.prerequisite_skills && data.prerequisite_skills.length > 0) {
-          setSkills(data.prerequisite_skills.map((s: string, idx: number) => ({
-            id: `s-${Date.now()}-${idx}`,
-            name: s,
-            importance: idx < 3 ? 1.0 : 0.8
-          })));
-        }
-        setComplexity({
-          level: data.complexity_level || 4,
-          label: data.complexity_label || 'Complex Engineering',
-          tokenCount: data.token_count || p.split(' ').length
-        });
-        sessionStorage.setItem('uniexpert_title', t);
-        sessionStorage.setItem('uniexpert_problem', p);
-        sessionStorage.setItem('uniexpert_extracted', JSON.stringify(data));
-        toast.success(`AI Identified: ${data.all_domains?.length || 0} Domains, ${data.prerequisite_skills?.length || 0} Skills`);
-      }
+      const data = await api.extractEntities(title, problem);
+      setExtracted(data);
+      setSkills(toSkills(data.prerequisite_skills));
+      sessionStorage.setItem('uniexpert_title', title);
+      sessionStorage.setItem('uniexpert_problem', problem);
+      sessionStorage.setItem('uniexpert_extracted', JSON.stringify(data));
+      toast.success(`Found ${data.all_domains?.length ?? 0} domains and ${data.prerequisite_skills?.length ?? 0} skills`);
     } catch (err) {
-      console.debug('Failed to extract entities live', err);
-      toast.error('Could not reach backend AI extractor.');
+      toast.error(errorText(err));
     } finally {
       setIsExtracting(false);
     }
-  };
-
-  const handleApplyPreset = (preset: typeof SAMPLE_PRESETS[0]) => {
-    setTitle(preset.title);
-    setProblem(preset.problem);
-    handleExtractWithAi(preset.title, preset.problem);
   };
 
   const filtered = AUTOCOMPLETE_SUGGESTIONS.filter(
@@ -219,29 +93,17 @@ const EntityReview: React.FC = () => {
     setSkills((prev) => prev.map((s) => (s.id === id ? { ...s, importance: val } : s)));
   };
 
-  const handleSearch = async () => {
-    setSearching(true);
-    setSearchDone(false);
-    setProgress(0);
-    const steps = [25, 55, 80, 95, 100];
-    for (const step of steps) {
-      await new Promise((r) => setTimeout(r, 120));
-      setProgress(step);
-    }
-    setSearching(false);
-    setSearchDone(true);
-    await new Promise((r) => setTimeout(r, 200));
-
-    // Save active state and transition to discovery with query parameter
+  const handleSearch = () => {
     sessionStorage.setItem('uniexpert_title', title);
     sessionStorage.setItem('uniexpert_problem', problem);
+    sessionStorage.setItem('uniexpert_skills', JSON.stringify(skills.map(({ name, importance }) => ({ name, importance }))));
     navigate(`/student/discovery?q=${encodeURIComponent(title || problem)}`);
   };
 
   return (
     <div className="max-w-4xl mx-auto w-full space-y-6 pb-12">
       <PageHeader
-        title="Entity Review & AI Taxonomy"
+        title="Review Extracted Skills"
         description="Review extracted domains and prerequisite technical skills before ranking advisors."
       />
 
@@ -250,26 +112,11 @@ const EntityReview: React.FC = () => {
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold text-[#0F172A] flex items-center gap-1.5">
             <Sparkles size={15} className="text-[#2563EB]" />
-            Live Project Statement Input
+            Project statement
           </span>
           <span className="text-xs font-mono text-[#64748B]">
-            {problem.length} chars · {complexity.tokenCount} tokens
+            {problem.length} characters
           </span>
-        </div>
-
-        {/* 1-Click Domain Presets */}
-        <div className="flex flex-wrap gap-1.5">
-          <span className="text-xs font-medium text-[#64748B] self-center mr-1">Domain preset:</span>
-          {SAMPLE_PRESETS.map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              onClick={() => handleApplyPreset(p)}
-              className="text-xs font-medium px-2.5 py-1 rounded-lg bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#334155] border border-[#E2E8F0] transition-colors"
-            >
-              {p.label}
-            </button>
-          ))}
         </div>
 
         <div>
@@ -297,97 +144,48 @@ const EntityReview: React.FC = () => {
         <div className="flex justify-end">
           <button
             type="button"
-            onClick={() => handleExtractWithAi()}
+            onClick={handleExtractWithAi}
             disabled={isExtracting || !problem.trim()}
             className="btn-primary text-xs px-4 py-2"
           >
             {isExtracting ? (
               <>
                 <RefreshCw size={14} className="animate-spin" />
-                <span>Extracting Entities...</span>
+                <span>Reading…</span>
               </>
             ) : (
               <>
                 <Brain size={15} />
-                <span>Re-Extract Entities with AI</span>
+                <span>Extract skills again</span>
               </>
             )}
           </button>
         </div>
       </div>
 
-      {/* BAETE Criterion 4 Complexity Level Card */}
-      <div className="card p-5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="p-2.5 bg-white border border-[#E2E8F0] rounded-xl text-[#2563EB]">
-            <Award size={20} />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-sm font-semibold text-[#0F172A]">BAETE Criterion 4 Complexity</span>
-              <span className="status-badge-primary">
-                Level {complexity.level} / 5
-              </span>
-            </div>
-            <p className="text-xs text-[#64748B] mt-0.5">
-              Assessed as <strong className="text-[#0F172A]">{complexity.label}</strong> based on {skills.length} prerequisite skills and {domains.length} detected domains.
-            </p>
-          </div>
+      {extracted?.complexity_level && (
+        <div className="card p-5 flex items-center gap-3.5">
+          <Award size={20} className="text-[#2563EB] shrink-0" />
+          <p className="text-sm text-[#475569]">
+            Estimated complexity: <strong className="text-[#0F172A]">{extracted.complexity_label}</strong> (level {extracted.complexity_level} of 5)
+          </p>
         </div>
-        <div className="hidden sm:block text-right shrink-0">
-          <span className="status-badge-available font-mono">
-            WP1–WP7 Compliant
-          </span>
-        </div>
-      </div>
+      )}
 
-      {/* Top 3 Detected Domains */}
-      <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl">
-        <h2 className="text-sm font-semibold text-[#0F172A] mb-4 flex items-center gap-2">
-          <span className="inline-block w-2 h-2 rounded-full bg-[#2563EB]" />
-          Top Detected Academic Domains
-        </h2>
-        <div className="space-y-4">
-          {domains.map((d) => {
-            const { pct, color } = confidenceBar(d.confidence);
-            const isTentative = d.confidence < 0.65;
-            return (
-              <div key={d.name}>
-                <div className="flex items-center justify-between mb-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-[#0F172A]">{d.name}</span>
-                    {isTentative && (
-                      <span className="status-badge-warning">
-                        <AlertTriangle size={10} />
-                        Tentative
-                      </span>
-                    )}
-                  </div>
-                  <span
-                    className={`text-xs font-mono font-semibold ${
-                      isTentative ? 'text-[#D97706]' : 'text-[#334155]'
-                    }`}
-                  >
-                    {pct}%
-                  </span>
-                </div>
-                <div className="h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-700 ${color}`}
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })}
+      {domains.length > 0 && (
+        <div className="card p-5 sm:p-6">
+          <h2 className="text-sm mb-3">Detected domains</h2>
+          <div className="flex flex-wrap gap-2">
+            {domains.map((d) => <span key={d} className="status-badge-primary">{d}</span>)}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Extracted Skills */}
       <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl">
         <h2 className="text-sm font-semibold text-[#0F172A] mb-4 flex items-center gap-2">
           <span className="inline-block w-2 h-2 rounded-full bg-[#4F46E5]" />
-          Extracted Prerequisite Technical Skills (K_req)
+          Required skills and their importance
         </h2>
 
         {skills.length === 0 && (
@@ -483,52 +281,10 @@ const EntityReview: React.FC = () => {
         </div>
       </div>
 
-      {/* Search button */}
-      <div className="card p-5 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl">
-        {searching && (
-          <div className="mb-4">
-            <div className="flex justify-between text-xs text-[#64748B] mb-1.5">
-              <span className="font-medium text-[#334155]">Searching 50 faculty & industry mentors…</span>
-              <span className="font-mono font-semibold text-[#0F172A]">{progress}%</span>
-            </div>
-            <div className="h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#2563EB] rounded-full transition-all duration-300"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-          </div>
-        )}
-
-        {searchDone && (
-          <div className="flex items-center gap-2 mb-4 text-xs text-[#065F46] font-medium bg-[#ECFDF5] px-3 py-1.5 rounded-full border border-[#A7F3D0] inline-flex">
-            <CheckCircle size={14} className="text-[#059669]" />
-            Vector & hybrid search completed in 24 ms
-          </div>
-        )}
-
-        <button
-          type="button"
-          onClick={handleSearch}
-          disabled={skills.length === 0 || searching}
-          className="btn-primary w-full py-3 text-sm"
-        >
-          {searching ? (
-            <>
-              <svg className="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-              <span>Finding Best-Fit Advisors…</span>
-            </>
-          ) : (
-            <>
-              <Search size={16} />
-              <span>Confirm Requirements & Find Advisors</span>
-            </>
-          )}
-        </button>
-      </div>
+      <button type="button" onClick={handleSearch} disabled={skills.length === 0} className="btn-primary w-full py-3 text-sm">
+        <Search size={16} />
+        <span>Confirm and find advisors</span>
+      </button>
     </div>
   );
 };

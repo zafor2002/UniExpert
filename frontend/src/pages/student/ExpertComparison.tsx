@@ -5,7 +5,8 @@ import { useApp } from '../../context/AppContext';
 import ScoreRing from '../../components/shared/ScoreRing';
 import SkillChip from '../../components/shared/SkillChip';
 import EmptyState from '../../components/shared/EmptyState';
-import { getMatchScore, DEMO_MATCH_SCORE } from '../../lib/matchScores';
+import { getMatchScore } from '../../lib/matchScores';
+import { projectSkills } from '../../lib/projectSkills';
 
 export const ExpertComparison: React.FC = () => {
   const navigate = useNavigate();
@@ -13,40 +14,20 @@ export const ExpertComparison: React.FC = () => {
 
   const selectedExperts = experts.filter((e) => compareList.includes(e.id));
 
-  const MATCH_SCORES: Record<string, number> = {
-    'exp-1': DEMO_MATCH_SCORE,
-    'exp-2': 71,
-    'exp-3': 82,
-    'exp-4': 65,
-    'exp-5': 58,
-  };
-  const scoreOf = (id: string) => getMatchScore(id) ?? MATCH_SCORES[id] ?? 60;
-
-  const MATCHED_SKILLS: Record<string, string[]> = {
-    'exp-1': ['BLE 5.0', 'C/C++ Embedded', 'CNN', 'AES-GCM', 'ARM Cortex-M4', 'MQTT'],
-    'exp-2': ['Bioinformatics Pipelines', 'Python', 'GNN'],
-    'exp-3': ['CNN', 'TensorFlow', 'PyTorch'],
-    'exp-4': ['Docker', 'Kubernetes', 'CI/CD'],
-    'exp-5': ['Agile', 'UML', 'Requirements Engineering'],
-  };
-
-  const MISSING_SKILLS: Record<string, string[]> = {
-    'exp-1': ['IEC 62304 Medical SW'],
-    'exp-2': ['BLE 5.0', 'ARM Cortex-M4', 'AES-GCM'],
-    'exp-3': ['BLE 5.0', 'Hardware Dev', 'MQTT'],
-    'exp-4': ['TinyML', 'Embedded C/C++', 'ECG Biosignals'],
-    'exp-5': ['TinyML', 'BLE 5.0', 'Embedded Hardware'],
-  };
+  const scoreOf = (id: string) => getMatchScore(id);
+  const required = projectSkills();
+  const covers = (skills: string[], wanted: string) => skills.some((s) => s.toLowerCase() === wanted.toLowerCase());
+  const best = Math.max(0, ...selectedExperts.map((e) => scoreOf(e.id) ?? 0));
 
   if (selectedExperts.length < 2) {
     return (
       <div className="max-w-4xl mx-auto py-8">
         <EmptyState
           icon={GitCompare}
-          title="Comparative Matrix Requires Candidates"
-          description="Select between 2 and 3 faculty or industry mentors from the discovery catalog to compare them side by side."
+          title="Choose experts to compare"
+          description="Tick 2 or 3 advisors on the search screen to see them side by side."
           action={{
-            label: 'Return to Discovery Catalog',
+            label: 'Find advisors',
             onClick: () => navigate('/student/discovery'),
           }}
         />
@@ -70,13 +51,13 @@ export const ExpertComparison: React.FC = () => {
         </button>
 
         <div className="flex items-center gap-3">
-          <span className="text-xs text-[#64748B] font-medium">Comparing {selectedExperts.length} of 3 Candidates</span>
+          <span className="text-xs text-[#64748B] font-medium">Comparing {selectedExperts.length} of 3</span>
           <button
             type="button"
             onClick={clearCompare}
             className="text-xs text-[#DC2626] font-medium hover:bg-[#FEF2F2] flex items-center gap-1 bg-white px-3 py-1.5 rounded-xl border border-[#E2E8F0] transition-colors"
           >
-            <X size={14} /> Clear Matrix
+            <X size={14} /> Clear
           </button>
         </div>
       </div>
@@ -87,7 +68,7 @@ export const ExpertComparison: React.FC = () => {
           <thead>
             <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
               <th className="p-4 w-48 text-xs font-semibold text-[#64748B]">
-                Evaluation Criterion
+                Criterion
               </th>
               {selectedExperts.map((exp) => (
                 <th key={exp.id} className="p-4 min-w-[260px]">
@@ -118,64 +99,35 @@ export const ExpertComparison: React.FC = () => {
           <tbody className="divide-y divide-[#F1F5F9] text-xs">
             {/* Match Score Row */}
             <tr className={isScoreDifferent ? 'bg-[#EFF6FF]/40' : ''}>
-              <td className="p-4 font-semibold text-[#0F172A]">
-                AI Match Score
-                <span className="block text-[11px] font-normal text-[#64748B]">Hybrid NLP Vector Fit</span>
-              </td>
+              <td className="p-4 font-semibold text-[#0F172A]">Match score</td>
               {selectedExperts.map((exp) => {
                 const score = scoreOf(exp.id);
-                const isHighest = score === Math.max(...selectedExperts.map((e) => scoreOf(e.id)));
                 return (
                   <td key={exp.id} className="p-4">
-                    <div className="flex items-center gap-3">
-                      <ScoreRing score={score} size={48} strokeWidth={5} />
-                      <div className="space-y-1">
-                        <span className="text-base font-bold text-[#0F172A] block">{score}%</span>
-                        {isHighest && (
-                          <span className="status-badge-available">
-                            Top Match
-                          </span>
-                        )}
+                    {score === undefined ? (
+                      <span className="text-[#64748B]">Search with a topic to score</span>
+                    ) : (
+                      <div className="flex items-center gap-3">
+                        <ScoreRing score={score} size={48} strokeWidth={5} />
+                        {score === best && <span className="status-badge-available">Top match</span>}
                       </div>
-                    </div>
+                    )}
                   </td>
                 );
               })}
             </tr>
 
-            {/* Matched Skills */}
             <tr>
               <td className="p-4 font-semibold text-[#0F172A]">
-                Matched Technical Skills
-                <span className="block text-[11px] font-normal text-[#64748B]">Prerequisites Addressed</span>
+                {required.length ? 'Your project skills' : 'Skills'}
+                {required.length > 0 && <span className="block text-[11px] font-normal text-[#64748B]">Green covered, red missing</span>}
               </td>
               {selectedExperts.map((exp) => (
                 <td key={exp.id} className="p-4">
                   <div className="flex flex-wrap gap-1">
-                    {(MATCHED_SKILLS[exp.id] || []).length > 0 ? (
-                      MATCHED_SKILLS[exp.id].map((s) => (
-                        <SkillChip key={s} skill={s} variant="matched" />
-                      ))
-                    ) : (
-                      <span className="text-[#64748B] italic">No direct keyword overlap</span>
-                    )}
-                  </div>
-                </td>
-              ))}
-            </tr>
-
-            {/* Missing Skills */}
-            <tr>
-              <td className="p-4 font-semibold text-[#0F172A]">
-                Skill Deficits (ΔK)
-                <span className="block text-[11px] font-normal text-[#64748B]">Uncovered Requirements</span>
-              </td>
-              {selectedExperts.map((exp) => (
-                <td key={exp.id} className="p-4">
-                  <div className="flex flex-wrap gap-1">
-                    {(MISSING_SKILLS[exp.id] || []).map((s) => (
-                      <SkillChip key={s} skill={s} variant="missing" />
-                    ))}
+                    {required.length
+                      ? required.map((s) => <SkillChip key={s} skill={s} variant={covers(exp.skills, s) ? 'matched' : 'missing'} />)
+                      : exp.skills.slice(0, 8).map((s) => <SkillChip key={s} skill={s} variant="neutral" />)}
                   </div>
                 </td>
               ))}
@@ -184,14 +136,14 @@ export const ExpertComparison: React.FC = () => {
             {/* Total Citations */}
             <tr className="bg-[#F8FAFC]">
               <td className="p-4 font-semibold text-[#0F172A]">
-                Academic Citations
-                <span className="block text-[11px] font-normal text-[#64748B]">Total Scored Citations</span>
+                Citations
+                <span className="block text-[11px] font-normal text-[#64748B]">Of listed publications</span>
               </td>
               {selectedExperts.map((exp) => {
-                const cits = exp.publications.reduce((sum, p) => sum + p.citations, 0) || (exp.isIndustry ? 0 : 73);
+                const cits = exp.publications.reduce((sum, p) => sum + p.citations, 0);
                 return (
                   <td key={exp.id} className="p-4 font-medium text-[#0F172A]">
-                    {cits} Citations
+                    {cits}
                   </td>
                 );
               })}
@@ -200,12 +152,11 @@ export const ExpertComparison: React.FC = () => {
             {/* h-Index */}
             <tr>
               <td className="p-4 font-semibold text-[#0F172A]">
-                h-Index
-                <span className="block text-[11px] font-normal text-[#64748B]">Productivity & Impact</span>
+                h-index
               </td>
               {selectedExperts.map((exp) => (
                 <td key={exp.id} className="p-4 font-mono font-semibold text-[#0F172A]">
-                  h={exp.hIndex || 0}
+                  {exp.hIndex}
                 </td>
               ))}
             </tr>
@@ -213,12 +164,11 @@ export const ExpertComparison: React.FC = () => {
             {/* Recent Publications */}
             <tr className="bg-[#F8FAFC]">
               <td className="p-4 font-semibold text-[#0F172A]">
-                Recent Pubs (Last 3 Yrs)
-                <span className="block text-[11px] font-normal text-[#64748B]">2023 – 2026 Volume</span>
+                Publications since 2023
               </td>
               {selectedExperts.map((exp) => (
                 <td key={exp.id} className="p-4 font-medium text-[#0F172A]">
-                  {exp.publications.filter((p) => p.year >= 2023).length} Indexed Papers
+                  {exp.publications.filter((p) => p.year >= 2023).length}
                 </td>
               ))}
             </tr>
@@ -226,49 +176,37 @@ export const ExpertComparison: React.FC = () => {
             {/* Supervisory Capacity */}
             <tr>
               <td className="p-4 font-semibold text-[#0F172A]">
-                Supervisory Capacity
-                <span className="block text-[11px] font-normal text-[#64748B]">Anti-Burnout Quota</span>
+                Supervision slots
               </td>
               {selectedExperts.map((exp) => {
-                const isFull = exp.quotaStatus === 'full';
+                const isFull = exp.quotaStatus === 'full' || exp.quotaStatus === 'blackout';
                 return (
                   <td key={exp.id} className="p-4">
                     <span className={isFull ? 'status-badge-danger' : 'status-badge-available'}>
-                      {exp.slotsUsed} of {exp.slotsTotal} Slots Used {isFull ? '(Full)' : ''}
+                      {exp.slotsUsed} of {exp.slotsTotal} used
                     </span>
                   </td>
                 );
               })}
             </tr>
 
-            {/* Office Hours Availability */}
             <tr className="bg-[#F8FAFC]">
-              <td className="p-4 font-semibold text-[#0F172A]">
-                Office Hours
-                <span className="block text-[11px] font-normal text-[#64748B]">Regular Consultation Days</span>
-              </td>
+              <td className="p-4 font-semibold text-[#0F172A]">Office room</td>
               {selectedExperts.map((exp) => (
-                <td key={exp.id} className="p-4 text-[#334155]">
-                  {exp.officeHours.length > 0 ? (
-                    exp.officeHours.slice(0, 2).map((oh) => `${oh.day} (${oh.startTime})`).join(', ')
-                  ) : (
-                    <span className="text-[#64748B] italic">By Appointment</span>
-                  )}
-                </td>
+                <td key={exp.id} className="p-4 text-[#334155]">{exp.officeRoom || '—'}</td>
               ))}
             </tr>
 
             {/* Average Rating */}
             <tr>
               <td className="p-4 font-semibold text-[#0F172A]">
-                Student Satisfaction
-                <span className="block text-[11px] font-normal text-[#64748B]">Historical Rubric Score</span>
+                Student rating
               </td>
               {selectedExperts.map((exp) => (
                 <td key={exp.id} className="p-4">
                   <div className="flex items-center gap-1 font-semibold text-[#0F172A]">
                     <Star size={14} className="text-amber-500 fill-amber-500" />
-                    {exp.rating} / 5.0
+                    {exp.rating == null ? 'No ratings yet' : `${exp.rating.toFixed(1)} / 5 (${exp.ratingCount})`}
                   </div>
                 </td>
               ))}
@@ -276,9 +214,9 @@ export const ExpertComparison: React.FC = () => {
 
             {/* Bottom Actions */}
             <tr className="bg-[#F8FAFC]">
-              <td className="p-4 font-semibold text-[#64748B]">Action Decision</td>
+              <td className="p-4 font-semibold text-[#64748B]">Action</td>
               {selectedExperts.map((exp) => {
-                const isFull = exp.quotaStatus === 'full';
+                const isFull = exp.quotaStatus === 'full' || exp.quotaStatus === 'blackout';
                 return (
                   <td key={exp.id} className="p-4">
                     <button
@@ -288,7 +226,7 @@ export const ExpertComparison: React.FC = () => {
                       className="btn-primary w-full text-xs justify-center py-2.5"
                     >
                       <Send size={13} />
-                      {isFull ? 'Quota Full' : 'Send Proposal'}
+                      {isFull ? 'Not accepting' : 'Send proposal'}
                     </button>
                   </td>
                 );

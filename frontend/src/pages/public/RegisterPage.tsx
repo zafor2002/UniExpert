@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../api/client';
 import toast from 'react-hot-toast';
+import { useApp } from '../../context/AppContext';
 import AuthShell from '../../components/shared/AuthShell';
 
 type RoleKey = 'student' | 'faculty' | 'mentor' | 'coordinator' | 'admin' | 'auditor';
@@ -45,6 +46,7 @@ function getPasswordStrength(pwd: string): { level: number; label: string; color
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const { setAuthSession } = useApp();
 
   const [selectedRole, setSelectedRole] = useState<RoleKey | null>(null);
   const [fullName, setFullName] = useState('');
@@ -87,37 +89,26 @@ export default function RegisterPage() {
       toast.error('Passwords do not match.');
       return;
     }
-    if (email === 'taken@diu.edu.bd') {
-      toast.error('Registration failed: Email address already registered or invalid institutional domain.');
-      return;
-    }
-
     setLoading(true);
     try {
-      // Call backend registration endpoint
-      await api.register({
+      const res = await api.register({
         name: fullName,
         email: email.trim().toLowerCase(),
         password,
         role: selectedRole,
         department: department || 'Software Engineering',
-        student_id: selectedRole === 'student' ? '232-35-000' : undefined
       });
-      setLoading(false);
-      toast.success('Account registered successfully. Please verify your email.');
-      navigate('/verify-email');
-      return;
+      setAuthSession(
+        { id: res.user_id, name: res.name, role: res.role, email: res.email, department: res.department },
+        res.role,
+        res.access_token,
+      );
+      toast.success('Account created. Complete your profile to get better matches.');
+      navigate(`/${res.role}`, { replace: true });
     } catch (err: any) {
-      console.warn('Backend API registration:', err.message);
-      if (err.message && err.message !== 'BACKEND_OFFLINE' && !err.message.includes('Failed to fetch') && !err.message.includes('NetworkError')) {
-        setLoading(false);
-        toast.error(err.message);
-        return;
-      }
-      // Fallback
+      toast.error(err.message === 'BACKEND_OFFLINE' ? 'Cannot reach the server. Please try again in a moment.' : err.message);
+    } finally {
       setLoading(false);
-      toast.success('Account registered (Local Session). Please verify your email.');
-      navigate('/verify-email');
     }
   }
 
@@ -170,7 +161,7 @@ export default function RegisterPage() {
               <input
                 type="text"
                 className="input pl-10"
-                placeholder="e.g. Abu Zafor"
+                placeholder="Your full name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required
