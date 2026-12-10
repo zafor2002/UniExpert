@@ -1,4 +1,4 @@
-// Core TypeScript types for UniExpert prototype
+// Core TypeScript types for UniExpert
 
 export type UserRole = 'student' | 'faculty' | 'mentor' | 'coordinator' | 'admin' | 'auditor';
 
@@ -7,8 +7,6 @@ export type VerificationTier = 1 | 2 | 3;
 export type QuotaStatus = 'available' | 'nearing' | 'full' | 'blackout';
 
 export type FSMState = 'draft' | 'submitted' | 'under_review' | 'negotiation' | 'accepted' | 'declined' | 'expired';
-
-export type ProjectStage = 'problem_formulation' | 'advisor_matching' | 'active_supervision' | 'defense_ready' | 'completed';
 
 export interface User {
   id: string;
@@ -28,13 +26,14 @@ export interface Student extends User {
   skills: string[];
   github?: string;
   linkedin?: string;
-  profileCompletion: number;
 }
 
 export interface Expert extends User {
   role: 'faculty' | 'mentor';
   title: string;
   tier: VerificationTier;
+  tierVerified: boolean;
+  officeRoom: string;
   slotsUsed: number;
   slotsTotal: number;
   quotaStatus: QuotaStatus;
@@ -42,13 +41,10 @@ export interface Expert extends User {
   skills: string[];
   hIndex: number;
   publications: Publication[];
-  rating: number;
-  officeHours: OfficeHourSlot[];
+  /** Average of student evaluations; null until there is one */
+  rating: number | null;
+  ratingCount: number;
   bio: string;
-  orcid?: string;
-  googleScholar?: string;
-  linkedin?: string;
-  github?: string;
   isIndustry?: boolean;
 }
 
@@ -59,15 +55,6 @@ export interface Publication {
   year: number;
   citations: number;
   abstract?: string;
-}
-
-export interface OfficeHourSlot {
-  id: string;
-  day: string;
-  startTime: string;
-  endTime: string;
-  isBooked: boolean;
-  bookedBy?: string;
 }
 
 export interface ExtractedDomain {
@@ -99,20 +86,21 @@ export interface MatchResult {
 export interface AdvisoryProposal {
   id: string;
   studentId: string;
+  studentName: string;
   expertId: string;
+  expertName: string;
+  coAdvisorId: string;
+  coAdvisorName: string;
   projectTitle: string;
   synopsis: string;
-  milestones: Milestone[];
-  weeklyCommitment: number;
-  meetingFrequency: string;
-  motivation: string;
-  scope: 'primary' | 'co_advisor';
+  methodology: string;
+  teamMembers: string[];
+  advisorNote: string;
+  matchScore: number | null;
   state: FSMState;
+  slaDeadline: string;
   createdAt: string;
-  updatedAt: string;
-  timeline: FSMEvent[];
-  negotiationNote?: string;
-  aiAlignmentScore: number;
+  milestones: Milestone[];
 }
 
 export interface Milestone {
@@ -120,25 +108,7 @@ export interface Milestone {
   title: string;
   dueDate: string;
   description: string;
-}
-
-export interface FSMEvent {
-  id: string;
-  state: FSMState;
-  timestamp: string;
-  actor: string;
-  note?: string;
-}
-
-export interface Consultation {
-  id: string;
-  expertId: string;
-  studentId: string;
-  slot: OfficeHourSlot;
-  date: string;
-  agenda: string;
-  meetingLink?: string;
-  notes?: string;
+  isCompleted: boolean;
 }
 
 export interface Notification {
@@ -172,43 +142,3 @@ export interface AuditEntry {
   previousHash: string;
   valid: boolean;
 }
-
-export interface SystemHealth {
-  uptime: number;
-  qdrantLatency: number;
-  queueDepth: number;
-  lastBackup: string;
-  nlpFallbackEvents: number;
-  vectorSearchOnline: boolean;
-}
-
-export interface ProjectWorkspace {
-  id: string;
-  projectTitle: string;
-  studentIds: string[];
-  advisorId: string;
-  stage: ProjectStage;
-  milestones: Milestone[];
-  messages: WorkspaceMessage[];
-  files: WorkspaceFile[];
-}
-
-export interface WorkspaceMessage {
-  id: string;
-  senderId: string;
-  senderName: string;
-  content: string;
-  timestamp: string;
-  read: boolean;
-}
-
-export interface WorkspaceFile {
-  id: string;
-  name: string;
-  size: number;
-  type: string;
-  uploadedBy: string;
-  uploadedAt: string;
-  url: string;
-}
-

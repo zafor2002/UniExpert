@@ -27,15 +27,16 @@ function getNotifIcon(type: Notification['type']) {
 
 export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ onClose }) => {
   const navigate = useNavigate();
-  const { notifications, markNotificationRead, markAllNotificationsRead } = useApp();
+  const { notifications, markNotificationRead, markAllNotificationsRead, currentRole } = useApp();
 
-  const recent = notifications.slice(0, 5);
+  const recent = notifications.slice(0, 8);
   const hasUnread = recent.some((n) => !n.read);
 
   const handleClick = (n: Notification) => {
     markNotificationRead(n.id);
     onClose();
-    if (n.link) navigate(n.link);
+    // Advisor links are written for faculty; mentors have the same screens under /mentor
+    if (n.link) navigate(currentRole === 'mentor' ? n.link.replace(/^\/faculty\//, '/mentor/') : n.link);
   };
 
   return (
@@ -104,18 +105,6 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ onCl
         )}
       </div>
 
-      {/* Footer */}
-      {notifications.length > 5 && (
-        <div className="border-t border-[#F1F5F9] px-4 py-2.5 text-center bg-[#F8FAFC]">
-          <button
-            type="button"
-            onClick={() => { onClose(); navigate('/student/proposals'); }}
-            className="text-xs text-[#2563EB] hover:underline font-medium"
-          >
-            View all {notifications.length} alerts
-          </button>
-        </div>
-      )}
     </div>
   );
 };

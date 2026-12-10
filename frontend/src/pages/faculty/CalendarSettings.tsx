@@ -1,176 +1,86 @@
 import React, { useState } from 'react';
-import { Clock, Plus, Trash2, CheckCircle2 } from 'lucide-react';
+import { Plus, Trash2, Video } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useApp } from '../../context/AppContext';
+import { api, errorText } from '../../api/client';
 import PageHeader from '../../components/shared/PageHeader';
-
-interface SlotItem {
-  id: string;
-  day: string;
-  startTime: string;
-  endTime: string;
-}
+import LoadState from '../../components/shared/LoadState';
+import { LiveMeetingModal } from '../../components/meeting/LiveMeetingModal';
+import { useLoad } from '../../lib/useLoad';
+import { formatDay } from '../../lib/format';
+import type { Slot } from '../../lib/slots';
 
 export const CalendarSettings: React.FC = () => {
-  const { experts } = useApp();
-  const faculty = experts[0];
+  const { currentUser } = useApp();
+  const slots = useLoad<Slot[]>(() => api.getMyConsultations());
+  const [form, setForm] = useState({ date: '', start_time: '', end_time: '' });
+  const [room, setRoom] = useState<Slot | null>(null);
 
-  const [maxDaily, setMaxDaily] = useState(3);
-  const [slots, setSlots] = useState<SlotItem[]>([
-    { id: 's1', day: 'Tuesday', startTime: '14:00', endTime: '16:00' },
-    { id: 's2', day: 'Thursday', startTime: '10:00', endTime: '11:30' },
-    { id: 's3', day: 'Sunday', startTime: '15:00', endTime: '16:00' },
-  ]);
+  const run = async (work: () => Promise<unknown>, done: string) => {
+    try {
+      await work();
+      toast.success(done);
+      await slots.reload();
+      return true;
+    } catch (e) {
+      toast.error(errorText(e));
+      return false;
+    }
+  };
 
-  const [newDay, setNewDay] = useState('Tuesday');
-  const [newStart, setNewStart] = useState('14:00');
-  const [newEnd, setNewEnd] = useState('16:00');
-
-  const handleAddSlot = (e: React.FormEvent) => {
+  const add = async (e: React.FormEvent) => {
     e.preventDefault();
-    const item: SlotItem = {
-      id: `s-${Date.now()}`,
-      day: newDay,
-      startTime: newStart,
-      endTime: newEnd,
-    };
-    setSlots([...slots, item]);
-    toast.success(`Recurring slot added for ${newDay}.`);
-  };
-
-  const handleRemoveSlot = (id: string) => {
-    setSlots(slots.filter((s) => s.id !== id));
-  };
-
-  const handleSave = () => {
-    toast.success('Calendar settings updated successfully.');
+    if (await run(() => api.addSlot(form), 'Time published')) setForm({ ...form, start_time: '', end_time: '' });
   };
 
   return (
-    <div className="max-w-6xl mx-auto w-full space-y-6 pb-12">
-      <PageHeader
-        title="Advisory Calendar & Office Hours"
-        description="Configure recurring 30-minute student consultation blocks for Fall 2026"
-      />
+    <div className="max-w-3xl mx-auto w-full space-y-6 pb-12">
+      <PageHeader title="Office Hours" description="Publish free times. Students book them from their Consultation screen." />
 
-      {/* Max daily consultations limit */}
-      <div className="card p-5 sm:p-6 space-y-4 bg-white border border-[#E2E8F0] rounded-2xl">
-        <h2 className="text-base font-semibold text-[#0F172A] flex items-center gap-2">
-          <Clock size={17} className="text-[#2563EB]" />
-          Daily Workload Governor
-        </h2>
-
-        <div className="flex items-center gap-4 flex-wrap">
-          <div>
-            <label className="label">Maximum Consultations Per Day</label>
-            <input
-              type="number"
-              min={1}
-              max={8}
-              value={maxDaily}
-              onChange={(e) => setMaxDaily(Number(e.target.value))}
-              className="input text-xs w-28 font-mono"
-            />
+      <form onSubmit={add} className="card p-5 grid sm:grid-cols-[1fr_1fr_1fr_auto] gap-3 items-end">
+        {([['date', 'Date', 'date'], ['start_time', 'From', 'time'], ['end_time', 'To', 'time']] as const).map(([name, label, type]) => (
+          <div key={name}>
+            <label className="label" htmlFor={name}>{label}</label>
+            <input id={name} type={type} required className="input" value={form[name]} onChange={(e) => setForm({ ...form, [name]: e.target.value })} />
           </div>
-          <p className="text-xs text-[#64748B] pt-4">
-            Prevents students from booking more than {maxDaily} sessions in a single day
-          </p>
-        </div>
-      </div>
+        ))}
+        <button type="submit" className="btn-primary text-xs h-[42px]"><Plus size={14} /> Add</button>
+      </form>
 
-      {/* Weekly recurring office hour blocks */}
-      <div className="card p-5 sm:p-6 space-y-5 bg-white border border-[#E2E8F0] rounded-2xl">
-        <div>
-          <h2 className="text-base font-semibold text-[#0F172A]">
-            Weekly Recurring Consultation Blocks
-          </h2>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            Each block is automatically sliced into 30-minute bookable calendar slots
-          </p>
-        </div>
-
-        <form onSubmit={handleAddSlot} className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <div>
-            <label className="label">Day of Week</label>
-            <select
-              value={newDay}
-              onChange={(e) => setNewDay(e.target.value)}
-              className="input text-xs"
-            >
-              <option value="Sunday">Sunday</option>
-              <option value="Monday">Monday</option>
-              <option value="Tuesday">Tuesday</option>
-              <option value="Wednesday">Wednesday</option>
-              <option value="Thursday">Thursday</option>
-              <option value="Friday">Friday</option>
-              <option value="Saturday">Saturday</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="label">Start Time</label>
-            <input
-              type="time"
-              value={newStart}
-              onChange={(e) => setNewStart(e.target.value)}
-              className="input text-xs font-mono"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="label">End Time</label>
-            <input
-              type="time"
-              value={newEnd}
-              onChange={(e) => setNewEnd(e.target.value)}
-              className="input text-xs font-mono"
-              required
-            />
-          </div>
-
-          <div className="flex items-end">
-            <button type="submit" className="btn-secondary text-xs w-full justify-center py-2.5">
-              <Plus size={14} /> Add Block
-            </button>
-          </div>
-        </form>
-
-        <div className="space-y-2 pt-1">
-          {slots.map((s) => (
-            <div
-              key={s.id}
-              className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between text-xs"
-            >
-              <div className="flex items-center gap-4 flex-wrap">
-                <span className="font-semibold text-[#0F172A] w-24">
-                  {s.day}
-                </span>
-                <span className="font-mono text-[#334155] font-medium">
-                  {s.startTime} – {s.endTime}
-                </span>
-                <span className="text-[#64748B]">
-                  (30-min slots generated)
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleRemoveSlot(s.id)}
-                className="text-[#64748B] hover:text-[#DC2626] p-1 rounded-lg hover:bg-white transition-colors"
-                title="Remove slot"
-              >
-                <Trash2 size={14} />
-              </button>
+      <section className="card p-5 space-y-3">
+        <h2 className="text-base">Upcoming times</h2>
+        <LoadState loading={slots.loading} error={slots.error} onRetry={slots.reload} />
+        {slots.data?.length === 0 && <p className="text-sm text-[#64748B]">No times published yet.</p>}
+        {slots.data?.map((s) => (
+          <div key={s.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-[#E2E8F0]">
+            <div className="text-xs">
+              <p className="text-sm font-semibold">{formatDay(s.date)} · {s.start_time}–{s.end_time}</p>
+              <p className="text-[#64748B]">{s.is_booked ? `Booked by ${s.booked_by_name}` : 'Free'}</p>
+              {s.agenda && <p className="text-[#475569] mt-0.5">{s.agenda}</p>}
             </div>
-          ))}
-        </div>
-      </div>
+            <div className="flex gap-2">
+              {s.is_booked ? (
+                <>
+                  <button type="button" className="btn-accent text-xs" onClick={() => setRoom(s)}><Video size={13} /> Join room</button>
+                  <button type="button" className="btn-secondary text-xs" onClick={() => run(() => api.cancelSlot(s.id), 'Booking cancelled')}>Cancel booking</button>
+                </>
+              ) : (
+                <button type="button" className="btn-secondary text-xs" onClick={() => run(() => api.deleteSlot(s.id), 'Time removed')}><Trash2 size={13} /> Remove</button>
+              )}
+            </div>
+          </div>
+        ))}
+      </section>
 
-      <div className="flex justify-end">
-        <button type="button" onClick={handleSave} className="btn-primary text-xs px-5 py-2.5">
-          <CheckCircle2 size={14} /> Update Consultation Calendar
-        </button>
-      </div>
+      {room && (
+        <LiveMeetingModal
+          isOpen
+          onClose={() => setRoom(null)}
+          roomId={`consult-${room.id}`}
+          roomTitle={`Consultation with ${room.booked_by_name}`}
+          currentUser={currentUser}
+        />
+      )}
     </div>
   );
 };

@@ -19,7 +19,7 @@ export const resolveApiBase = (): string => {
 
 export const API_BASE = resolveApiBase();
 
-export const getWsUrl = (path: string): string => {
+const buildWsUrl = (path: string): string => {
   const customWs = import.meta.env.VITE_WS_BASE_URL as string | undefined;
   if (customWs && customWs.trim()) {
     const base = customWs.trim().replace(/\/+$/, '');
@@ -38,6 +38,13 @@ export const getWsUrl = (path: string): string => {
   }
 
   return `${wsBase}/${path.replace(/^\/+/, '')}`;
+};
+
+export const getWsUrl = (path: string): string => {
+  const url = buildWsUrl(path);
+  const token = getStoredToken();
+  if (!token) return url;
+  return `${url}${url.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}`;
 };
 
 export function formatMessageTime(timestamp: string): string {
@@ -72,9 +79,13 @@ export interface ProposalPayload {
   methodology?: string;
   primary_advisor_id: string;
   co_advisor_id?: string;
+  team_members?: string[];
+  match_score?: number;
+  milestones?: { title: string; description: string; due_date: string }[];
 }
 
 export const TOKEN_STORAGE_KEY = 'uniexpert_token';
+export const UNAUTHORIZED_EVENT = 'uniexpert:unauthorized';
 
 export function getStoredToken(): string | null {
   try {
@@ -87,7 +98,7 @@ export function getStoredToken(): string | null {
 export function authHeaders(extra: Record<string, string> = {}, tokenOverride?: string): Record<string, string> {
   const token = tokenOverride ?? getStoredToken();
   const headers: Record<string, string> = { ...extra };
-  if (token && !token.startsWith('mock_jwt_')) {
+  if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
   return headers;
@@ -106,6 +117,54 @@ async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}
   } finally {
     clearTimeout(timer);
   }
+}
+
+function query(values: Record<string, string>): string {
+  return new URLSearchParams(Object.entries(values).filter(([, v]) => v)).toString();
+}
+
+async function send(path: string, init: RequestInit & { json?: unknown } = {}): Promise<Response> {
+  const { json, ...rest } = init;
+  const headers = authHeaders(json === undefined ? {} : { 'Content-Type': 'application/json' });
+  // The first request to a sleeping free-tier server can take a while
+  const res = await fetchWithTimeout(
+    `${API_BASE}${path}`,
+    { ...rest, headers, body: json === undefined ? undefined : JSON.stringify(json) },
+    20000
+  );
+  if (!res.ok) {
+    if (res.status === 401) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    const err = await res.json().catch(() => ({}));
+    const detail = Array.isArray(err.detail) ? err.detail[0]?.msg : err.detail;
+    throw Object.assign(new Error(detail || 'The server could not complete the request.'), { status: res.status });
+  }
+  return res;
+}
+
+// Responses are plain JSON; each screen declares the shape it reads
+const request = (path: string, init?: RequestInit & { json?: unknown }): Promise<any> =>
+  send(path, init).then((res) => res.json());
+const get = (path: string) => request(path);
+const post = (path: string, json?: unknown) => request(path, { method: 'POST', json });
+const put = (path: string, json?: unknown) => request(path, { method: 'PUT', json });
+const del = (path: string) => request(path, { method: 'DELETE' });
+
+async function download(path: string, filename: string) {
+  const blob = await (await send(path)).blob();
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  window.URL.revokeObjectURL(url);
+  document.body.removeChild(a);
+}
+
+export function errorText(e: unknown): string {
+  const message = e instanceof Error ? e.message : '';
+  if (message === 'BACKEND_OFFLINE') return 'Cannot reach the server. Check your connection and try again.';
+  return message || 'Something went wrong. Please try again.';
 }
 
 export const api = {
@@ -157,33 +216,6 @@ export const api = {
     return res.json();
   },
 
-  async getSession(tokenOverride?: string) {
-    const token = tokenOverride ?? getStoredToken();
-    if (!token || token.startsWith('mock_jwt_')) {
-      return null;
-    }
-    const res = await fetchWithTimeout(
-      `${API_BASE}/auth/me`,
-      {
-        method: 'GET',
-        headers: authHeaders({}, token),
-      },
-      5000
-    );
-    if (res.status === 401 || res.status === 403) {
-      const error = new Error('SESSION_INVALID') as Error & { status?: number };
-      error.status = res.status;
-      throw error;
-    }
-    if (!res.ok) {
-      if (res.status >= 500 || res.status === 404) {
-        throw new Error('BACKEND_OFFLINE');
-      }
-      throw new Error('Failed to validate session');
-    }
-    return res.json();
-  },
-
   async logout() {
     try {
       await fetchWithTimeout(
@@ -199,201 +231,91 @@ export const api = {
     }
   },
 
-  // Proposals
-  async getProposals() {
-    const res = await fetch(`${API_BASE}/proposals/`, {
-      headers: authHeaders(),
-    });
-    if (!res.ok) throw new Error('Failed to fetch proposals');
-    return res.json();
-  },
+  // Proposals and everything that hangs off one
+  getProposals: () => get('/proposals/'),
+  getProposal: (id: string) => get(`/proposals/${id}`),
+  submitProposal: (payload: ProposalPayload) => post('/proposals/', payload),
+  updateProposal: (id: string, payload: { title?: string; problem_statement?: string; methodology?: string; team_members?: string[] }) =>
+    put(`/proposals/${id}`, payload),
+  updateProposalStatus: (id: string, newStatus: string, note = '') =>
+    put(`/proposals/${id}/status?${query({ new_status: newStatus, note })}`),
+  addMilestone: (id: string, payload: { title: string; description?: string; due_date: string }) =>
+    post(`/proposals/${id}/milestones`, payload),
+  updateMilestone: (id: string, milestoneId: string, payload: { title?: string; description?: string; due_date?: string; is_completed?: boolean }) =>
+    request(`/proposals/${id}/milestones/${milestoneId}`, { method: 'PATCH', json: payload }),
+  deleteMilestone: (id: string, milestoneId: string) => del(`/proposals/${id}/milestones/${milestoneId}`),
+  getLinks: (id: string) => get(`/proposals/${id}/links`),
+  addLink: (id: string, payload: { title: string; url: string }) => post(`/proposals/${id}/links`, payload),
+  deleteLink: (id: string, linkId: string) => del(`/proposals/${id}/links/${linkId}`),
+  getEvaluation: (id: string) => get(`/proposals/${id}/evaluation`),
+  submitEvaluation: (id: string, payload: { rating: number; comment: string }) => post(`/proposals/${id}/evaluation`, payload),
+  endorseContributions: (id: string, payload: unknown) => post(`/proposals/${id}/endorse-contributions`, payload),
+  getContributionEndorsements: (id: string) => get(`/proposals/${id}/endorsements`),
+  getLatestContributionEndorsement: (id: string) => get(`/proposals/${id}/endorsements/latest`),
 
-  async submitProposal(payload: ProposalPayload) {
-    const res = await fetch(`${API_BASE}/proposals/`, {
-      method: 'POST',
-      headers: authHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || 'Failed to submit proposal');
-    }
-    return res.json();
-  },
+  // Matching engine
+  getFaculty: () => get('/matching/faculty'),
+  extractEntities: (title: string, problemStatement: string) =>
+    post('/matching/extract-entities', { title, problem_statement: problemStatement }),
+  discoverAdvisors: (payload: { title?: string; problem_statement: string; team_skills?: string[]; required_skills?: string[]; skill_weights?: Record<string, number>; department_filter?: string; min_tier?: number } | string) =>
+    post('/matching/discover', typeof payload === 'string' ? { problem_statement: payload } : payload),
+  getXAI: (expertId: string, title = '', problemStatement = '') =>
+    get(`/matching/xai/${expertId}?${query({ title, problem_statement: problemStatement })}`),
+  optimizeCoAdvisor: (payload: { primary_advisor_id: string; required_skills: string[]; team_skills?: string[] }) =>
+    post('/matching/optimize-coadvisor', payload),
 
-  async updateProposalStatus(proposalId: string, newStatus: string) {
-    const res = await fetch(`${API_BASE}/proposals/${proposalId}/status?new_status=${newStatus}`, {
-      method: 'PUT',
-    });
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      throw Object.assign(new Error(body.detail || 'Failed to update proposal status'), { status: res.status });
-    }
-    return res.json();
-  },
+  // Own profile
+  getProfile: () => get('/profile/me'),
+  updateProfile: (payload: Record<string, unknown>) => put('/profile/me', payload),
 
-  // AI Matching & NLP Engine
-  async getFaculty() {
-    const res = await fetch(`${API_BASE}/matching/faculty`);
-    if (!res.ok) throw new Error('Failed to fetch faculty profiles');
-    return res.json();
-  },
+  // Consultations
+  getSlots: (facultyId: string) => get(`/consultations/slots/${facultyId}`),
+  getMyConsultations: () => get('/consultations/mine'),
+  addSlot: (payload: { date: string; start_time: string; end_time: string }) => post('/consultations/slots', payload),
+  deleteSlot: (slotId: string) => del(`/consultations/slots/${slotId}`),
+  bookSlot: (slotId: string, agenda: string) => post(`/consultations/slots/${slotId}/book`, { slot_id: slotId, agenda }),
+  cancelSlot: (slotId: string) => post(`/consultations/slots/${slotId}/cancel`),
 
-  async extractEntities(title: string, problemStatement: string) {
-    const res = await fetch(`${API_BASE}/matching/extract-entities`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, problem_statement: problemStatement }),
-    });
-    if (!res.ok) throw new Error('Failed to extract project entities');
-    return res.json();
-  },
+  // Coordinator
+  getAllocation: () => get('/governance/allocation'),
+  updateFacultyGovernance: (id: string, payload: { tier?: number; tier_verified?: boolean; slots_total?: number }) =>
+    put(`/governance/faculty/${id}`, payload),
+  getQuotaPolicy: () => get('/governance/quota-policy'),
+  saveQuotaPolicy: (payload: { tier1: number; tier2: number; tier3: number }) => put('/governance/quota-policy', payload),
+  getDisputes: () => get('/governance/disputes'),
+  raiseDispute: (payload: { subject: string; details: string; proposal_id?: string }) => post('/governance/disputes', payload),
+  resolveDispute: (id: string, resolution: string) => put(`/governance/disputes/${id}`, { resolution }),
 
-  async discoverAdvisors(payload: { title?: string; problem_statement: string; team_skills?: string[]; department_filter?: string; min_tier?: number } | string) {
-    const body = typeof payload === 'string' ? { problem_statement: payload } : payload;
-    const res = await fetch(`${API_BASE}/matching/discover`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) throw new Error('Failed to discover advisors');
-    return res.json();
-  },
+  // Administrator
+  getUsers: () => get('/admin/users'),
+  updateUser: (id: string, payload: { role?: string; is_active?: boolean }) => put(`/admin/users/${id}`, payload),
+  getTaxonomy: () => get('/admin/taxonomy'),
+  addTaxonomyTerm: (payload: { name: string; aliases: string }) => post('/admin/taxonomy', payload),
+  deleteTaxonomyTerm: (id: string) => del(`/admin/taxonomy/${id}`),
+  reindex: () => post('/admin/reindex'),
+  getHealth: () => get('/admin/health'),
 
-  async getXAI(expertId: string, title?: string, problemStatement?: string) {
-    const params = new URLSearchParams();
-    if (title) params.append('title', title);
-    if (problemStatement) params.append('problem_statement', problemStatement);
-    const queryString = params.toString() ? `?${params.toString()}` : '';
-    const res = await fetch(`${API_BASE}/matching/xai/${expertId}${queryString}`);
-    if (!res.ok) throw new Error('Failed to fetch XAI breakdown');
-    return res.json();
-  },
+  // Notifications
+  getNotifications: () => get('/notifications/'),
+  markNotificationsRead: (id = '') => post(`/notifications/read?${query({ notification_id: id })}`),
 
-  async optimizeCoAdvisor(payload: { primary_advisor_id: string; required_skills: string[]; team_skills?: string[] }) {
-    const res = await fetch(`${API_BASE}/matching/optimize-coadvisor`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) throw new Error('Failed to optimize co-advisors');
-    return res.json();
-  },
+  // Team chat (the server takes the sender from the signed-in account)
+  getChatHistory: (channelId: string) => get(`/chat/messages/${channelId}`),
+  sendChatMessage: (channelId: string, content: string, clientId = '', clientMsgId = '') =>
+    post(`/chat/messages?${query({ client_id: clientId, client_msg_id: clientMsgId })}`, { channel_id: channelId, content }),
 
-  // Team Chat
-  async getChatHistory(channelId: string) {
-    const res = await fetch(`${API_BASE}/chat/messages/${channelId}`);
-    if (!res.ok) throw new Error('Failed to fetch chat history');
-    return res.json();
-  },
+  // Meeting chat
+  getMeetingMessages: (roomId: string) => get(`/meeting/rooms/${roomId}/messages`).catch(() => []),
 
-  async sendChatMessage(
-    channelId: string,
-    content: string,
-    senderId?: string,
-    senderName?: string,
-    clientId?: string,
-    clientMsgId?: string
-  ) {
-    const params = new URLSearchParams();
-    if (senderId) params.set('sender_id', senderId);
-    if (senderName) params.set('sender_name', senderName);
-    if (clientId) params.set('client_id', clientId);
-    if (clientMsgId) params.set('client_msg_id', clientMsgId);
-    const qs = params.toString() ? `?${params.toString()}` : '';
-    const res = await fetch(`${API_BASE}/chat/messages${qs}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ channel_id: channelId, content }),
-    });
-    if (!res.ok) throw new Error('Failed to send message');
-    return res.json();
-  },
+  updateMeetingAgenda: (roomId: string, items: unknown[]) => post(`/meeting/rooms/${roomId}/agenda`, items),
 
-  // Live Video Consultation & Meeting Messages
-  async getMeetingMessages(roomId: string) {
-    try {
-      const res = await fetch(`${API_BASE}/meeting/rooms/${roomId}/messages`);
-      if (!res.ok) return [];
-      return res.json();
-    } catch {
-      return [];
-    }
-  },
-
-  // Audit & Accreditation
-  async getAuditTrail() {
-    const res = await fetch(`${API_BASE}/audit/blocks`);
-    if (!res.ok) throw new Error('Failed to fetch audit blocks');
-    return res.json();
-  },
-
-  async verifyAuditLedger() {
-    const res = await fetch(`${API_BASE}/audit/verify`);
-    if (!res.ok) throw new Error('Failed to verify audit ledger');
-    return res.json();
-  },
-
-  async getAccreditationSummary(term: string = 'Fall 2026', department: string = 'Software Engineering') {
-    const params = new URLSearchParams({ term, department });
-    const res = await fetch(`${API_BASE}/reports/accreditation/summary?${params.toString()}`);
-    if (!res.ok) throw new Error('Failed to fetch accreditation summary');
-    return res.json();
-  },
-
-  async downloadAccreditationPdf(term: string = 'Fall 2026', department: string = 'Software Engineering') {
-    const params = new URLSearchParams({ term, department });
-    const res = await fetch(`${API_BASE}/reports/accreditation/pdf?${params.toString()}`);
-    if (!res.ok) throw new Error('Failed to download accreditation PDF');
-    const blob = await res.blob();
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `BAETE_Accreditation_Dossier_${term.replace(/\s+/g, '_')}.pdf`;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
-  },
-
-  async downloadAccreditationCsv(term: string = 'Fall 2026', department: string = 'Software Engineering') {
-    const params = new URLSearchParams({ term, department });
-    const res = await fetch(`${API_BASE}/reports/accreditation/csv?${params.toString()}`);
-    if (!res.ok) throw new Error('Failed to download accreditation CSV');
-    const blob = await res.blob();
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `BAETE_Supervisory_Ledger_${term.replace(/\s+/g, '_')}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
-  },
-
-  // Supervisory Contribution Endorsements
-  async endorseContributions(proposalId: string, payload: any) {
-    const res = await fetch(`${API_BASE}/proposals/${proposalId}/endorse-contributions`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || 'Failed to submit contribution endorsement');
-    }
-    return res.json();
-  },
-
-  async getContributionEndorsements(proposalId: string) {
-    const res = await fetch(`${API_BASE}/proposals/${proposalId}/endorsements`);
-    if (!res.ok) throw new Error('Failed to fetch endorsements');
-    return res.json();
-  },
-
-  async getLatestContributionEndorsement(proposalId: string) {
-    const res = await fetch(`${API_BASE}/proposals/${proposalId}/endorsements/latest`);
-    if (!res.ok) throw new Error('Failed to fetch latest endorsement');
-    return res.json();
-  },
+  // Audit and accreditation
+  getAuditTrail: () => get('/audit/blocks'),
+  verifyAuditLedger: () => get('/audit/verify'),
+  getAccreditationSummary: (term: string, department: string) =>
+    get(`/reports/accreditation/summary?${query({ term, department })}`),
+  downloadAccreditationPdf: (term: string, department: string) =>
+    download(`/reports/accreditation/pdf?${query({ term, department })}`, `BAETE_Accreditation_Dossier_${term.replace(/\s+/g, '_')}.pdf`),
+  downloadAccreditationCsv: (term: string, department: string) =>
+    download(`/reports/accreditation/csv?${query({ term, department })}`, `BAETE_Supervisory_Ledger_${term.replace(/\s+/g, '_')}.csv`),
 };

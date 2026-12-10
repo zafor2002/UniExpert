@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Zap, Lock, AlertCircle, CheckCircle, AlertTriangle } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
-import { mockECGProblemStatement } from '../../data/mockData';
-import { api } from '../../api/client';
+import { toast } from 'react-hot-toast';
+import { api, errorText } from '../../api/client';
 import PageHeader from '../../components/shared/PageHeader';
 
 const MAX_CHARS = 5000;
@@ -46,7 +45,6 @@ function getCharCountIndicator(count: number) {
 
 const NewProposal: React.FC = () => {
   const navigate = useNavigate();
-  const { addProposal } = useApp();
   const [title, setTitle] = useState('');
   const [problem, setProblem] = useState('');
   const [loading, setLoading] = useState(false);
@@ -59,24 +57,18 @@ const NewProposal: React.FC = () => {
   const handleAnalyze = async () => {
     if (!isValid) return;
     setLoading(true);
+    sessionStorage.removeItem('uniexpert_skills'); // skills reviewed for an earlier proposal
     try {
       const extracted = await api.extractEntities(title, problem);
       sessionStorage.setItem('uniexpert_problem', problem);
       sessionStorage.setItem('uniexpert_title', title);
       sessionStorage.setItem('uniexpert_extracted', JSON.stringify(extracted));
+      navigate('/student/entity-review');
     } catch (err) {
-      console.debug('Fallback to local mock parsing', err);
-      sessionStorage.setItem('uniexpert_problem', problem);
-      sessionStorage.setItem('uniexpert_title', title);
+      toast.error(errorText(err));
     } finally {
       setLoading(false);
-      navigate('/student/entity-review');
     }
-  };
-
-  const handleLoadSample = () => {
-    setProblem(mockECGProblemStatement);
-    if (!title) setTitle('EdgeShield: BLE-Based ECG Monitoring with TinyML Anomaly Detection');
   };
 
   return (
@@ -161,18 +153,6 @@ const NewProposal: React.FC = () => {
               <span className="text-xs font-medium text-[#059669]">Good length</span>
             </div>
           )}
-        </div>
-
-        {/* Load sample button */}
-        <div>
-          <button
-            type="button"
-            onClick={handleLoadSample}
-            className="btn-secondary text-xs px-4 py-2"
-          >
-            <Zap size={14} className="text-[#2563EB]" />
-            Load Sample Problem (ECG Healthcare)
-          </button>
         </div>
 
         {/* Privacy note */}

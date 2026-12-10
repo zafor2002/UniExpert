@@ -34,8 +34,8 @@ interface AgendaItem {
 interface LiveMeetingModalProps {
   isOpen: boolean;
   onClose: () => void;
-  roomId?: string;
-  roomTitle?: string;
+  roomId: string;
+  roomTitle: string;
   currentUser?: { id: string; name: string; role: string } | null;
 }
 
@@ -188,14 +188,14 @@ const RemoteParticipantTile: React.FC<RemoteParticipantTileProps> = ({ participa
 export const LiveMeetingModal: React.FC<LiveMeetingModalProps> = ({
   isOpen,
   onClose,
-  roomId = 'room-edgeshield',
-  roomTitle = 'EdgeShield Capstone Weekly Advisory Sync',
+  roomId,
+  roomTitle,
   currentUser
 }) => {
   const [fallbackId] = useState(() => `stu-${Math.floor(Math.random() * 900 + 100)}`);
   const myId = currentUser?.id || fallbackId;
-  const myName = currentUser?.name || 'Abu Zafor';
-  const myRole = currentUser?.role || 'Team Lead';
+  const myName = currentUser?.name || 'Guest';
+  const myRole = currentUser?.role || 'Participant';
   const storageKey = `uniexpert_meeting_chat_${roomId}`;
 
   const [participants, setParticipants] = useState<Participant[]>([]);
@@ -218,13 +218,10 @@ export const LiveMeetingModal: React.FC<LiveMeetingModalProps> = ({
   });
   const [chatInput, setChatInput] = useState('');
 
-  const [agenda, setAgenda] = useState<AgendaItem[]>([
-    { id: 'ag-1', text: 'Review TinyML CMSIS-NN 8-bit quantization benchmark', completed: true },
-    { id: 'ag-2', text: 'Verify BLE 5.0 AES-GCM transport payload format', completed: false },
-    { id: 'ag-3', text: 'Lock Milestone 2 deliverable submission date', completed: false }
-  ]);
+  const [agenda, setAgenda] = useState<AgendaItem[]>([]);
+  const [agendaInput, setAgendaInput] = useState('');
 
-  const [secondsElapsed, setSecondsElapsed] = useState(245);
+  const [secondsElapsed, setSecondsElapsed] = useState(0);
   const [wsConnected, setWsConnected] = useState(false);
   const [sessionPeerId] = useState(() => `${myId}-${Math.random().toString(36).substring(2, 7)}`);
 
@@ -616,7 +613,7 @@ export const LiveMeetingModal: React.FC<LiveMeetingModalProps> = ({
             } else {
               setParticipants([]);
             }
-            if (data.agenda && Array.isArray(data.agenda) && data.agenda.length > 0) {
+            if (Array.isArray(data.agenda)) {
               setAgenda(data.agenda);
             }
             if (data.chat_messages && Array.isArray(data.chat_messages) && data.chat_messages.length > 0) {
@@ -788,6 +785,8 @@ export const LiveMeetingModal: React.FC<LiveMeetingModalProps> = ({
               return updated;
             });
 
+          } else if (data.type === 'agenda_updated') {
+            setAgenda(data.agenda);
           } else if (data.type === 'agenda_item_toggled') {
             setAgenda((prev) =>
               prev.map((item) =>
@@ -969,6 +968,16 @@ export const LiveMeetingModal: React.FC<LiveMeetingModalProps> = ({
       return updated;
     });
     setChatInput('');
+  };
+
+  const addAgendaItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = agendaInput.trim();
+    if (!text) return;
+    const next = [...agenda, { id: `ag-${Date.now()}`, text, completed: false }];
+    setAgenda(next);
+    setAgendaInput('');
+    api.updateMeetingAgenda(roomId, next).catch(() => toast.error('Could not share the agenda item'));
   };
 
   const toggleAgendaItem = (itemId: string, currentVal: boolean) => {
@@ -1194,9 +1203,16 @@ export const LiveMeetingModal: React.FC<LiveMeetingModalProps> = ({
                       ))}
                     </div>
 
-                    <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 text-[11px] text-slate-400 leading-relaxed">
-                      <strong>Real-time Agenda Sync:</strong> Toggling any deliverable updates all attendees live.
-                    </div>
+                    <form onSubmit={addAgendaItem} className="flex gap-2">
+                      <input
+                        value={agendaInput}
+                        onChange={(e) => setAgendaInput(e.target.value)}
+                        placeholder="Add a topic"
+                        aria-label="New agenda topic"
+                        className="flex-1 min-w-0 rounded-xl bg-slate-900 border border-slate-800 px-3 py-2 text-xs text-slate-200 placeholder-slate-500"
+                      />
+                      <button type="submit" className="btn-primary text-xs px-3">Add</button>
+                    </form>
                   </div>
                 ) : (
                   <div className="flex-1 flex flex-col h-full">

@@ -5,7 +5,14 @@ import { useApp } from '../../context/AppContext';
 import ScoreRing from '../../components/shared/ScoreRing';
 import SkillChip from '../../components/shared/SkillChip';
 import { api } from '../../api/client';
-import { DEMO_MATCH_SCORE } from '../../lib/matchScores';
+
+const SCORE_WEIGHTS = [
+  { label: 'Text similarity', weight: 40, color: '#2563EB' },
+  { label: 'Skill match', weight: 25, color: '#059669' },
+  { label: 'Publications', weight: 15, color: '#6366F1' },
+  { label: 'Free slots', weight: 10, color: '#D97706' },
+  { label: 'Credential tier', weight: 10, color: '#64748B' },
+];
 
 interface XAIDrawerProps {
   expertId: string | null;
@@ -17,19 +24,21 @@ interface XAIDrawerProps {
 
 export const XAIDrawer: React.FC<XAIDrawerProps> = ({ expertId, score, matchedSkills, title, onClose }) => {
   const { experts } = useApp();
-  const [xaiData, setXaiData] = useState<any>(null);
+  const [answer, setAnswer] = useState<{ id: string; data: any } | null>(null);
+  const xaiData = answer?.id === expertId ? answer.data : null;
 
   useEffect(() => {
     if (!expertId) return;
     let isMounted = true;
     const fetchXAI = async () => {
       try {
-        const data = await api.getXAI(expertId, title, title);
+        const savedProblem = title && title === sessionStorage.getItem('uniexpert_title') ? sessionStorage.getItem('uniexpert_problem') : null;
+        const data = await api.getXAI(expertId, title, savedProblem || title);
         if (isMounted && data) {
-          setXaiData(data);
+          setAnswer({ id: expertId, data });
         }
       } catch (err) {
-        console.debug('Using fallback XAI heuristics', err);
+        console.debug('Could not load the match explanation', err);
       }
     };
     fetchXAI();
@@ -41,18 +50,9 @@ export const XAIDrawer: React.FC<XAIDrawerProps> = ({ expertId, score, matchedSk
   const expert = experts.find((e) => e.id === expertId);
   if (!expert) return null;
 
-  const defaultRadarData = [
-    { subject: 'Embedded AI', req: 95, exp: 92 },
-    { subject: 'BLE & IoT', req: 85, exp: 90 },
-    { subject: 'TinyML/CMSIS', req: 90, exp: 95 },
-    { subject: 'Hardware Dev', req: 75, exp: 88 },
-    { subject: 'Cloud & MQTT', req: 70, exp: 75 },
-    { subject: 'Bio-Sensing', req: 80, exp: 65 },
-  ];
-
-  const radarData = xaiData?.radar && xaiData.radar.length > 0 
-    ? xaiData.radar.map((r: any) => ({ subject: r.subject, req: r.required, exp: r.expert }))
-    : defaultRadarData;
+  const radarData = (xaiData?.radar ?? []).map((r: any) => ({ subject: r.subject, req: r.required, exp: r.expert }));
+  const matched: string[] = matchedSkills?.length ? matchedSkills : xaiData?.matched_skills ?? [];
+  const missing = (xaiData?.radar ?? []).filter((r: any) => r.expert < r.required);
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/20 backdrop-blur-xs flex justify-end transition-opacity">
@@ -64,18 +64,19 @@ export const XAIDrawer: React.FC<XAIDrawerProps> = ({ expertId, score, matchedSk
         {/* Header */}
         <div className="p-5 sm:p-6 border-b border-[#E2E8F0] flex items-start justify-between bg-[#F8FAFC]">
           <div className="flex items-center gap-4">
-            <div className="bg-white p-1.5 rounded-xl border border-[#E2E8F0]">
-              <ScoreRing score={score ?? (expert.id === 'exp-1' ? DEMO_MATCH_SCORE : expert.id === 'exp-3' ? 82 : 71)} size={64} strokeWidth={6} />
-            </div>
+            {score !== undefined && (
+              <div className="bg-white p-1.5 rounded-xl border border-[#E2E8F0]">
+                <ScoreRing score={score} size={64} strokeWidth={6} />
+              </div>
+            )}
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-lg sm:text-xl font-semibold text-[#0F172A]">{expert.name}</h2>
                 <span className="status-badge-primary">
-                  Tier {expert.tier} Verified
+                  Tier {expert.tier}{expert.tierVerified ? ' · Verified' : ''}
                 </span>
               </div>
               <p className="text-xs text-[#64748B] mt-0.5">{expert.title} · {expert.department}</p>
-              <p className="text-[11px] font-mono text-[#64748B] mt-1">Diagnostic ID: #XAI-VEC-94021</p>
             </div>
           </div>
           <button
@@ -94,59 +95,47 @@ export const XAIDrawer: React.FC<XAIDrawerProps> = ({ expertId, score, matchedSk
           <div className="p-4 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-start gap-3">
             <AlertCircle className="text-[#2563EB] shrink-0 mt-0.5" size={17} />
             <div className="text-xs text-[#334155] leading-relaxed">
-              <span className="font-semibold text-[#0F172A] block mb-0.5">XAI Diagnostic Justification</span>
-              "{xaiData?.justification || 'Strong practical toolchain overlap; verified research competencies aligned with project requirements.'}"
+              <span className="font-semibold text-[#0F172A] block mb-0.5">Why this advisor</span>
+              {xaiData?.justification ?? 'Loading the explanation…'}
             </div>
           </div>
 
-          {/* 4-Part Hybrid Breakdown Formula */}
+          {/* Five-factor score weights (same as the ranking service) */}
           <div className="space-y-3.5">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-semibold text-[#0F172A] flex items-center gap-2">
                 <Layers size={15} className="text-[#2563EB]" />
-                Hybrid Score Decomposition
+                How the score is weighted
               </h3>
-              <span className="text-xs font-mono text-[#64748B]">S = Σ(w_i · S_i)</span>
             </div>
 
             <div className="h-3 rounded-full overflow-hidden flex bg-[#E2E8F0]">
-              <div style={{ width: '45%' }} className="bg-[#2563EB] h-full" title="Semantic Vector Similarity: 45%" />
-              <div style={{ width: '30%' }} className="bg-[#059669] h-full" title="Skill Overlap: 30%" />
-              <div style={{ width: '15%' }} className="bg-[#6366F1] h-full" title="Credential Tier: 15%" />
-              <div style={{ width: '10%' }} className="bg-[#D97706] h-full" title="Supervisory Bandwidth: 10%" />
+              {SCORE_WEIGHTS.map((w) => (
+                <div key={w.label} style={{ width: `${w.weight}%`, backgroundColor: w.color }} className="h-full" title={`${w.label}: ${w.weight}%`} />
+              ))}
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 text-xs">
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE]">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB] shrink-0" />
-                <span className="font-medium text-[#0F172A]">Semantic Vector: <strong>45%</strong></span>
-              </div>
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0]">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#059669] shrink-0" />
-                <span className="font-medium text-[#0F172A]">Skill Overlap: <strong>30%</strong></span>
-              </div>
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE]">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#6366F1] shrink-0" />
-                <span className="font-medium text-[#0F172A]">Credential Tier: <strong>15%</strong></span>
-              </div>
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A]">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#D97706] shrink-0" />
-                <span className="font-medium text-[#0F172A]">Bandwidth: <strong>10%</strong></span>
-              </div>
+              {SCORE_WEIGHTS.map((w) => (
+                <div key={w.label} className="flex items-center gap-2 p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: w.color }} />
+                  <span className="font-medium text-[#0F172A]">{w.label}: <strong>{w.weight}%</strong></span>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Semantic Vector Similarity Details (3 Matched Publications) */}
+          {/* Publications */}
           <div className="p-4 sm:p-5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="text-xs font-semibold text-[#0F172A] flex items-center gap-1.5">
                 <BookOpen size={14} className="text-[#2563EB]" />
-                Top 3 Matched Publications
+                Recent Publications
               </span>
-              <span className="text-xs text-[#475569] font-mono">Cosine = 0.941</span>
             </div>
             
             <div className="space-y-2.5">
+              {expert.publications.length === 0 && <p className="text-xs text-[#64748B]">No publications listed.</p>}
               {expert.publications.slice(0, 3).map((pub, idx) => (
                 <div key={pub.id} className="p-3 rounded-xl bg-white border border-[#E2E8F0]">
                   <div className="flex items-start justify-between gap-2">
@@ -157,9 +146,7 @@ export const XAIDrawer: React.FC<XAIDrawerProps> = ({ expertId, score, matchedSk
                       {pub.year}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#64748B] mt-1 line-clamp-2">
-                    "{pub.abstract || 'Demonstrated TinyML optimization on Cortex-M4 with real-time BLE latency constraints.'}"
-                  </p>
+                  {pub.abstract && <p className="text-[11px] text-[#64748B] mt-1 line-clamp-2">{pub.abstract}</p>}
                   <div className="flex items-center justify-between mt-2 text-[11px] text-[#64748B]">
                     <span>{pub.venue}</span>
                     <span>Citations: {pub.citations}</span>
@@ -169,11 +156,11 @@ export const XAIDrawer: React.FC<XAIDrawerProps> = ({ expertId, score, matchedSk
             </div>
           </div>
 
-          {/* Radar Chart */}
+          {radarData.length > 0 && (
           <div className="p-4 sm:p-5 rounded-xl bg-white border border-[#E2E8F0]">
             <h4 className="text-xs font-semibold text-[#0F172A] mb-2 flex items-center gap-1.5">
               <Cpu size={14} className="text-[#2563EB]" />
-              Multi-Dimensional Alignment
+              Required level vs advisor level
             </h4>
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -197,37 +184,33 @@ export const XAIDrawer: React.FC<XAIDrawerProps> = ({ expertId, score, matchedSk
               </div>
             </div>
           </div>
+          )}
 
-          {/* 30% Skill Overlap Matrix */}
+          {/* Skills */}
           <div className="p-4 sm:p-5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
             <h4 className="text-xs font-semibold text-[#0F172A] flex items-center gap-1.5">
               <CheckCircle2 size={14} className="text-[#059669]" />
-              Skill Overlap Matrix
+              Skills
             </h4>
             <div className="space-y-3">
               <div>
                 <span className="text-[11px] font-medium text-[#334155] block mb-1.5">
-                  Matched Technical Skills
+                  Matched
                 </span>
                 <div className="flex flex-wrap gap-1.5">
-                  {(matchedSkills && matchedSkills.length > 0
-                    ? matchedSkills
-                    : xaiData?.matched_skills && xaiData.matched_skills.length > 0
-                    ? xaiData.matched_skills
-                    : ['BLE 5.0', 'C/C++ Embedded', 'CNN', 'AES-GCM', 'ARM Cortex-M4', 'MQTT']
-                  ).map((s: string) => (
-                    <SkillChip key={s} skill={s} variant="matched" />
-                  ))}
+                  {matched.length === 0 && <span className="text-xs text-[#64748B]">No direct skill overlap.</span>}
+                  {matched.map((s) => <SkillChip key={s} skill={s} variant="matched" />)}
                 </div>
               </div>
 
               <div>
                 <span className="text-[11px] font-medium text-[#64748B] block mb-1.5">
-                  Unaddressed Requirements (Co-Advisor Candidates)
+                  Weaker areas (a co-advisor could help)
                 </span>
                 <div className="flex flex-wrap gap-1.5">
-                  {['IEC 62304 Medical Standard', 'FreeRTOS Hard Real-Time'].map((s) => (
-                    <SkillChip key={s} skill={s} variant="missing" />
+                  {missing.length === 0 && <span className="text-xs text-[#64748B]">None found.</span>}
+                  {missing.map((r: any) => (
+                    <SkillChip key={r.subject} skill={r.subject} variant="missing" />
                   ))}
                 </div>
               </div>
@@ -236,14 +219,13 @@ export const XAIDrawer: React.FC<XAIDrawerProps> = ({ expertId, score, matchedSk
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between">
-          <span className="text-xs text-[#64748B]">Verified by DIU AI Registry</span>
+        <div className="p-4 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-end">
           <button
             type="button"
             onClick={onClose}
             className="btn-primary text-xs py-2 px-5"
           >
-            Done Reviewing
+            Close
           </button>
         </div>
       </div>

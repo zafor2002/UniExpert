@@ -7,26 +7,11 @@ import ScoreRing from '../../components/shared/ScoreRing';
 import SkillChip from '../../components/shared/SkillChip';
 import EmptyState from '../../components/shared/EmptyState';
 import XAIDrawer from './XAIDrawer';
-import { api } from '../../api/client';
+import { api, errorText } from '../../api/client';
 import PageHeader from '../../components/shared/PageHeader';
-import { saveMatchScores, DEMO_MATCH_SCORE, DEMO_PROJECT_TITLE } from '../../lib/matchScores';
-
-// Fallback Match data
-const MATCH_SCORES: Record<string, number> = {
-  'exp-1': DEMO_MATCH_SCORE,
-  'exp-2': 71,
-  'exp-3': 82,
-  'exp-4': 65,
-  'exp-5': 58,
-};
-
-const MATCHED_SKILLS: Record<string, string[]> = {
-  'exp-1': ['BLE 5.0', 'C/C++ Embedded', 'CNN', 'AES-GCM', 'ARM Cortex-M4', 'MQTT'],
-  'exp-2': [],
-  'exp-3': ['CNN'],
-  'exp-4': [],
-  'exp-5': [],
-};
+import { saveMatchScores } from '../../lib/matchScores';
+import { getInitials } from '../../lib/format';
+import LoadState from '../../components/shared/LoadState';
 
 const AVATAR_COLORS = [
   'bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]',
@@ -35,16 +20,6 @@ const AVATAR_COLORS = [
   'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]',
   'bg-[#F8FAFC] text-[#334155] border border-[#E2E8F0]',
 ];
-
-function getInitials(name: string) {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase();
-}
 
 function tierBadge(tier: number) {
   if (tier === 1) return 'status-badge-primary';
@@ -61,17 +36,6 @@ interface Filters {
   industryOnly: boolean;
 }
 
-const DEPARTMENTS = [
-  'Software Engineering',
-  'Computer Science',
-  'Bioinformatics',
-  'Data Science',
-  'Cybersecurity',
-  'Robotics & Automation',
-  'Information Technology',
-  'Pharmacy',
-  'Industry'
-];
 const TIERS = [1, 2, 3];
 
 const DEFAULT_FILTERS: Filters = {
@@ -86,14 +50,16 @@ const PAGE_SIZE = 10;
 const AdvisorDiscovery: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { experts, compareList, addToCompare, removeFromCompare, clearCompare, vectorSearchOnline } = useApp();
+  const { experts, compareList, addToCompare, removeFromCompare, clearCompare, loading } = useApp();
+  const departments = [...new Set(experts.map((e) => e.department))].sort();
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [xaiExpertId, setXaiExpertId] = useState<string | null>(null);
-  const [liveScores, setLiveScores] = useState<Record<string, number>>(MATCH_SCORES);
-  const [liveMatchedSkills, setLiveMatchedSkills] = useState<Record<string, string[]>>(MATCHED_SKILLS);
+  const [liveScores, setLiveScores] = useState<Record<string, number>>({});
+  const [liveMatchedSkills, setLiveMatchedSkills] = useState<Record<string, string[]>>({});
+  const [searchError, setSearchError] = useState('');
   const [searchTopic, setSearchTopic] = useState(() => {
     const q = searchParams.get('q');
-    return q || sessionStorage.getItem('uniexpert_title') || sessionStorage.getItem('uniexpert_problem') || DEMO_PROJECT_TITLE;
+    return q || sessionStorage.getItem('uniexpert_title') || sessionStorage.getItem('uniexpert_problem') || '';
   });
   const [isAiLoading, setIsAiLoading] = useState(false);
 
@@ -117,18 +83,30 @@ const AdvisorDiscovery: React.FC = () => {
   useEffect(() => {
     let isMounted = true;
     const fetchAiMatches = async () => {
+      // Without a topic there is nothing to score against
+      if (!searchTopic.trim()) {
+        setLiveScores({});
+        setLiveMatchedSkills({});
+        return;
+      }
       try {
         setIsAiLoading(true);
-        let skills: string[] = [];
-        try {
-          const stored = sessionStorage.getItem('uniexpert_skills');
-          if (stored) skills = JSON.parse(stored);
-        } catch (_) {}
+        // When the topic is the student's own proposal, rank on its full problem statement and reviewed skills
+        const savedTitle = sessionStorage.getItem('uniexpert_title') || '';
+        const savedProblem = sessionStorage.getItem('uniexpert_problem') || '';
+        const ownProposal = !!savedProblem && searchTopic === (savedTitle || savedProblem);
+        let reviewed: { name: string; importance: number }[] = [];
+        if (ownProposal) {
+          try {
+            reviewed = JSON.parse(sessionStorage.getItem('uniexpert_skills') || '[]');
+          } catch (_) {}
+        }
 
         const results = await api.discoverAdvisors({
           title: searchTopic,
-          problem_statement: searchTopic,
-          team_skills: skills
+          problem_statement: ownProposal ? savedProblem : searchTopic,
+          required_skills: reviewed.map((s) => s.name),
+          skill_weights: Object.fromEntries(reviewed.map((s) => [s.name, s.importance]))
         });
         if (isMounted && Array.isArray(results) && results.length > 0) {
           const scoreMap: Record<string, number> = {};
@@ -140,9 +118,10 @@ const AdvisorDiscovery: React.FC = () => {
           setLiveScores(scoreMap);
           saveMatchScores(scoreMap);
           setLiveMatchedSkills(skillMap);
+          setSearchError('');
         }
       } catch (err) {
-        console.debug('AI backend offline, using heuristic fallback', err);
+        if (isMounted) setSearchError(errorText(err));
       } finally {
         if (isMounted) setIsAiLoading(false);
       }
@@ -184,9 +163,7 @@ const AdvisorDiscovery: React.FC = () => {
       return true;
     })
     .sort((a, b) => {
-      const scoreB = liveScores[b.id] ?? MATCH_SCORES[b.id] ?? 50;
-      const scoreA = liveScores[a.id] ?? MATCH_SCORES[a.id] ?? 50;
-      return scoreB - scoreA;
+      return (liveScores[b.id] ?? 0) - (liveScores[a.id] ?? 0);
     });
 
   const handleCompare = (expertId: string) => {
@@ -203,25 +180,14 @@ const AdvisorDiscovery: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-5 pb-12">
-      {/* BM25 banner */}
-      {!vectorSearchOnline && (
-        <div className="flex items-center gap-2.5 px-4 py-3 bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl">
-          <AlertTriangle size={16} className="text-[#D97706] shrink-0" />
-          <span className="text-xs text-[#92400E] font-medium">
-            Vector search offline. Displaying keyword-matched results (
-            <span className="font-mono font-semibold">BM25 fallback active</span>).
-          </span>
-        </div>
-      )}
-
       <PageHeader
         title="Advisor Discovery"
         description={
           <>
             <span className="font-semibold text-[#0F172A]">
-              {filtered.length} expert{filtered.length !== 1 ? 's' : ''} matched
+              {filtered.length} expert{filtered.length !== 1 ? 's' : ''}
             </span>{' '}
-            — ranked by semantic and skill match
+            — {searchTopic.trim() ? 'ranked by match with your topic' : 'type a topic below to rank them'}
           </>
         }
         actions={
@@ -270,7 +236,7 @@ const AdvisorDiscovery: React.FC = () => {
                 />
                 <span className="text-xs text-[#334155]">All Departments</span>
               </label>
-              {DEPARTMENTS.map((d) => (
+              {departments.map((d) => (
                 <label key={d} className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -361,13 +327,13 @@ const AdvisorDiscovery: React.FC = () => {
               </div>
               <div className="flex-1 min-w-0">
                 <label className="text-xs font-medium text-[#64748B] block mb-0.5">
-                  AI Semantic Discovery Query
+                  Your project topic
                 </label>
                 <input
                   type="text"
                   value={searchTopic}
                   onChange={(e) => handleTopicChange(e.target.value)}
-                  placeholder="Type your capstone project title or problem statement to re-rank faculty in real time..."
+                  placeholder="Type a project title or problem to rank advisors"
                   className="w-full text-sm font-medium text-[#0F172A] bg-transparent focus:outline-none placeholder:font-normal placeholder:text-[#94A3B8]"
                 />
               </div>
@@ -377,7 +343,9 @@ const AdvisorDiscovery: React.FC = () => {
             </div>
           </div>
 
-          {filtered.length === 0 && (
+          <LoadState loading={loading} error={searchError} />
+
+          {!loading && filtered.length === 0 && (
             <EmptyState
               icon={Users}
               title="No experts match your current filters"
@@ -392,9 +360,9 @@ const AdvisorDiscovery: React.FC = () => {
           {/* Expert cards */}
           <div className="space-y-4">
             {filtered.slice(0, visibleCount).map((expert, idx) => {
-              const score = liveScores[expert.id] ?? MATCH_SCORES[expert.id] ?? 50;
-              const matchedSkills = liveMatchedSkills[expert.id] ?? MATCHED_SKILLS[expert.id] ?? [];
-              const isFull = expert.quotaStatus === 'full';
+              const score = liveScores[expert.id];
+              const matchedSkills = liveMatchedSkills[expert.id] ?? [];
+              const isFull = expert.quotaStatus === 'full' || expert.quotaStatus === 'blackout';
               const avatarColor = AVATAR_COLORS[idx % AVATAR_COLORS.length];
               const inCompare = compareList.includes(expert.id);
 
@@ -407,7 +375,7 @@ const AdvisorDiscovery: React.FC = () => {
                     <div className="flex items-center gap-2 mb-4 p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-xl">
                       <AlertTriangle size={15} className="text-[#DC2626] shrink-0" />
                       <span className="text-xs text-[#991B1B] font-medium">
-                        Supervisory Quota Full for Current Semester (Co-Advisory or Consultation Only)
+                        Not accepting new teams right now. You can still book a consultation.
                       </span>
                     </div>
                   )}
@@ -425,8 +393,11 @@ const AdvisorDiscovery: React.FC = () => {
                       <div className="flex flex-wrap items-center gap-2 mb-1">
                         <h3 className="text-base font-semibold text-[#0F172A]">{expert.name}</h3>
                         <span className={tierBadge(expert.tier)}>
-                          Tier {expert.tier} Verified
+                          Tier {expert.tier}{expert.tierVerified ? ' · Verified' : ''}
                         </span>
+                        {expert.rating != null && (
+                          <span className="status-badge-neutral">★ {expert.rating.toFixed(1)} ({expert.ratingCount})</span>
+                        )}
                       </div>
                       <p className="text-xs text-[#64748B]">
                         {expert.title} · {expert.department}
@@ -456,9 +427,11 @@ const AdvisorDiscovery: React.FC = () => {
                     </div>
 
                     {/* Score ring */}
-                    <div className="shrink-0 bg-[#F8FAFC] p-2.5 rounded-xl border border-[#E2E8F0]">
-                      <ScoreRing score={score} size={66} strokeWidth={6} label="Match" />
-                    </div>
+                    {score !== undefined && (
+                      <div className="shrink-0 bg-[#F8FAFC] p-2.5 rounded-xl border border-[#E2E8F0]">
+                        <ScoreRing score={score} size={66} strokeWidth={6} label="Match" />
+                      </div>
+                    )}
                   </div>
 
                   {/* Actions */}
@@ -555,8 +528,8 @@ const AdvisorDiscovery: React.FC = () => {
       {/* XAI Drawer */}
       <XAIDrawer
         expertId={xaiExpertId}
-        score={xaiExpertId ? (liveScores[xaiExpertId] ?? MATCH_SCORES[xaiExpertId]) : undefined}
-        matchedSkills={xaiExpertId ? (liveMatchedSkills[xaiExpertId] ?? MATCHED_SKILLS[xaiExpertId]) : undefined}
+        score={xaiExpertId ? liveScores[xaiExpertId] : undefined}
+        matchedSkills={xaiExpertId ? liveMatchedSkills[xaiExpertId] : undefined}
         title={searchTopic}
         onClose={() => setXaiExpertId(null)}
       />

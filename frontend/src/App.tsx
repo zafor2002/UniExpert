@@ -8,7 +8,6 @@ import { Toaster } from './components/shared/Toast';
 import LandingPage from './pages/public/LandingPage';
 import LoginPage from './pages/public/LoginPage';
 import RegisterPage from './pages/public/RegisterPage';
-import EmailVerifyPage, { MfaPage } from './pages/public/EmailVerifyPage';
 
 // Student pages
 import StudentDashboard from './pages/student/StudentDashboard';
@@ -35,7 +34,6 @@ import CapacitySettings from './pages/faculty/CapacitySettings';
 import CalendarSettings from './pages/faculty/CalendarSettings';
 
 // Mentor pages
-import MentorDashboard from './pages/mentor/MentorDashboard';
 import MentorOnboarding from './pages/mentor/MentorOnboarding';
 
 // Coordinator pages
@@ -98,8 +96,6 @@ export default function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
-      <Route path="/verify-email" element={<EmailVerifyPage />} />
-      <Route path="/mfa" element={<MfaPage />} />
 
       {/* Student Routes (Protected: Student Role) */}
       <Route path="/student" element={<StudentRoute><Navigate to="/student/dashboard" replace /></StudentRoute>} />
@@ -135,10 +131,15 @@ export default function App() {
 
       {/* Industry Mentor Routes (Protected: Mentor Role) */}
       <Route path="/mentor" element={<MentorRoute><Navigate to="/mentor/dashboard" replace /></MentorRoute>} />
-      <Route path="/mentor/dashboard" element={<MentorRoute><MentorDashboard /></MentorRoute>} />
+      <Route path="/mentor/dashboard" element={<MentorRoute><FacultyDashboard /></MentorRoute>} />
+      <Route path="/mentor/requests" element={<MentorRoute><IncomingProposals /></MentorRoute>} />
+      <Route path="/mentor/proposals" element={<MentorRoute><IncomingProposals /></MentorRoute>} />
+      <Route path="/mentor/workspace" element={<MentorRoute><ProjectWorkspace /></MentorRoute>} />
+      <Route path="/mentor/chat" element={<MentorRoute><TeamChat /></MentorRoute>} />
+      <Route path="/mentor/calendar" element={<MentorRoute><CalendarSettings /></MentorRoute>} />
+      <Route path="/mentor/capacity" element={<MentorRoute><MentorOnboarding /></MentorRoute>} />
       <Route path="/mentor/profile" element={<MentorRoute><MentorOnboarding /></MentorRoute>} />
       <Route path="/mentor/onboarding" element={<MentorRoute><MentorOnboarding /></MentorRoute>} />
-      <Route path="/mentor/requests" element={<MentorRoute><MentorDashboard /></MentorRoute>} />
 
       {/* Coordinator Routes (Protected: Coordinator Role) */}
       <Route path="/coordinator" element={<CoordinatorRoute><Navigate to="/coordinator/dashboard" replace /></CoordinatorRoute>} />

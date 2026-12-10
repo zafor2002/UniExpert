@@ -136,22 +136,26 @@ const TopBar: React.FC<TopBarProps> = ({ onMenuClick, sidebarCollapsed = false }
       </div>
 
       {/* Center: Search */}
-      <form onSubmit={handleSearch} className="flex-1 min-w-0 max-w-md mx-auto">
-        <div className="relative">
-          <Search
-            size={15}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] pointer-events-none"
-          />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search experts..."
-            aria-label="Search experts, domains and skills"
-            className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white focus:bg-white text-xs text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/25 focus:border-[#2563EB] transition-all"
-          />
-        </div>
-      </form>
+      {currentRole === 'student' ? (
+        <form onSubmit={handleSearch} className="flex-1 min-w-0 max-w-md mx-auto">
+          <div className="relative">
+            <Search
+              size={15}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] pointer-events-none"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search experts..."
+              aria-label="Search experts, domains and skills"
+              className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white focus:bg-white text-xs text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/25 focus:border-[#2563EB] transition-all"
+            />
+          </div>
+        </form>
+      ) : (
+        <div className="flex-1" />
+      )}
 
       {/* Right: Notifications & User profile */}
       <div className="flex items-center gap-2 flex-shrink-0">
