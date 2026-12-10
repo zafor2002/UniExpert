@@ -15,8 +15,8 @@
 
 UniExpert replaces rigid keyword directories with a **problem-first discovery engine**:
 1. Students submit unstructured, natural-language project statements.
-2. The AI inference engine extracts domain classifications and prerequisite skill entities using zero-shot transformers.
-3. Candidate experts are retrieved using dense semantic embeddings (Qdrant HNSW vector search).
+2. The AI inference engine extracts domain classifications and prerequisite skills with a rule-based keyword taxonomy.
+3. Candidate experts are compared with the project text using TF-IDF and cosine similarity (scikit-learn).
 4. Matches are ranked using a multi-criteria hybrid scoring engine integrating domain relevance, skill overlap, research alignment, credential verification, and calendar availability.
 5. Every recommendation provides Explainable AI (XAI) justifications.
 6. A set-cover optimizer detects multidisciplinary team skill gaps ($\Delta \mathcal{K}$).
@@ -51,8 +51,8 @@ UniExpert replaces rigid keyword directories with a **problem-first discovery en
 
 | Team Member | Academic ID & Role | Core Engineering Responsibilities & Modules Delivered | BAETE Criteria Ownership |
 | :--- | :--- | :--- | :--- |
-| **Abu Zafor**<br/>`@zafor2002` | **ID:** `232-35-331`<br/>*Team Lead & System Architect* | • **Project Architecture & LaTeX Specifications:** Authored formal Proposal, SRS (IEEE 830), and Final Documentation (64 pages).<br/>• **AI Matchmaking Formulation:** Designed mathematical model $\mathcal{S}(u, e) = \sum w_i S_i$, zero-shot NLP entity extractor, and complexity metric.<br/>• **Explainable AI (XAI) Engine:** Formulated multi-axis radar decomposition ($S_{\text{domain}}, S_{\text{capacity}}, S_{\text{citation}}$) and feature attribution.<br/>• **Set-Cover Co-Advisor Optimizer:** Implemented greedy approximation for multidisciplinary team skill deficits ($\Delta\mathcal{K}$).<br/>• **FSM Lifecycle Design:** Defined 7-state proposal state machine, SLA timers, and supervisor review policies.<br/>• **Notion & Sprint Management:** Continuous synchronization with DIU Capstone Command Center. | **Criterion 4 (P1–P4):**<br/>Complex Problem Formulation, Mathematical Modeling & Systemic Analysis |
-| **Anamul Haque**<br/>`@smanamulhaque` | **ID:** `232-35-285`<br/>*Full-Stack & Systems Lead* | • **Local High-Performance AI Pipeline:** Deployed ONNX Runtime (`all-MiniLM-L6-v2`) quantization + FAISS IndexFlatIP ($<18\text{ ms}$ latency on CPU at $\$0.00$ cost).<br/>• **Full-Duplex WebSockets (RFC 6455):** Built Team Chat with multi-tab session isolation, typing indicators, presence, and persona switcher.<br/>• **Live Video Consultation Room:** Developed interactive meeting canvas, media state toggles (mic/cam/share), hand-raising queue, and collaborative live agenda checkoffs.<br/>• **Cryptographic Merkle Audit Ledger:** Engineered append-only SHA-256 Merkle tree (`merkle_tree.py`, `/api/audit/verify`) with live non-repudiation proof.<br/>• **BAETE Accreditation PDF/CSV Generator:** Built pure-Python ReportLab publication engine compiling Criterion 4 & 5 dossiers.<br/>• **Supervisor Contribution Endorsement:** Created grading & endorsement modal sealed on Merkle chain.<br/>• **Docker Stack & Testing:** Multi-container orchestration and automated multi-tab WebSocket test harness. | **Criterion 5 (Modern Tools):**<br/>FastAPI, ONNX, FAISS, WebSockets, SHA-256 Merkle Ledger, ReportLab, Docker |
+| **Abu Zafor**<br/>`@zafor2002` | **ID:** `232-35-331`<br/>*Team Lead & System Architect* | • **Project Architecture & LaTeX Specifications:** Authored formal Proposal, SRS (IEEE 830), and Final Documentation (64 pages).<br/>• **AI Matchmaking Formulation:** Designed mathematical model $\mathcal{S}(u, e) = \sum w_i S_i$, rule-based entity extractor, and complexity metric.<br/>• **Explainable AI (XAI) Engine:** Formulated multi-axis radar decomposition ($S_{\text{domain}}, S_{\text{capacity}}, S_{\text{citation}}$) and feature attribution.<br/>• **Set-Cover Co-Advisor Optimizer:** Implemented greedy approximation for multidisciplinary team skill deficits ($\Delta\mathcal{K}$).<br/>• **FSM Lifecycle Design:** Defined 7-state proposal state machine, SLA timers, and supervisor review policies.<br/>• **Notion & Sprint Management:** Continuous synchronization with DIU Capstone Command Center. | **Criterion 4 (P1–P4):**<br/>Complex Problem Formulation, Mathematical Modeling & Systemic Analysis |
+| **Anamul Haque**<br/>`@smanamulhaque` | **ID:** `232-35-285`<br/>*Full-Stack & Systems Lead* | • **Local AI Pipeline:** TF-IDF and cosine-similarity matching that runs on a normal CPU at no cost.<br/>• **Full-Duplex WebSockets (RFC 6455):** Built Team Chat with multi-tab session isolation, typing indicators and presence.<br/>• **Live Video Consultation Room:** Developed interactive meeting canvas, media state toggles (mic/cam/share), hand-raising queue, and collaborative live agenda checkoffs.<br/>• **Audit Ledger:** Engineered append-only SHA-256 hash chain (`merkle_tree.py`, `/api/audit/verify`) with live non-repudiation proof.<br/>• **Supervision Report (PDF/CSV):** Built a pure-Python ReportLab export of advisor workload and the audit chain.<br/>• **Supervisor Contribution Endorsement:** Created grading & endorsement modal sealed on the hash chain.<br/>• **Docker Stack & Testing:** Multi-container orchestration and automated multi-tab WebSocket test harness. | **Criterion 5 (Modern Tools):**<br/>FastAPI, scikit-learn, WebSockets, SHA-256 hash chain, ReportLab, Docker |
 
 #### 🤝 Collaborative Engineering & Pair Programming
 - **Weekly Advisory Syncs:** Joint bi-weekly consultation meetings with faculty supervisor **Md. Shohel Arman**.
@@ -83,10 +83,10 @@ The project is structured into dedicated, decoupled directories:
 
 ```
 SE 331 capstone project/
-├── frontend/                       # React 18 + TypeScript + Vite + Tailwind CSS (37 Screens)
+├── frontend/                       # React 18 + TypeScript + Vite + Tailwind CSS 
 ├── backend/                        # FastAPI Python 3.11 Backend (REST + WebSockets + AI)
 ├── docker-compose.yml              # Multi-container orchestration (Postgres, Qdrant, Backend, Frontend)
-├── SCREENS_EXPLANATION.md          # Exhaustive 37-screen specification & workflow guide
+├── SCREENS_EXPLANATION.md          # Original screen designs
 └── ...
 ```
 
@@ -111,7 +111,7 @@ npm run dev
 
 ---
 
-## ⚙️ Backend Application (FastAPI + PostgreSQL + Qdrant)
+## ⚙️ Backend Application (FastAPI + SQLite / PostgreSQL)
 
 The Python FastAPI backend is located in the [`backend/`](./backend) directory.
 
@@ -130,22 +130,25 @@ uvicorn app.main:app --reload --port 8000
 # -> Interactive Swagger API Docs: http://localhost:8000/docs
 ```
 
+An empty database is filled with test accounts on first start. Their emails, the password and three sample project descriptions are in [`DEMO_ACCOUNTS.txt`](./DEMO_ACCOUNTS.txt). Change or delete these accounts before real users join.
+
 ### Quick Start (Docker Compose - Recommended)
 ```bash
 # Start all 4 services (PostgreSQL, Qdrant, Backend API, Frontend)
 docker-compose up --build
 ```
 
-### Full 37-Screen Implementation Matrix (Detailed in [`SCREENS_EXPLANATION.md`](./SCREENS_EXPLANATION.md)):
-1. **Public / Identity (Screens 1–5):** Landing Page with problem statement hero, DIU `.edu.bd` email registration with password strength meter, 24-hr token email verification with expired state, lockout-protected login, and hardware TOTP MFA.
-2. **Student Project Lead (Screens 6–21):** Capstone problem formulation (50–5,000 char counter), NLP entity review with confidence bars & importance sliders, Qdrant vector discovery catalog with 38ms simulated latency, Explainable AI (XAI) drawer with radar chart and 45/30/15/10% mathematical decomposition, 3-expert side-by-side comparison matrix, skill gap analysis ($\Delta\mathcal{K}$), set-cover co-advisor optimizer, FSM proposal modal with 7-day auto-SLA, request lifecycle stepper with negotiation thread, atomic 30-min office hours consultation booking with `.ics` calendar generation, live workspace with artifact repository, individual contribution tracker with 10-week activity heatmap (BAETE Criterion 4 & 5), in-app multi-channel team chat (`#general`, `#dev`, `#ml-models`, `#meetings`), and post-collaboration exit evaluation.
-3. **Faculty Advisor (Screens 22–26):** Faculty dashboard with active supervised groups meter, Google Scholar / ORCID automated scraper with multi-step progress & BibTeX/CSV fallback, Tier 1/2/3 progression card, proposal review with auto-status advance & quota decrement, capacity settings with blackout date range picker, and recurring weekly office-hour block manager.
-4. **Industry Mentor (Screens 27–28):** Mentor onboarding wizard (3 steps) and practitioner dashboard with evening consultation hours and technical review queue.
-5. **Department Coordinator (Screens 29–32):** Department allocation heatmap with 60-second live countdown, faculty verification queue with tier assignment and justification notes, individual quota override panel (+1 limit), and dispute resolution & student reassignment list.
-6. **System Administrator (Screens 33–35):** Hierarchical domain taxonomy DAG console with cycle detection, custom tag moderation queue, Qdrant vector embedding re-indexer, RBAC account privilege console, and cluster telemetry dashboard with hardware TOTP-protected admin zone.
-7. **Institutional Auditor (Screens 36–37):** Cryptographic SHA-256 Merkle chained audit ledger with live tamper simulator and signed CSV export, plus official BAETE Accreditation Dossier generator with PDF preview and load charts.
+### What each role can do
+1. **Visitor:** landing page, registration with a university email, and sign-in (locked for a while after repeated failures).
+2. **Student:** profile; problem statement and skill review; ranked advisors with score explanation and comparison; skill gap and co-advisor suggestion; send, revise and withdraw proposals; report a problem; book consultation times (with `.ics` file); project workspace with milestones, links and team chat; video meeting room; endorsements and final evaluation.
+3. **Faculty advisor and industry mentor:** profile and publications; accept, decline or ask for changes; team limit and an "accepting new teams" switch; publish office hours; workspace, chat and endorsements.
+4. **Coordinator:** supervision load and unmatched students; faculty tier verification (Tier 1 is the highest); quota per tier; disputes.
+5. **Administrator:** skill list and search index; user roles and account status; system health.
+6. **Auditor:** hash-chained audit trail with verification and CSV export; supervision report as PDF or CSV.
 
-> 📖 **Full Screen Documentation:** For an exhaustive role-by-role screen guide, route mappings, and architectural diagrams, see [**`SCREENS_EXPLANATION.md`**](./SCREENS_EXPLANATION.md).
+Not built yet: email verification, multi-factor sign-in, CV and file uploads (the workspace stores links), publication import from Google Scholar / ORCID, and date-range leave settings.
+
+> 📖 **Screen designs:** for the original design of the screens (some features there are not built), see [**`SCREENS_EXPLANATION.md`**](./SCREENS_EXPLANATION.md).
 
 ---
 
@@ -170,7 +173,7 @@ npm run dev
 The prototype features an ultra-clean, monochromatic academic layout where navigation and capabilities strictly adapt to the selected role:
 
 1. 🎓 **Student Lead Workspace (`Abu Zafor - 232-35-331`, Team *BioShield AI*):**
-   - **AI Matchmaking:** Problem ingestion, zero-shot entity extraction, multi-criteria weight tuning sliders ($w_1, w_2, w_3, w_4$), ranked matches, and Explainable AI (XAI) modal ($S_{\text{final}} = S_{\text{tier}} \cdot \sum w_i S_i$).
+   - **AI Matchmaking:** Problem ingestion, rule-based entity extraction, multi-criteria weight tuning sliders ($w_1, w_2, w_3, w_4$), ranked matches, and Explainable AI (XAI) modal ($S_{\text{final}} = S_{\text{tier}} \cdot \sum w_i S_i$).
    - **Skill Gap Optimizer ($\Delta\mathcal{K}$):** Visual competency readiness bar, deficit detection ($\Delta\mathcal{K} = \mathcal{K}_{\text{project}} \setminus \bigcup \mathcal{K}_m$), and set-cover cross-department co-advisor suggestions.
    - **My Applications (FSM):** 4-stage lifecycle tracking (`DRAFT` $\rightarrow$ `SUBMITTED` $\rightarrow$ `UNDER_REVIEW` $\rightarrow$ `ACCEPTED` / `DECLINED`) and collaborative milestone notes.
    - **Book Office Hours:** Direct atomic reservation of faculty consultation slots with `.ics` calendar sync.
@@ -213,7 +216,7 @@ The frontend is built with React 19, TypeScript, and Vite. Both root and fronten
    - **Output Directory:** `frontend/dist` (auto-detected via `vercel.json`)
 4. **Environment Variables (Optional):**
    - `VITE_API_BASE_URL`: URL of your deployed backend (e.g., `https://uniexpert-backend.onrender.com/api`).
-   - *Note:* If omitted, the frontend automatically runs in self-contained demo mode with full mock data and local state persistence!
+   - *Note:* The frontend needs the backend. Without a reachable API, sign-in and data screens do not work.
 5. Click **"Deploy"**. Your application will be live globally in under 60 seconds with SSL and SPA routing.
 
 ---
@@ -222,49 +225,47 @@ The frontend is built with React 19, TypeScript, and Vite. Both root and fronten
 
 ```mermaid
 graph TD
-    Client["Client Web Application (Next.js / TypeScript)"]
-    Gateway["API Gateway & Auth Service (FastAPI / JWT)"]
-    
-    subgraph CoreServices["Backend Application Layer"]
-        ProjectSvc["Project & Collab Service (Lifecycle FSM)"]
-        AISvc["AI Matchmaking Engine (FastEmbed / NLP)"]
-        UserSvc["User & Verification Service (RBAC & Tiers)"]
+    Client["Web application (React / TypeScript / Vite)"]
+    API["FastAPI backend (REST, WebSocket, JWT)"]
+
+    subgraph Services["Backend services"]
+        Match["Matching: keyword taxonomy, TF-IDF, hybrid score"]
+        Life["Proposals, quota, endorsements"]
+        Audit["SHA-256 audit chain, PDF / CSV report"]
+        Live["Chat and meeting signalling"]
     end
-    
-    subgraph DataLayer["Persistence Layer"]
-        Postgres[("PostgreSQL 16 (Relational DB)")]
-        Qdrant[("Qdrant (HNSW Vector Store)")]
-        Redis[("Redis 7 (Cache & Rate Limiting)")]
-    end
-    
-    Client --> Gateway
-    Gateway --> ProjectSvc
-    Gateway --> AISvc
-    Gateway --> UserSvc
-    
-    ProjectSvc --> Postgres
-    ProjectSvc --> Redis
-    AISvc --> Qdrant
-    AISvc --> Postgres
-    UserSvc --> Postgres
+
+    DB[("SQLite by default, PostgreSQL with Docker")]
+
+    Client --> API
+    API --> Match
+    API --> Life
+    API --> Audit
+    API --> Live
+    Match --> DB
+    Life --> DB
+    Audit --> DB
+    Live --> DB
 ```
+
+Docker Compose also starts a Qdrant container for a planned vector search; the code does not use it yet.
 
 ---
 
 ## 📐 Mathematical Formulation
 
 ### 1. Hybrid Multi-Criteria Matchmaking
-$$\mathcal{S}(u, e) = w_1 \cdot \mathcal{D}(u, e) + w_2 \cdot \mathcal{K}(u, e) + w_3 \cdot \mathcal{R}(u, e) + w_4 \cdot \mathcal{V}(e) + w_5 \cdot \mathcal{A}(u, e)$$
-Where:
-- $\mathcal{D}(u, e) \in [0, 1]$: Primary \& secondary domain compatibility.
-- $\mathcal{K}(u, e) \in [0, 1]$: Technical skill taxonomy overlap (Jaccard / weighted).
-- $\mathcal{R}(u, e) \in [0, 1]$: Semantic cosine similarity between dense embeddings.
-- $\mathcal{V}(e) \in [0, 1]$: Multi-tier verified credential weight (Tiers 1--4).
-- $\mathcal{A}(u, e) \in [0, 1]$: Availability compatibility and calendar blackout status.
+$$S = 0.40\,S_{sem} + 0.25\,S_{skill} + 0.15\,S_{pub} + 0.10\,S_{load} + 0.10\,S_{tier}$$
+Each part is on a 0–100 scale:
+- $S_{sem}$: TF-IDF cosine similarity between the project text and the expert profile, rescaled.
+- $S_{skill}$: share of the required skills the expert has (weighted by the importance the student sets).
+- $S_{pub}$: logarithm of a citation estimate based on h-index.
+- $S_{load}$: share of free supervision slots.
+- $S_{tier}$: fixed value per credential tier.
 
-### 2. Team Skill Gap Optimization
-$$\Delta \mathcal{K} = \mathcal{K}_u \setminus \bigcup_{e \in \mathcal{M}} \mathcal{K}_e$$
-When assembling multi-member advisory panels, the engine minimizes $|\Delta \mathcal{K}|$ by recommending complementary recruits.
+### 2. Team Skill Gap
+$$\Delta K = K_{req} \setminus (K_{team} \cup K_{primary})$$
+Co-advisors are ranked mainly by how much of $\Delta K$ they cover.
 
 ---
 
