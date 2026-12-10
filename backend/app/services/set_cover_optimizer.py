@@ -15,6 +15,8 @@ class SetCoverCoAdvisorOptimizer:
         """
         req_set = set(s.strip().lower() for s in required_skills if s.strip())
         team_set = set(s.strip().lower() for s in team_skills if s.strip())
+        # Answer with the spelling the caller used (e.g. "CMSIS-NN", not "Cmsis-Nn")
+        label = {s.strip().lower(): s.strip() for s in required_skills if s.strip()}
 
         # Find primary advisor
         primary_skills = set()
@@ -66,8 +68,8 @@ class SetCoverCoAdvisorOptimizer:
                 "department": candidate.get("department", "Engineering"),
                 "is_industry": candidate.get("is_industry", False),
                 "synergy_score": synergy_score,
-                "gap_skills_covered": [s.title() for s in gap_covered],
-                "all_matching_skills": [s.title() for s in total_req_covered],
+                "gap_skills_covered": [label[s] for s in label if s in gap_covered],
+                "all_matching_skills": [label[s] for s in label if s in total_req_covered],
                 "slots_available": max(0, slots_total - slots_used),
                 "quota_status": candidate.get("quota_status", "available")
             })
@@ -76,8 +78,8 @@ class SetCoverCoAdvisorOptimizer:
         scored_candidates.sort(key=lambda x: x["synergy_score"], reverse=True)
 
         return {
-            "required_skills": [s.title() for s in req_set],
-            "covered_by_team_and_primary": [s.title() for s in initially_covered.intersection(req_set)],
-            "unaddressed_gap_delta_k": [s.title() for s in delta_k],
+            "required_skills": list(label.values()),
+            "covered_by_team_and_primary": [label[s] for s in label if s in initially_covered],
+            "unaddressed_gap_delta_k": [label[s] for s in label if s in delta_k],
             "recommended_co_advisors": scored_candidates
         }

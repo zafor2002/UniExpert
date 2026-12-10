@@ -5,6 +5,12 @@ from fastapi.testclient import TestClient
 from app.main import app
 
 client = TestClient(app)
+_login = client.post("/api/auth/login", json={"email": "abu.zafor@diu.edu.bd", "password": "password123"})
+if _login.status_code != 200:  # empty database: seed it by starting the app once
+    with TestClient(app):
+        pass
+    _login = client.post("/api/auth/login", json={"email": "abu.zafor@diu.edu.bd", "password": "password123"})
+client.headers["Authorization"] = f"Bearer {_login.json()['access_token']}"
 
 def test_ai_pipeline():
     # 1. Root check

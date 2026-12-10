@@ -1,13 +1,26 @@
 import asyncio
 import websockets
 import json
+import requests
+
+
+def token_for(email: str) -> str:
+    res = requests.post("http://localhost:5173/api/auth/login", json={"email": email, "password": "password123"})
+    res.raise_for_status()
+    return res.json()["access_token"]
 
 async def test_full_meeting_flow():
     print("Testing Comprehensive Multi-Tab Meeting Room on ws://localhost:5173/api/meeting/ws/room-edgeshield ...")
     
+    requests.post(
+        "http://localhost:5173/api/meeting/rooms/room-edgeshield/agenda",
+        json=[{"id": "ag-2", "title": "Review benchmark", "completed": False}],
+        headers={"Authorization": "Bearer " + token_for("abu.zafor@diu.edu.bd")},
+    ).raise_for_status()
+
     # Connect Tab 1 (Abu Zafor)
     async with websockets.connect(
-        "ws://localhost:5173/api/meeting/ws/room-edgeshield?peer_id=stu-1-tab1&name=Abu%20Zafor&role=Team%20Lead"
+        "ws://localhost:5173/api/meeting/ws/room-edgeshield?peer_id=stu-1-tab1&name=Abu%20Zafor&role=Team%20Lead&token=" + token_for("abu.zafor@diu.edu.bd")
     ) as m1:
         # Tab 1 initial room state
         s1 = json.loads(await asyncio.wait_for(m1.recv(), timeout=2.0))
@@ -17,7 +30,7 @@ async def test_full_meeting_flow():
 
         # Connect Tab 2 (Md. Shohel Arman)
         async with websockets.connect(
-            "ws://localhost:5173/api/meeting/ws/room-edgeshield?peer_id=exp-1-tab2&name=Md.%20Shohel%20Arman&role=Supervisor"
+            "ws://localhost:5173/api/meeting/ws/room-edgeshield?peer_id=exp-1-tab2&name=Md.%20Shohel%20Arman&role=Supervisor&token=" + token_for("shohel.arman@diu.edu.bd")
         ) as m2:
             s2 = json.loads(await asyncio.wait_for(m2.recv(), timeout=2.0))
             assert s2["type"] == "room_state"

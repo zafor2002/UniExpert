@@ -11,6 +11,10 @@ class ConnectionManager:
         # Meeting rooms: room_id -> dict of peer_id -> {"ws": WebSocket, "user": dict}
         self.meeting_rooms: Dict[str, Dict[str, Dict[str, Any]]] = {}
 
+    def connection_count(self) -> int:
+        return (sum(len(c) for c in self.active_connections.values())
+                + sum(len(r) for r in self.meeting_rooms.values()))
+
     # ─── Chat WebSocket Methods ──────────────────────────────────────────
     async def connect(self, channel_id: str, websocket: WebSocket):
         await websocket.accept()

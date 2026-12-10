@@ -3,8 +3,9 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 import json
 
+from app.core.deps import get_current_user
 from app.db.session import get_db
-from app.models.models import User, FacultyProfile
+from app.models.models import User, FacultyProfile, Evaluation
 from app.schemas.schemas import (
     MatchRequest, ExpertMatchResult,
     EntityExtractRequest, EntityExtractResponse,
@@ -15,7 +16,8 @@ from app.services.ai_matcher import AIMatchingService
 from app.services.set_cover_optimizer import SetCoverCoAdvisorOptimizer
 from app.db.seed_data import ensure_seeded
 
-router = APIRouter(prefix="/matching", tags=["AI Advisor Discovery & Matching"])
+router = APIRouter(prefix="/matching", tags=["AI Advisor Discovery & Matching"],
+                   dependencies=[Depends(get_current_user)])
 
 def get_or_index_faculty(db: Session) -> List[dict]:
     """Retrieves all faculty and industry mentors from the DB, formatted for the AI matcher."""
@@ -26,8 +28,14 @@ def get_or_index_faculty(db: Session) -> List[dict]:
         ensure_seeded(db)
         records = db.query(FacultyProfile, User).join(User, FacultyProfile.user_id == User.id).all()
 
+    ratings = {}
+    for advisor_id, rating in db.query(Evaluation.advisor_id, Evaluation.rating).all():
+        ratings.setdefault(advisor_id, []).append(rating)
+
     faculty_data = []
     for fac, usr in records:
+        if usr.is_active is False or usr.role not in ("faculty", "mentor"):
+            continue
         # Parse comma-separated skills and research areas
         skills_list = [s.strip() for s in fac.skills.split(",") if s.strip()] if fac.skills else []
         areas_list = [a.strip() for a in fac.research_areas.split(",") if a.strip()] if fac.research_areas else []
@@ -40,6 +48,11 @@ def get_or_index_faculty(db: Session) -> List[dict]:
         faculty_data.append({
             "id": usr.id,
             "name": usr.name,
+            "email": usr.email,
+            "office_room": fac.office_room,
+            "tier_verified": bool(fac.tier_verified),
+            "rating": round(sum(ratings[usr.id]) / len(ratings[usr.id]), 1) if usr.id in ratings else None,
+            "rating_count": len(ratings.get(usr.id, [])),
             "title": fac.title,
             "department": usr.department,
             "tier": fac.tier,
@@ -95,7 +108,9 @@ def discover_advisors(req: MatchRequest, db: Session = Depends(get_db)):
     # 1. NLP Entity Extraction
     combined_text = f"{req.title or ''} {req.problem_statement}".strip()
     extracted = NLPEntityExtractor.extract_entities(title=req.title or "", text=req.problem_statement)
-    prereq_skills = set(s.lower() for s in extracted["prerequisite_skills"])
+    reviewed = [s.strip() for s in (req.required_skills or []) if s.strip()]
+    prereq_skills = set(s.lower() for s in (reviewed or extracted["prerequisite_skills"]))
+    weights = {k.strip().lower(): max(0.0, v) for k, v in (req.skill_weights or {}).items()}
 
     # 2. Dense Semantic Vector Cosine Similarity
     matcher = AIMatchingService.get_matcher()
@@ -119,7 +134,8 @@ def discover_advisors(req: MatchRequest, db: Session = Depends(get_db)):
         fac_skills_set = set(s.lower() for s in fac["skills"])
         if prereq_skills:
             overlap = prereq_skills.intersection(fac_skills_set)
-            skill_ratio = len(overlap) / len(prereq_skills)
+            total = sum(weights.get(s, 1.0) for s in prereq_skills)
+            skill_ratio = sum(weights.get(s, 1.0) for s in overlap) / total if total else 0.0
             matched_skills_display = [s.title() for s in overlap]
         else:
             skill_ratio = 0.5
