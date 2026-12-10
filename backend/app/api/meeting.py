@@ -1,4 +1,5 @@
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect, HTTPException, Query
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect, HTTPException, Query, Depends
+from app.core.deps import get_current_user, user_from_token
 from typing import List, Dict, Any, Optional
 from datetime import datetime
 import json
@@ -8,83 +9,26 @@ from app.websockets.manager import ws_manager
 
 router = APIRouter(prefix="/meeting", tags=["Real-Time Video & Meeting Rooms"])
 
-# In-memory registry of active meeting rooms
-MEETING_ROOMS: Dict[str, Dict[str, Any]] = {
-    "room-edgeshield": {
-        "room_id": "room-edgeshield",
-        "title": "EdgeShield Capstone Weekly Advisory Sync",
-        "topic": "TinyML CMSIS-NN Optimization & BLE 5.0 Packet Structure",
-        "advisor_name": "Md. Shohel Arman",
-        "advisor_id": "exp-1",
-        "created_at": datetime.utcnow().isoformat(),
-        "is_active": True,
-        "agenda": [
-            {"id": "ag-1", "text": "Review TinyML CMSIS-NN 8-bit quantization benchmark", "completed": True},
-            {"id": "ag-2", "text": "Verify BLE 5.0 AES-GCM transport payload format", "completed": False},
-            {"id": "ag-3", "text": "Lock Milestone 2 deliverable submission date", "completed": False}
-        ],
-        "chat_messages": [
-            {
-                "id": "mc-init-1",
-                "sender_id": "exp-1",
-                "sender_name": "Md. Shohel Arman",
-                "sender_role": "Supervisor",
-                "content": "Welcome to the consultation! Please verify your latest TinyML quantization benchmarks before we begin.",
-                "timestamp": "2026-11-23T14:30:00Z"
-            },
-            {
-                "id": "mc-init-2",
-                "sender_id": "stu-1",
-                "sender_name": "Abu Zafor",
-                "sender_role": "Team Lead",
-                "content": "All benchmarks and BLE GATT packet profiles are ready for review.",
-                "timestamp": "2026-11-23T14:35:00Z"
-            }
-        ]
-    },
-    "room-consultation-fr": {
-        "room_id": "room-consultation-fr",
-        "title": "Md. Shohel Arman Office Hour Consultation",
-        "topic": "Biomedical Sensor Interfacing & Thesis Review",
-        "advisor_name": "Md. Shohel Arman",
-        "advisor_id": "exp-1",
-        "created_at": datetime.utcnow().isoformat(),
-        "is_active": True,
-        "agenda": [
-            {"id": "ag-1", "text": "Hardware prototype validation & power budget check", "completed": False}
-        ],
-        "chat_messages": [
-            {
-                "id": "mc-init-3",
-                "sender_id": "exp-1",
-                "sender_name": "Md. Shohel Arman",
-                "sender_role": "Supervisor",
-                "content": "Office hour session is open. Please raise your hand if you have specific architectural questions.",
-                "timestamp": "2026-11-23T14:00:00Z"
-            }
-        ]
-    }
-}
+# Meeting rooms live in memory only; their chat is gone after a server restart
+MEETING_ROOMS: Dict[str, Dict[str, Any]] = {}
 
-@router.get("/rooms/{room_id}")
-def get_room_details(room_id: str):
-    """Retrieves metadata and live participants for a given meeting room."""
-    room = MEETING_ROOMS.get(room_id)
-    if not room:
-        # Create an ad-hoc room if it does not exist
-        room = {
+
+def _room(room_id: str) -> Dict[str, Any]:
+    if room_id not in MEETING_ROOMS:
+        MEETING_ROOMS[room_id] = {
             "room_id": room_id,
             "title": f"Meeting Room: {room_id.replace('-', ' ').title()}",
-            "topic": "Live Capstone Project Consultation",
-            "advisor_name": "Md. Shohel Arman",
-            "advisor_id": "exp-1",
             "created_at": datetime.utcnow().isoformat(),
             "is_active": True,
-            "agenda": [
-                {"id": "ag-1", "text": "Review project progress and deliverables", "completed": False}
-            ]
+            "agenda": [],
+            "chat_messages": [],
         }
-        MEETING_ROOMS[room_id] = room
+    return MEETING_ROOMS[room_id]
+
+@router.get("/rooms/{room_id}", dependencies=[Depends(get_current_user)])
+def get_room_details(room_id: str):
+    """Retrieves metadata and live participants for a given meeting room."""
+    room = _room(room_id)
 
     participants = ws_manager.get_meeting_participants(room_id)
     return {
@@ -93,7 +37,7 @@ def get_room_details(room_id: str):
         "participant_count": len(participants)
     }
 
-@router.get("/rooms/{room_id}/messages", response_model=List[Dict[str, Any]])
+@router.get("/rooms/{room_id}/messages", response_model=List[Dict[str, Any]], dependencies=[Depends(get_current_user)])
 def get_meeting_messages(room_id: str):
     """Retrieves chronological in-meeting text chat history for a session."""
     room = MEETING_ROOMS.get(room_id)
@@ -101,7 +45,7 @@ def get_meeting_messages(room_id: str):
         return []
     return room.get("chat_messages", [])
 
-@router.get("/active", response_model=List[Dict[str, Any]])
+@router.get("/active", response_model=List[Dict[str, Any]], dependencies=[Depends(get_current_user)])
 def list_active_rooms():
     """Returns all available meeting rooms with live participant counts."""
     res = []
@@ -114,12 +58,11 @@ def list_active_rooms():
         })
     return res
 
-@router.post("/rooms/{room_id}/agenda")
+@router.post("/rooms/{room_id}/agenda", dependencies=[Depends(get_current_user)])
 async def update_room_agenda(room_id: str, agenda_items: List[Dict[str, Any]]):
     """Updates the collaborative live meeting agenda and broadcasts to attendees."""
-    if room_id in MEETING_ROOMS:
-        MEETING_ROOMS[room_id]["agenda"] = agenda_items
-    
+    _room(room_id)["agenda"] = agenda_items
+
     await ws_manager.broadcast_to_meeting(room_id, {
         "type": "agenda_updated",
         "agenda": agenda_items
@@ -132,7 +75,8 @@ async def meeting_websocket_endpoint(
     room_id: str,
     peer_id: Optional[str] = Query(None),
     name: Optional[str] = Query(None),
-    role: Optional[str] = Query(None)
+    role: Optional[str] = Query(None),
+    token: Optional[str] = Query(None)
 ):
     """
     Real-Time WebSocket signaling & presence endpoint for Video Consultation & Meeting:
@@ -141,9 +85,13 @@ async def meeting_websocket_endpoint(
     - In-meeting messaging and hand raising
     - Collaborative agenda checkoffs
     """
+    account = user_from_token(token)
+    if not account:
+        await websocket.close(code=4401)
+        return
     assigned_peer_id = peer_id or f"peer-{uuid.uuid4().hex[:8]}"
     user_info = {
-        "name": name or "Participant",
+        "name": account.name,
         "role": role or "Student",
         "audio_muted": False,
         "video_off": False,
@@ -152,25 +100,9 @@ async def meeting_websocket_endpoint(
         "joined_at": datetime.utcnow().isoformat()
     }
 
-    # Look up or create room
-    if room_id not in MEETING_ROOMS:
-        MEETING_ROOMS[room_id] = {
-            "room_id": room_id,
-            "title": f"Meeting Room: {room_id.replace('-', ' ').title()}",
-            "topic": "Live Capstone Project Consultation",
-            "advisor_name": "Md. Shohel Arman",
-            "advisor_id": "exp-1",
-            "created_at": datetime.utcnow().isoformat(),
-            "is_active": True,
-            "agenda": [
-                {"id": "ag-1", "text": "Review project progress and deliverables", "completed": False},
-                {"id": "ag-2", "text": "Verify BLE 5.0 AES-GCM transport payload format", "completed": False},
-                {"id": "ag-3", "text": "Lock Milestone 2 deliverable submission date", "completed": False}
-            ]
-        }
-
-    agenda_items = MEETING_ROOMS[room_id].get("agenda", [])
-    chat_history = MEETING_ROOMS[room_id].get("chat_messages", [])
+    room = _room(room_id)
+    agenda_items = room["agenda"]
+    chat_history = room["chat_messages"]
 
     # Register in meeting manager and announce arrival with current roster & chat history
     await ws_manager.join_meeting(

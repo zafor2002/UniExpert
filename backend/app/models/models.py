@@ -18,6 +18,7 @@ class User(Base):
     department = Column(String, default="Software Engineering")
     is_verified = Column(Boolean, default=False)
     totp_secret = Column(String, nullable=True)
+    is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     # Relationships
@@ -58,6 +59,7 @@ class FacultyProfile(Base):
     skills = Column(Text, default="")
     research_areas = Column(Text, default="")
     publications_data = Column(Text, default="[]")
+    tier_verified = Column(Boolean, default=False)
 
     user = relationship("User", back_populates="faculty_profile")
 
@@ -73,6 +75,9 @@ class Proposal(Base):
     student_id = Column(String, ForeignKey("users.id"))
     primary_advisor_id = Column(String, ForeignKey("users.id"))
     co_advisor_id = Column(String, nullable=True)
+    team_members = Column(Text, default="")  # comma separated names
+    advisor_note = Column(Text, default="")
+    match_score = Column(Integer, nullable=True)
     sla_deadline = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
@@ -102,6 +107,7 @@ class ConsultationSlot(Base):
     end_time = Column(String, nullable=False)
     is_booked = Column(Boolean, default=False)
     booked_by_id = Column(String, nullable=True)
+    agenda = Column(Text, default="")
 
 
 class ChatMessage(Base):
@@ -141,3 +147,69 @@ class ContributionEndorsement(Base):
     merkle_block_index = Column(Integer, nullable=True)
     block_hash = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id = Column(String, primary_key=True, default=gen_uuid)
+    user_id = Column(String, index=True, nullable=False)
+    title = Column(String, nullable=False)
+    message = Column(Text, default="")
+    link = Column(String, default="")
+    kind = Column(String, default="info")  # info, success, warning
+    is_read = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class Dispute(Base):
+    __tablename__ = "disputes"
+
+    id = Column(String, primary_key=True, default=gen_uuid)
+    raised_by_id = Column(String, ForeignKey("users.id"), nullable=False)
+    proposal_id = Column(String, nullable=True)
+    subject = Column(String, nullable=False)
+    details = Column(Text, nullable=False)
+    status = Column(String, default="open")  # open, resolved
+    resolution = Column(Text, default="")
+    created_at = Column(DateTime, default=datetime.utcnow)
+    resolved_at = Column(DateTime, nullable=True)
+
+
+class TaxonomyTerm(Base):
+    __tablename__ = "taxonomy_terms"
+
+    id = Column(String, primary_key=True, default=gen_uuid)
+    name = Column(String, unique=True, nullable=False)
+    aliases = Column(Text, default="")  # comma separated
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class Evaluation(Base):
+    __tablename__ = "evaluations"
+
+    id = Column(String, primary_key=True, default=gen_uuid)
+    proposal_id = Column(String, ForeignKey("proposals.id"), nullable=False)
+    student_id = Column(String, nullable=False)
+    advisor_id = Column(String, nullable=False)
+    rating = Column(Integer, nullable=False)  # 1-5
+    comment = Column(Text, default="")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class WorkspaceLink(Base):
+    __tablename__ = "workspace_links"
+
+    id = Column(String, primary_key=True, default=gen_uuid)
+    proposal_id = Column(String, ForeignKey("proposals.id"), nullable=False)
+    title = Column(String, nullable=False)
+    url = Column(String, nullable=False)
+    added_by = Column(String, default="")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class Setting(Base):
+    __tablename__ = "settings"
+
+    key = Column(String, primary_key=True)
+    value = Column(Text, default="")

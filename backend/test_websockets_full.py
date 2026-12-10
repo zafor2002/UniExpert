@@ -12,6 +12,15 @@ import sys
 BASE_HTTP = "http://127.0.0.1:8000/api"
 BASE_WS = "ws://127.0.0.1:8000/api"
 
+def token_for(email: str) -> str:
+    res = requests.post("http://127.0.0.1:8000/api/auth/login", json={"email": email, "password": "password123"})
+    res.raise_for_status()
+    return res.json()["access_token"]
+
+STUDENT = token_for("abu.zafor@diu.edu.bd")
+FACULTY = token_for("shohel.arman@diu.edu.bd")
+HEADERS = {"Authorization": f"Bearer {STUDENT}"}
+
 async def test_full_websockets():
     print("=" * 70)
     print("STARTING FULL WEBSOCKET REAL-TIME TEST: CHAT & MEETING")
@@ -19,15 +28,19 @@ async def test_full_websockets():
 
     # 1. REST Health check for Meeting Rooms
     print("\n[STEP 1] Testing Meeting REST Endpoints...")
-    resp = requests.get(f"{BASE_HTTP}/meeting/active")
+    agenda = [{"id": "ag-2", "title": "Review benchmark", "completed": False}]
+    for room in ("room-edgeshield", "room-second"):
+        saved_agenda = requests.post(f"{BASE_HTTP}/meeting/rooms/{room}/agenda", json=agenda, headers=HEADERS)
+        assert saved_agenda.status_code == 200, saved_agenda.text
+    resp = requests.get(f"{BASE_HTTP}/meeting/active", headers=HEADERS)
     assert resp.status_code == 200, f"Failed meeting active: {resp.text}"
     rooms = resp.json()
     print(f"[SUCCESS] Active rooms retrieved: {len(rooms)} room(s) listed.")
-    assert len(rooms) >= 2, "Expected at least 2 default meeting rooms"
+    assert len(rooms) >= 2, "Both rooms should be listed"
 
     # 2. Team Chat WebSocket Test
     print("\n[STEP 2] Testing Bidirectional Team Chat WebSocket on /api/chat/ws/ch-general ...")
-    chat_url = f"{BASE_WS}/chat/ws/ch-general"
+    chat_url = f"{BASE_WS}/chat/ws/ch-general?token={STUDENT}"
 
     async with websockets.connect(chat_url) as ws_alice:
         async with websockets.connect(chat_url) as ws_bob:
@@ -63,7 +76,7 @@ async def test_full_websockets():
             print(" [PASS] Real-time message broadcast verified!")
 
     # Verify message in SQLite database via REST endpoint
-    history_resp = requests.get(f"{BASE_HTTP}/chat/messages/ch-general")
+    history_resp = requests.get(f"{BASE_HTTP}/chat/messages/ch-general", headers=HEADERS)
     assert history_resp.status_code == 200
     history = history_resp.json()
     saved = any(m["content"] == unique_text for m in history)
@@ -73,8 +86,8 @@ async def test_full_websockets():
     # 3. Live Meeting & Consultation WebSocket Test
     print("\n[STEP 3] Testing Live Meeting & Video Consultation WebSocket on /api/meeting/ws/room-edgeshield ...")
     room_id = "room-edgeshield"
-    ws_student_url = f"{BASE_WS}/meeting/ws/{room_id}?peer_id=peer-az&name=Abu+Zafor&role=Team+Lead"
-    ws_faculty_url = f"{BASE_WS}/meeting/ws/{room_id}?peer_id=peer-fr&name=Md.+Shohel+Arman&role=Supervisor"
+    ws_student_url = f"{BASE_WS}/meeting/ws/{room_id}?peer_id=peer-az&name=Abu+Zafor&role=Team+Lead&token={STUDENT}"
+    ws_faculty_url = f"{BASE_WS}/meeting/ws/{room_id}?peer_id=peer-fr&name=Md.+Shohel+Arman&role=Supervisor&token={FACULTY}"
 
     async with websockets.connect(ws_student_url) as ws_student:
         # Student receives initial room state

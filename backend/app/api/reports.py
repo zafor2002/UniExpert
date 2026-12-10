@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.orm import Session
+from app.core.deps import require, OVERSIGHT
 from app.db.session import get_db
 from app.services.pdf_dossier import BAETEDossierService
 
-router = APIRouter(prefix="/reports", tags=["Accreditation & Institutional Governance"])
+router = APIRouter(prefix="/reports", tags=["Accreditation & Institutional Governance"],
+                   dependencies=[Depends(require(*OVERSIGHT))])
 
 @router.get("/accreditation/summary")
 def get_accreditation_summary(

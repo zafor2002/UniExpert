@@ -1,16 +1,15 @@
 from typing import Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
+from app.core.deps import get_current_user
 from app.db.session import get_db
 from app.models.models import User, StudentProfile, FacultyProfile
-from app.schemas.schemas import UserRegister, UserLogin, Token, MfaVerify, SessionUserResponse
+from app.schemas.schemas import UserRegister, UserLogin, Token, SessionUserResponse
 from app.core.security import (
     verify_password,
     get_password_hash,
     create_access_token,
-    decode_access_token,
     generate_totp_secret,
-    verify_totp,
 )
 from app.core.config import settings
 
@@ -82,7 +81,7 @@ def login(user_in: UserLogin, db: Session = Depends(get_db)):
 
     user = db.query(User).filter(User.email == email).first()
     
-    if not user or not verify_password(password, user.hashed_password):
+    if not user or user.is_active is False or not verify_password(password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid institutional email or password."
@@ -98,33 +97,6 @@ def login(user_in: UserLogin, db: Session = Depends(get_db)):
         email=user.email,
         department=user.department,
     )
-
-def get_current_user(
-    authorization: Optional[str] = Header(default=None, alias="Authorization"),
-    db: Session = Depends(get_db),
-) -> User:
-    if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing or invalid authentication token.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    token = authorization.split(" ", 1)[1].strip()
-    payload = decode_access_token(token)
-    if not payload or not payload.get("sub"):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Session expired or invalid token.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    user = db.query(User).filter(User.id == str(payload["sub"])).first()
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User session no longer exists.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    return user
 
 @router.get("/me", response_model=SessionUserResponse)
 def get_me(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -173,15 +145,3 @@ def get_me(current_user: User = Depends(get_current_user), db: Session = Depends
 @router.post("/logout")
 def logout():
     return {"success": True, "message": "Session terminated."}
-
-@router.post("/verify-mfa")
-def verify_mfa(mfa_in: MfaVerify, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.id == mfa_in.user_id).first()
-    if not user or not user.totp_secret:
-        raise HTTPException(status_code=404, detail="User not found or MFA not configured.")
-    
-    if not verify_totp(user.totp_secret, mfa_in.totp_code):
-        raise HTTPException(status_code=400, detail="Invalid 6-digit TOTP code.")
-    
-    token = create_access_token(user.id, user.role)
-    return {"success": True, "token": token}

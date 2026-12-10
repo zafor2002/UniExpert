@@ -9,6 +9,19 @@ import json
 
 BASE_URL = "http://127.0.0.1:8000/api"
 
+def token_for(email: str) -> str:
+    res = requests.post("http://127.0.0.1:8000/api/auth/login", json={"email": email, "password": "password123"})
+    res.raise_for_status()
+    return res.json()["access_token"]
+
+
+STUDENT = token_for("abu.zafor@diu.edu.bd")
+FACULTY = token_for("shohel.arman@diu.edu.bd")
+
+def auth(token):
+    return {"Authorization": f"Bearer {token}"}
+
+
 def run_e2e_test():
     print("=" * 70)
     print("STARTING FULL END-TO-END MULTI-ROLE PROPOSAL LIFECYCLE TEST")
@@ -34,7 +47,7 @@ def run_e2e_test():
     }
     
     print("\n[STEP 2] Submitting Proposal via POST /api/proposals/ ...")
-    resp = requests.post(f"{BASE_URL}/proposals/?student_id=stu-1", json=payload)
+    resp = requests.post(f"{BASE_URL}/proposals/", json=payload, headers=auth(STUDENT))
     if resp.status_code != 200:
         print(f"[FAIL] Proposal submission failed with HTTP {resp.status_code}: {resp.text}")
         return False
@@ -53,25 +66,25 @@ def run_e2e_test():
 
     # 3. Transition to 'under_review' as Faculty Advisor opens the proposal
     print("\n[STEP 3] Transitioning to 'under_review' via PUT /api/proposals/{id}/status ...")
-    resp = requests.put(f"{BASE_URL}/proposals/{proposal_id}/status?new_status=under_review")
+    resp = requests.put(f"{BASE_URL}/proposals/{proposal_id}/status?new_status=under_review", headers=auth(FACULTY))
     assert resp.status_code == 200, f"Failed under_review transition: {resp.text}"
     print(f"[SUCCESS] Status updated to 'under_review'.")
 
     # 4. Faculty requests Scope Negotiation
     print("\n[STEP 4] Faculty requesting Scope Negotiation via PUT /api/proposals/{id}/status ...")
-    resp = requests.put(f"{BASE_URL}/proposals/{proposal_id}/status?new_status=negotiation")
+    resp = requests.put(f"{BASE_URL}/proposals/{proposal_id}/status?new_status=negotiation", headers=auth(FACULTY))
     assert resp.status_code == 200, f"Failed negotiation transition: {resp.text}"
     print(f"[SUCCESS] Status updated to 'negotiation'.")
 
     # 5. Student submits revised proposal
     print("\n[STEP 5] Student resubmitting revised roadmap via PUT /api/proposals/{id}/status ...")
-    resp = requests.put(f"{BASE_URL}/proposals/{proposal_id}/status?new_status=submitted")
+    resp = requests.put(f"{BASE_URL}/proposals/{proposal_id}/status?new_status=submitted", headers=auth(STUDENT))
     assert resp.status_code == 200, f"Failed revision submission: {resp.text}"
     print(f"[SUCCESS] Revised roadmap resubmitted. Status reset to 'submitted'.")
 
     # 6. Faculty Formally Accepts Proposal -> Supervisory Quota Decrements!
     print("\n[STEP 6] Faculty Formally Accepts Proposal via PUT /api/proposals/{id}/status?new_status=accepted ...")
-    resp = requests.put(f"{BASE_URL}/proposals/{proposal_id}/status?new_status=accepted")
+    resp = requests.put(f"{BASE_URL}/proposals/{proposal_id}/status?new_status=accepted", headers=auth(FACULTY))
     assert resp.status_code == 200, f"Failed acceptance: {resp.text}"
     accept_data = resp.json()
     print(f"[SUCCESS] Proposal accepted! Message: {accept_data['message']}")
@@ -93,7 +106,7 @@ def run_e2e_test():
 
     # 7. Auditor SHA-256 Cryptographic Chain Verification
     print("\n[STEP 7] Verifying entire Cryptographic Merkle Ledger via GET /api/audit/verify ...")
-    resp = requests.get(f"{BASE_URL}/audit/verify")
+    resp = requests.get(f"{BASE_URL}/audit/verify", headers=auth(token_for("qa@diu.edu.bd")))
     assert resp.status_code == 200, f"Failed audit verification: {resp.text}"
     audit_data = resp.json()
     print(f"[AUDIT VERIFICATION RESULT]: {json.dumps(audit_data, indent=2)}")

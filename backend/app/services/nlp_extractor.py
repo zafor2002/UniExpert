@@ -77,6 +77,19 @@ SKILL_PATTERNS = {
     "Terraform": r"\b(terraform|infrastructure as code|iac)\b"
 }
 
+# Skills added by the administrator at run time (name -> pattern)
+CUSTOM_PATTERNS: Dict[str, str] = {}
+
+
+def load_custom_terms(terms):
+    """terms: iterable of (name, comma separated aliases)."""
+    CUSTOM_PATTERNS.clear()
+    for name, aliases in terms:
+        words = [name] + [a.strip() for a in (aliases or "").split(",")]
+        # (?<!\w) instead of \b so that terms such as "C#" still match
+        CUSTOM_PATTERNS[name] = r"(?<!\w)(" + "|".join(re.escape(w) for w in words if w) + r")(?!\w)"
+
+
 class NLPEntityExtractor:
     @staticmethod
     def extract_entities(title: str, text: str) -> Dict[str, Any]:
@@ -99,7 +112,7 @@ class NLPEntityExtractor:
             
         # Extract Prerequisite Technical Skills
         extracted_skills = []
-        for skill_name, pattern in SKILL_PATTERNS.items():
+        for skill_name, pattern in {**SKILL_PATTERNS, **CUSTOM_PATTERNS}.items():
             if re.search(pattern, combined_text, re.IGNORECASE):
                 extracted_skills.append(skill_name)
                 

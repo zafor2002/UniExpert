@@ -78,7 +78,7 @@ def seed_faculty_and_students(db: Session):
         db.add(stu_prof)
         db.commit()
 
-# Staff accounts behind the login page's demo buttons. The password is public:
+# Seeded staff accounts (listed in DEMO_ACCOUNTS.txt). The password is public:
 # change or delete these accounts before real users are on the system.
 DEMO_STAFF = [
     ("coord@diu.edu.bd", "Prof. Dr. Syed Akhter Hossain", "coordinator"),

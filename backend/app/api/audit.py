@@ -1,11 +1,13 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from typing import List, Dict, Any
+from app.core.deps import require, OVERSIGHT
 from app.db.session import get_db
 from app.models.models import AuditBlock
 from app.services.merkle_tree import MerkleAuditService
 
-router = APIRouter(prefix="/audit", tags=["Cryptographic Audit Ledger"])
+router = APIRouter(prefix="/audit", tags=["Cryptographic Audit Ledger"],
+                   dependencies=[Depends(require(*OVERSIGHT))])
 
 @router.get("/blocks")
 def get_audit_trail(db: Session = Depends(get_db)):
