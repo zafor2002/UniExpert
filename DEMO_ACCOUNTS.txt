@@ -1,0 +1,61 @@
+UniExpert - test accounts and sample project descriptions
+==========================================================
+
+For local testing and the project demonstration only. These accounts are
+created automatically when the backend starts with an empty database.
+Change or delete them before real users are on the system.
+
+Password for every account below:  password123
+
+Role                    Email
+----------------------  ---------------------------
+Student                 abu.zafor@diu.edu.bd
+Faculty advisor         shohel.arman@diu.edu.bd
+Industry mentor         sakib@techbridge.io
+Capstone coordinator    coord@diu.edu.bd
+System administrator    admin@diu.edu.bd
+Institutional auditor   qa@diu.edu.bd
+
+
+Sample project descriptions
+---------------------------
+Copy a title and a problem statement into Student > New Proposal.
+
+
+1) Healthcare + embedded AI
+
+Title:
+EdgeShield: BLE-Based ECG Monitoring with TinyML Anomaly Detection
+
+Problem statement:
+Heart patients in rural areas cannot be monitored continuously because
+hospital ECG machines are expensive and need a specialist. We want to build
+a low-power wearable that runs a quantized CNN with TinyML on an ARM
+Cortex-M4 to detect arrhythmia on the device, and sends alerts to a doctor
+over BLE 5.0 and MQTT with AES-GCM encryption.
+
+
+2) Cloud + DevOps
+
+Title:
+Auto-Scaling Deployment Platform for University Web Services
+
+Problem statement:
+Our university portals become very slow or stop during admission and result
+publication because all services run on a single server and are deployed by
+hand. We want to containerise the services with Docker, run them on
+Kubernetes on AWS, add a CI/CD pipeline for safe releases, and use
+monitoring with Prometheus to scale automatically under heavy load.
+
+
+3) Natural language processing
+
+Title:
+Bangla Complaint Classifier for Student Support Desk
+
+Problem statement:
+Students write complaints in Bangla and Banglish, and staff read every
+message by hand to decide which office should handle it, which causes long
+delays. We want to build an NLP system using Python, Transformers and
+PyTorch that classifies each complaint by topic and urgency and forwards it
+to the correct department through a web dashboard.
