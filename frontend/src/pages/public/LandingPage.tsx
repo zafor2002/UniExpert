@@ -121,9 +121,9 @@ export default function LandingPage() {
   const dashboardPath = roleDashboards[currentRole] || '/student/dashboard';
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#EBF2FF] via-[#F4F7FF] to-[#ECFDF5]/60 text-[#0F172A] font-sans">
+    <div className="min-h-screen bg-gradient-to-b from-[#DBEAFE] via-[#E8EEFF] to-[#D1FAE5]/85 text-[#0F172A] font-sans">
       {/* Navbar */}
-      <header className="fixed top-0 inset-x-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#CBD5E1]/80">
+      <header className="fixed top-0 inset-x-0 z-50 bg-[#EFF6FF]/90 backdrop-blur-md border-b border-[#BFDBFE]/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <button
             type="button"
@@ -208,7 +208,7 @@ export default function LandingPage() {
       </section>
 
       {/* How it Works */}
-      <section className="py-16 sm:py-20 bg-white/95 border-b border-[#E2E8F0]">
+      <section className="py-16 sm:py-20 bg-[#E0E7FF]/45 border-b border-[#BFDBFE]/70">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="inline-block text-xs font-medium text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] px-3 py-1 rounded-full mb-3">
@@ -224,7 +224,7 @@ export default function LandingPage() {
 
           <div className="grid md:grid-cols-3 gap-5 items-stretch">
             {steps.map((step) => (
-              <div key={step.num} className="bg-[#F8FAFC] rounded-2xl p-6 border border-[#E2E8F0] flex flex-col justify-between h-full">
+              <div key={step.num} className="bg-white/95 rounded-2xl p-6 border border-[#BFDBFE] shadow-card flex flex-col justify-between h-full">
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <span className="font-mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-white text-[#1D4ED8] border border-[#BFDBFE]">
@@ -247,7 +247,7 @@ export default function LandingPage() {
       </section>
 
       {/* Features Grid */}
-      <section className="py-16 sm:py-20 bg-gradient-to-b from-[#EEF2FF]/80 to-[#E0E7FF]/45 border-b border-[#C7D2FE]/60">
+      <section className="py-16 sm:py-20 bg-[#DBEAFE]/45 border-b border-[#BFDBFE]/70">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="inline-block text-xs font-medium text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] px-3 py-1 rounded-full mb-3">
@@ -263,7 +263,7 @@ export default function LandingPage() {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
             {features.map((f) => (
-              <div key={f.title} className="bg-white p-6 rounded-2xl border border-[#E2E8F0] shadow-card transition-all hover:shadow-card-hover flex flex-col h-full">
+              <div key={f.title} className="bg-white/95 p-6 rounded-2xl border border-[#BFDBFE] shadow-card transition-all hover:shadow-card-hover flex flex-col h-full">
                 <div className="flex items-center justify-between mb-4">
                   <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${f.iconBg}`}>
                     {f.icon}
@@ -281,7 +281,7 @@ export default function LandingPage() {
       </section>
 
       {/* Role-Based Collaboration */}
-      <section className="py-16 sm:py-20 bg-white border-y border-[#E2E8F0]">
+      <section className="py-16 sm:py-20 bg-[#E0E7FF]/55 border-b border-[#BFDBFE]/70">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="inline-block text-xs font-medium text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] px-3 py-1 rounded-full mb-3">
@@ -297,7 +297,7 @@ export default function LandingPage() {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
             {roles.map((r) => (
-              <div key={r.title} className="bg-[#F8FAFC] p-5 rounded-2xl border border-[#E2E8F0] flex items-start gap-3.5 h-full">
+              <div key={r.title} className="bg-white/95 p-5 rounded-2xl border border-[#BFDBFE] shadow-card flex items-start gap-3.5 h-full">
                 <div className={`p-2.5 rounded-xl border ${r.bg} shrink-0`}>
                   {r.icon}
                 </div>
