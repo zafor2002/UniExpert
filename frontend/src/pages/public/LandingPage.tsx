@@ -121,9 +121,9 @@ export default function LandingPage() {
   const dashboardPath = roleDashboards[currentRole] || '/student/dashboard';
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans">
+    <div className="min-h-screen bg-gradient-to-b from-[#EBF2FF] via-[#F4F7FF] to-[#ECFDF5]/60 text-[#0F172A] font-sans">
       {/* Navbar */}
-      <header className="fixed top-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0]">
+      <header className="fixed top-0 inset-x-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#CBD5E1]/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <button
             type="button"
@@ -159,52 +159,56 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative pt-32 pb-16 sm:pt-36 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto text-center">
-        <div className="inline-flex items-center gap-2 bg-white border border-[#E2E8F0] shadow-card rounded-full px-4 py-1.5 text-xs font-medium text-[#475569] mb-7">
-          <span className="w-2 h-2 rounded-full bg-[#10B981]" />
-          <span>Fall 2026 Academic Term — Daffodil International University</span>
-        </div>
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#DBEAFE]/85 via-[#EFF6FF] to-[#E0E7FF]/85 border-b border-[#CBD5E1]/70">
+        <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#3B82F6]/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#6366F1]/15 blur-3xl" />
+        <div className="relative pt-32 pb-16 sm:pt-36 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto text-center">
+          <div className="inline-flex items-center gap-2 bg-white border border-[#E2E8F0] shadow-card rounded-full px-4 py-1.5 text-xs font-medium text-[#475569] mb-7">
+            <span className="w-2 h-2 rounded-full bg-[#10B981]" />
+            <span>Fall 2026 Academic Term — Daffodil International University</span>
+          </div>
 
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#0F172A] tracking-tight mb-5 leading-[1.12] max-w-4xl mx-auto">
-          Describe your problem.
-          <br />
-          <span className="text-[#2563EB]">Find your right advisor.</span>
-        </h1>
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#0F172A] tracking-tight mb-5 leading-[1.12] max-w-4xl mx-auto">
+            Describe your problem.
+            <br />
+            <span className="text-[#2563EB]">Find your right advisor.</span>
+          </h1>
 
-        <p className="text-base sm:text-lg text-[#475569] max-w-2xl mx-auto mb-9 leading-relaxed">
-          UniExpert replaces static directories with a problem-first semantic matchmaking platform.
-          Extract research skills, balance supervision loads, and collaborate transparently.
-        </p>
+          <p className="text-base sm:text-lg text-[#475569] max-w-2xl mx-auto mb-9 leading-relaxed">
+            UniExpert replaces static directories with a problem-first semantic matchmaking platform.
+            Extract research skills, balance supervision loads, and collaborate transparently.
+          </p>
 
-        <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-          {isAuthenticated ? (
-            <Link to={dashboardPath} className="btn-primary px-6 py-3 text-sm">
-              Go to Workspace Dashboard <ArrowRight className="w-4 h-4" />
-            </Link>
-          ) : (
-            <>
-              <Link to="/register" className="btn-primary px-6 py-3 text-sm">
-                Start Capstone Match <ArrowRight className="w-4 h-4" />
+          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+            {isAuthenticated ? (
+              <Link to={dashboardPath} className="btn-primary px-6 py-3 text-sm">
+                Go to Workspace Dashboard <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link to="/login" className="btn-secondary px-6 py-3 text-sm">
-                Institutional Sign In
-              </Link>
-            </>
-          )}
-        </div>
+            ) : (
+              <>
+                <Link to="/register" className="btn-primary px-6 py-3 text-sm">
+                  Start Capstone Match <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link to="/login" className="btn-secondary px-6 py-3 text-sm">
+                  Institutional Sign In
+                </Link>
+              </>
+            )}
+          </div>
 
-        <div className="mt-14 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-          {stats.map((s) => (
-            <div key={s.label} className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-card text-center">
-              <div className="text-2xl font-bold text-[#0F172A] tracking-tight">{s.value}</div>
-              <div className="text-xs text-[#64748B] mt-1">{s.label}</div>
-            </div>
-          ))}
+          <div className="mt-14 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+            {stats.map((s) => (
+              <div key={s.label} className="bg-white/95 rounded-2xl p-5 border border-[#BFDBFE] shadow-card text-center">
+                <div className="text-2xl font-bold text-[#0F172A] tracking-tight">{s.value}</div>
+                <div className="text-xs text-[#64748B] mt-1">{s.label}</div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* How it Works */}
-      <section className="py-16 sm:py-20 bg-white border-y border-[#E2E8F0]">
+      <section className="py-16 sm:py-20 bg-white/95 border-b border-[#E2E8F0]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="inline-block text-xs font-medium text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] px-3 py-1 rounded-full mb-3">
@@ -243,7 +247,7 @@ export default function LandingPage() {
       </section>
 
       {/* Features Grid */}
-      <section className="py-16 sm:py-20 bg-[#F8FAFC]">
+      <section className="py-16 sm:py-20 bg-gradient-to-b from-[#EEF2FF]/80 to-[#E0E7FF]/45 border-b border-[#C7D2FE]/60">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="inline-block text-xs font-medium text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] px-3 py-1 rounded-full mb-3">
@@ -308,8 +312,8 @@ export default function LandingPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 sm:py-20 bg-[#F8FAFC] text-center px-4">
-        <div className="max-w-3xl mx-auto bg-white rounded-2xl p-8 sm:p-10 border border-[#E2E8F0] shadow-card">
+      <section className="py-16 sm:py-20 bg-gradient-to-br from-[#DBEAFE]/75 via-[#EEF2FF]/80 to-[#D1FAE5]/60 text-center px-4">
+        <div className="max-w-3xl mx-auto bg-white/95 rounded-2xl p-8 sm:p-10 border border-[#BFDBFE] shadow-card">
           <div className="w-11 h-11 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#2563EB] mx-auto mb-4">
             <Zap size={20} />
           </div>
@@ -337,7 +341,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-[#E2E8F0] text-[#64748B] text-xs text-center py-5 px-4">
+      <footer className="bg-[#0F172A] text-[#CBD5E1] text-xs text-center py-5 px-4">
         © 2026 Daffodil International University — UniExpert Capstone Collaboration Platform
       </footer>
     </div>
